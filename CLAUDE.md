@@ -1,0 +1,60 @@
+# CLAUDE.md – lart.gallery („L'ART")
+
+> ENTWURF. Nils Dorn liest gegen, bevor sie gilt. Quelle der Wahrheit ist das Konzept (`docs/konzept.md`, Original im Claude-Dokument „lart.gallery – Konzept"). Bei Widerspruch gilt das Konzept. Wo hier **OFFEN** steht, ist nichts entschieden: nicht raten, nachfragen.
+
+## Worum es geht
+Gemeinnützige digitale Galerie für unabhängige Künstler*innen. Besucher*innen betreten „Räume" (Folgen von Wänden), sehen Werke und können anfragen. Verkauft wird auf der Seite nichts. lart.gallery leitet Anfragen an die Künstler*in weiter.
+
+Sprachen: Deutsch und Englisch (Französisch zurückgestellt). Sichtbarer Text: DE „Werke ansehen →", EN „View works →"; auf der Schwelle EN „Enter →".
+
+## Stack (entschieden)
+- Payload CMS **3.x** (aktuelle stabile Version, MIT, selbst gehostet bei netcup, Deutschland). **Nicht** Payload 4 (Beta). Eigene Anpassungen im Admin klein halten, Standardmittel von Payload nutzen, damit ein späterer Wechsel auf 4 machbar bleibt.
+- Eigenes Frontend mit Next.js (öffentliche Seite, Künstlerbereich). Redaktionsbereich: Payload-Admin.
+- Bilder: sharp auf dem Server, große Variante wird nachgeladen.
+- Video: Bunny Stream. Muss zum Start eingerichtet sein (Installationen brauchen Video und Ton).
+- Statistik: Plausible, selbst gehostet. Kein Cookie-Banner; nur technisch notwendige Speicherung (Anmeldung, Sprache, Merkliste).
+- E-Mail: Versand über das Postfach beim Hosting (mit Wechselklausel zu einem Dienst, falls nötig).
+- Anmeldung: eigene Methode in Payload, Link per E-Mail ohne Passwort, 15 Minuten gültig, einmalig, Sitzung 30 Tage. Spam-Schutz unsichtbar plus Limits.
+- Jobs: Payload-Warteschlange (Tagesmail, Sofort-Mail bei Verdacht, Bildverarbeitung).
+- Hosting: eigener netcup Root Server nur für l'ART, RS 1000 G12.5 (4 dedizierte Kerne, 8 GB RAM, 128 GB NVMe). Alles auf diesem Server: Payload, Next.js, **PostgreSQL**, Plausible. Start mit 128 GB.
+- **OFFEN:** Ob Originalbilder später auf einen separaten Datenserver ausgelagert werden. Vorschlag, noch nicht bestätigt: Bildspeicher von Anfang an über eine S3-kompatible Schnittstelle ansprechen, damit ein späterer Umzug nur eine Einstellung ist. Vor dem Bau von Schritt 1 mit Nils Dorn klären.
+- Backup: Datenbank und Medien täglich, Kopie auf einem zweiten EU-Speicher außerhalb des netcup-Servers (z. B. Hetzner Storage Box), 30 Tage Aufbewahrung. Wiederherstellung vor dem Start einmal vollständig testen.
+- **OFFEN:** Ablauf für Updates auf den Server, Entwicklungsumgebung/Staging.
+
+## Gestaltung (verbindlich)
+Referenz: `style.css` und der Prototyp `lart-prototype.html`. Beide nicht neu erfinden.
+- Weißer Grund, Anthrazit #26292D, **eine** Akzentfarbe Orange #F58220, nur für Flächen und Linien, nie für Text.
+- Schriften Space Grotesk und Instrument Serif, selbst gehostet (keine Google-Fonts-Aufrufe).
+- Icons: Phosphor. Buttons als Text-Link mit Pfeil und orangem Unterstrich.
+- Tippflächen mindestens 44 pt. Referenzgerät 402 × 874.
+- Barrierefreiheit: WCAG 2.2 AA, jedes Werk mit Bildbeschreibung.
+
+## Räume und Wände
+- Ein Raum ist eine Folge aus Werken und Texttafeln. Wandtypen, alle ab dem Start: Einzelwerk, Gruppe, Detail, Text, Medien.
+- Ein Werk kann bis etwa 6 Wände einnehmen (Installationen). Installation zeigt „Installation k/m", einen Abschnitt auf dem Fortschrittsbalken und den Block „Für Kurator*innen".
+- **Bildformate:** jedes Seitenverhältnis. Ein Bild wird **nie** verzerrt, gestreckt oder beschnitten. Seitenverhältnis wird beim Upload gelesen.
+- **Skalierende Wand:** Passt ein Werk in den Bildschirm, ist es ganz und ohne Scrollen sichtbar. Würde es unter die Mindestgröße (Startwert: Hälfte des verfügbaren Platzes) schrumpfen, wird die Wand größer und ist verschiebbar. Gruppen wachsen immer horizontal.
+- **Mini-Karte** unten rechts in verschiebbaren Wänden: ganzes Werk plus sichtbarer Ausschnitt, Tippen oder Ziehen springt.
+- **Zoomansicht:** Das X zum Schließen sitzt immer oben rechts an derselben Stelle.
+- **OFFEN (nur Entwurf im Prototyp):** Geste zum Werkwechsel. Im Prototyp verschiebt Wischen das Bild in einer verschiebbaren Wand, Werkwechsel per Pfeil oder Miniatur.
+
+## Rollen und Bereiche
+- Besucher*innen: Lesen; Leserolle mit Abstimmung (siehe Konzept „Rollen und Rechte").
+- Künstlerbereich: Upload, Bearbeiten (Formular mit Live-Vorschau, sofort live, mit Verlauf).
+- Redaktionsbereich: „Heute zu tun", fünf Bereiche, Anfragen mit Status, Aufnahme (Einladung → Upload → Abstimmung → Zugang).
+- Verbergen statt löschen. Eine Anfrage pro Künstler*in. Details und Status: Konzept, Kapitel Technik.
+
+## Regeln für die Arbeit
+- Konzept lesen, bevor etwas gebaut wird, das hier nur angerissen ist.
+- Nichts erfinden, was nicht entschieden ist. Offene Punkte als Frage an Nils Dorn zurückgeben.
+- Keine neuen Abhängigkeiten ohne Rückfrage. Keine Tracking- oder Fremd-Dienste, die Cookies setzen.
+- Texte im Prototyp sind Platzhalter, nicht übernehmen.
+- Kleine Schritte, pro Schritt lauffähig und testbar. Am Ende jedes Schritts: was geht jetzt, was fehlt noch.
+
+## Reihenfolge (entschieden)
+1. **Fundament:** Server netcup, Domain lart.gallery verbinden (Domain ist auf Nils Dorn registriert), Payload 3 mit Datenmodell, E-Mail-Versand, Login per Link.
+2. **Öffentliche Seite:** Startseite, Künstler*innen, Raum mit allen fünf Wandtypen, Werkschild, Anfrage, Bilder mit Zoom und Mini-Karte, Video über Bunny Stream. Befüllung zunächst direkt im Admin.
+3. **Bereiche:** Künstlerbereich, Redaktionsbereich.
+4. **Start-Reife:** Barrierefreiheit, Datenschutz und Impressum, Backup (täglich, an zwei Orten), Plausible, Test mit fünf Personen.
+
+Erster Schritt: Fundament. „Fertig, wenn": Payload läuft auf dem Server, ein Testnutzer kann sich per Link anmelden und die Mail kommt an, ein Werk lässt sich mit Bild anlegen.
