@@ -9,7 +9,7 @@ Sprachen: Deutsch und Englisch (Französisch zurückgestellt). Sichtbarer Text: 
 
 ## Stack (entschieden)
 - Payload CMS **3.x** (aktuelle stabile Version, MIT, selbst gehostet bei netcup, Deutschland). **Nicht** Payload 4 (Beta). Eigene Anpassungen im Admin klein halten, Standardmittel von Payload nutzen, damit ein späterer Wechsel auf 4 machbar bleibt.
-- Eigenes Frontend mit Next.js (öffentliche Seite, Künstlerbereich). Redaktionsbereich: Payload-Admin.
+- Eigenes Frontend mit Next.js für die öffentliche Seite **und** den Künstlerbereich (im Design der Seite, mit Live-Vorschau; Künstler*innen kommen nie in den Payload-Admin). Der Redaktionsbereich läuft im Payload-Admin.
 - Bilder: sharp auf dem Server, große Variante wird nachgeladen.
 - Video: Bunny Stream. Muss zum Start eingerichtet sein (Installationen brauchen Video und Ton).
 - Statistik: Plausible, selbst gehostet. Kein Cookie-Banner; nur technisch notwendige Speicherung (Anmeldung, Sprache, Merkliste).
@@ -40,13 +40,20 @@ Referenz: `style.css` und der Prototyp `lart-prototype.html`. Beide nicht neu er
 - **OFFEN (nur Entwurf im Prototyp):** Geste zum Werkwechsel. Im Prototyp verschiebt Wischen das Bild in einer verschiebbaren Wand, Werkwechsel per Pfeil oder Miniatur.
 
 ## Rollen und Bereiche
-- Besucher*innen: Lesen; Leserolle mit Abstimmung (siehe Konzept „Rollen und Rechte").
+- Vier Rollen, jede sieht nur, was sie braucht: Team Admin (voller Zugriff), Team Redaktion (ohne Einstellungen und endgültiges Löschen), Beirat (nur lesen und abstimmen, erst wenn er steht), Künstler*in (nur der eigene Bereich), dazu Interessent*in (nur eigenes Profil und Merkliste, kann es selbst löschen). Details: Konzept „Rollen und Rechte".
 - Künstlerbereich: Upload, Bearbeiten (Formular mit Live-Vorschau, sofort live, mit Verlauf).
 - Redaktionsbereich: „Heute zu tun", fünf Bereiche, Anfragen mit Status, Aufnahme (Einladung → Upload → Abstimmung → Zugang).
 - Verbergen statt löschen. Eine Anfrage pro Künstler*in. Details und Status: Konzept, Kapitel Technik.
 
+## Sichtbarkeit (SEO und GEO, von Anfang an)
+- Inhalte als einzelne Felder pflegen; daraus automatisch strukturierte Daten nach schema.org (Person, Kunstwerk, Ausstellung).
+- Jede Seite hat eigenen Text, jedes Werk eine Bildbeschreibung, die mit übersetzt wird.
+- Jede Sprache hat eigene Adressen (/en/…, /de/…) mit hreflang, **ohne** automatische Umleitung; die gemerkte Sprache wechselt nur die Adresse.
+- robots.txt: Such-Crawler erlaubt, KI-Trainings-Crawler ausgeschlossen. Hochaufgelöste Bilder gibt es nur im Raum, nicht als freie Datei.
+
 ## Regeln für die Arbeit
 - Konzept lesen, bevor etwas gebaut wird, das hier nur angerissen ist.
+- Nils Dorn baut mit Claude Code; vor dem Start prüft und sichert eine Entwickler*in die Umsetzung ab (Sicherheit, Anmeldung, Backup). Dafür sauber dokumentieren.
 - Nichts erfinden, was nicht entschieden ist. Offene Punkte als Frage an Nils Dorn zurückgeben.
 - Keine neuen Abhängigkeiten ohne Rückfrage. Keine Tracking- oder Fremd-Dienste, die Cookies setzen.
 - Texte im Prototyp sind Platzhalter, nicht übernehmen.

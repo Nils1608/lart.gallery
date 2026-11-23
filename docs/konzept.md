@@ -357,6 +357,8 @@ Die öffentliche Seite soll schnell und sicher ausgeliefert werden. Dahinter bra
 
 **Bildspeicher** (Vorgehen entschieden, Anbieter offen): Die Seite spricht den Bildspeicher von Anfang an über eine S3-kompatible Schnittstelle an, ohne festen Anbieter. Am Anfang liegen die Bilder auf dem eigenen Server; ein späterer Umzug der Originale auf einen separaten Datenserver ist dann nur eine Einstellung. Welcher Anbieter und wann, wird später entschieden.
 
+**Wo die Bereiche laufen** (entschieden): Der Redaktionsbereich läuft im Admin von Payload. Der Künstlerbereich bekommt ein eigenes Frontend, im Design der Seite und mit Live-Vorschau, damit Künstler\*innen nie in den Payload-Admin müssen.
+
 **Videodienst** (entschieden): Videos liegen bei Bunny Stream (EU-Anbieter). Der Dienst wandelt sie automatisch in mehrere Qualitäten um, der eigene Player arbeitet ohne Tracking und Cookies. Die Kosten richten sich nach dem Verbrauch. Weil Installationen Video und Ton brauchen, muss der Dienst schon zum Start eingerichtet sein.
 
 **Statistik** (entschieden): Plausible, selbst gehostet auf dem netcup-Server. Es arbeitet ohne Cookies, zeigt Seitenaufrufe, Herkunft und beliebte Werke und verfolgt keine einzelnen Personen. Deshalb ist kein Einwilligungsbanner nötig.
