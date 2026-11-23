@@ -33,9 +33,9 @@ Referenz: `design/style.css` und der Prototyp `prototype/lart-prototype.html`. G
 
 ## Räume und Wände
 - Ein Raum ist eine Folge aus Werken und Texttafeln. Wandtypen, alle ab dem Start: Einzelwerk, Gruppe, Detail, Text, Medien.
-- Ein Werk kann bis etwa 6 Wände einnehmen (Installationen). Installation zeigt „Installation k/m", einen Abschnitt auf dem Fortschrittsbalken und den Block „Für Kurator*innen".
+- Ein Werk kann mehrere Wände einnehmen (Installationen). Die Zahl ist nicht fest begrenzt, sondern wird fallweise im Raum festgelegt (Richtwert: etwa 6). Keine harte Grenze im Code. Installation zeigt „Installation k/m", einen Abschnitt auf dem Fortschrittsbalken und den Block „Für Kurator*innen".
 - **Bildformate:** jedes Seitenverhältnis. Ein Bild wird **nie** verzerrt, gestreckt oder beschnitten. Seitenverhältnis wird beim Upload gelesen.
-- **Skalierende Wand:** Passt ein Werk in den Bildschirm, ist es ganz und ohne Scrollen sichtbar. Würde es unter die Mindestgröße (Startwert: Hälfte des verfügbaren Platzes) schrumpfen, wird die Wand größer und ist verschiebbar. Gruppen wachsen immer horizontal.
+- **Skalierende Wand:** Passt ein Werk in den Bildschirm, ist es ganz und ohne Scrollen sichtbar. Würde es unter die Mindestgröße (Startwert: Hälfte des verfügbaren Platzes, von Nils Dorn bestätigt; als Einstellung vorsehen, nicht fest einbauen) schrumpfen, wird die Wand größer und ist verschiebbar. Gruppen wachsen immer horizontal.
 - **Mini-Karte** unten rechts in verschiebbaren Wänden: ganzes Werk plus sichtbarer Ausschnitt, Tippen oder Ziehen springt.
 - **Zoomansicht:** Das X zum Schließen sitzt immer oben rechts an derselben Stelle.
 - **OFFEN (nur Entwurf im Prototyp):** Geste zum Werkwechsel. Im Prototyp verschiebt Wischen das Bild in einer verschiebbaren Wand, Werkwechsel per Pfeil oder Miniatur.
