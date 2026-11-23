@@ -30,6 +30,7 @@ Referenz: `design/style.css` und der Prototyp `prototype/lart-prototype.html`. G
 - Icons: Phosphor. Buttons als Text-Link mit Pfeil und orangem Unterstrich.
 - Tippflächen mindestens 44 pt. Referenzgerät 402 × 874.
 - Barrierefreiheit: WCAG 2.2 AA, jedes Werk mit Bildbeschreibung.
+- Die Gestaltungsregeln gelten für die öffentliche Seite und den Künstlerbereich. Der Payload-Admin (Redaktionsbereich) behält sein Standarddesign und wird nicht nach diesen Regeln umgebaut.
 
 ## Räume und Wände
 - Ein Raum ist eine Folge aus Werken und Texttafeln. Wandtypen, alle ab dem Start: Einzelwerk, Gruppe, Detail, Text, Medien.
@@ -56,7 +57,7 @@ Referenz: `design/style.css` und der Prototyp `prototype/lart-prototype.html`. G
 - Konzept lesen, bevor etwas gebaut wird, das hier nur angerissen ist.
 - Nils Dorn baut mit Claude Code; vor dem Start prüft und sichert eine Entwickler*in die Umsetzung ab (Sicherheit, Anmeldung, Backup). Dafür sauber dokumentieren.
 - Nichts erfinden, was nicht entschieden ist. Offene Punkte als Frage an Nils Dorn zurückgeben.
-- Keine neuen Abhängigkeiten ohne Rückfrage. Keine Tracking- oder Fremd-Dienste, die Cookies setzen.
+- Rückfrage bei neuen **Diensten**, Kosten oder allem, was Daten an Dritte gibt. Kleine Bibliotheken ohne Rückfrage, aber im Bericht am Ende nennen. Keine Tracking- oder Fremd-Dienste, die Cookies setzen.
 - Texte im Prototyp sind Platzhalter, nicht übernehmen.
 - Kleine Schritte, pro Schritt lauffähig und testbar. Am Ende jedes Schritts: was geht jetzt, was fehlt noch.
 
