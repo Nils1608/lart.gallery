@@ -19,7 +19,8 @@ Sprachen: Deutsch und Englisch (Französisch zurückgestellt). Sichtbarer Text: 
 - Hosting: eigener netcup Root Server nur für l'ART, RS 1000 G12.5 (4 dedizierte Kerne, 8 GB RAM, 128 GB NVMe). Alles auf diesem Server: Payload, Next.js, **PostgreSQL**, Plausible. Start mit 128 GB.
 - **OFFEN:** Ob Originalbilder später auf einen separaten Datenserver ausgelagert werden. Vorschlag, noch nicht bestätigt: Bildspeicher von Anfang an über eine S3-kompatible Schnittstelle ansprechen, damit ein späterer Umzug nur eine Einstellung ist. Vor dem Bau von Schritt 1 mit Nils Dorn klären.
 - Backup: Datenbank und Medien täglich, Kopie auf einem zweiten EU-Speicher außerhalb des netcup-Servers (z. B. Hetzner Storage Box), 30 Tage Aufbewahrung. Wiederherstellung vor dem Start einmal vollständig testen.
-- **OFFEN:** Ablauf für Updates auf den Server, Entwicklungsumgebung/Staging.
+- Updates: über GitHub. Nach Bestätigung spielt ein automatisches Skript (GitHub Actions) die Änderung per Docker auf den Server; Zurückrollen auf einen früheren Stand muss möglich sein.
+- Testumgebung: zweite, nicht öffentliche Adresse auf demselben Server (z. B. test.lart.gallery) mit eigener Datenbank. Änderungen gehen erst dort, dann live.
 
 ## Gestaltung (verbindlich)
 Referenz: `style.css` und der Prototyp `lart-prototype.html`. Beide nicht neu erfinden.
