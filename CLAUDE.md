@@ -23,8 +23,9 @@ Sprachen: Deutsch und Englisch (Französisch zurückgestellt). Sichtbarer Text: 
 - Testumgebung: zweite, nicht öffentliche Adresse auf demselben Server (z. B. test.lart.gallery) mit eigener Datenbank. Änderungen gehen erst dort, dann live.
 
 ## Gestaltung (verbindlich)
-Referenz: `style.css` und der Prototyp `lart-prototype.html`. Beide nicht neu erfinden.
-- Weißer Grund, Anthrazit #26292D, **eine** Akzentfarbe Orange #F58220, nur für Flächen und Linien, nie für Text.
+Referenz: `design/style.css` und der Prototyp `prototype/lart-prototype.html`. Gestaltung nicht neu erfinden.
+- **Der Prototyp ist Vorlage für Aufbau, Abstände und Verhalten, nicht für Code.** Den Code des Prototyps (eine einzelne HTML-Datei mit Platzhalter-Kunstwerken aus gezeichneten Formen) nicht kopieren, sondern sauber neu bauen.
+- Weißer Grund, Anthrazit #26292D, **eine** Akzentfarbe Orange #F58220, nur für Flächen und Linien, **nie für Text** (Links bleiben anthrazit, mit orangem Unterstrich).
 - Schriften Space Grotesk und Instrument Serif, selbst gehostet (keine Google-Fonts-Aufrufe).
 - Icons: Phosphor. Buttons als Text-Link mit Pfeil und orangem Unterstrich.
 - Tippflächen mindestens 44 pt. Referenzgerät 402 × 874.
