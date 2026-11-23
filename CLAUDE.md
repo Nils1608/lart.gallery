@@ -17,7 +17,7 @@ Sprachen: Deutsch und Englisch (Französisch zurückgestellt). Sichtbarer Text: 
 - Anmeldung: eigene Methode in Payload, Link per E-Mail ohne Passwort, 15 Minuten gültig, einmalig, Sitzung 30 Tage. Spam-Schutz unsichtbar plus Limits.
 - Jobs: Payload-Warteschlange (Tagesmail, Sofort-Mail bei Verdacht, Bildverarbeitung).
 - Hosting: eigener netcup Root Server nur für l'ART, RS 1000 G12.5 (4 dedizierte Kerne, 8 GB RAM, 128 GB NVMe). Alles auf diesem Server: Payload, Next.js, **PostgreSQL**, Plausible. Start mit 128 GB.
-- **OFFEN:** Ob Originalbilder später auf einen separaten Datenserver ausgelagert werden. Vorschlag, noch nicht bestätigt: Bildspeicher von Anfang an über eine S3-kompatible Schnittstelle ansprechen, damit ein späterer Umzug nur eine Einstellung ist. Vor dem Bau von Schritt 1 mit Nils Dorn klären.
+- Bildspeicher: von Anfang an über eine S3-kompatible Schnittstelle ansprechen, ohne festen Anbieter. Zum Start liegen die Bilder auf dem eigenen Server; ein späterer Umzug der Originale auf einen separaten Datenserver ist nur eine Einstellung. **OFFEN:** Anbieter und Zeitpunkt, wird später entschieden.
 - Backup: Datenbank und Medien täglich, Kopie auf einem zweiten EU-Speicher außerhalb des netcup-Servers (z. B. Hetzner Storage Box), 30 Tage Aufbewahrung. Wiederherstellung vor dem Start einmal vollständig testen.
 - Updates: über GitHub. Nach Bestätigung spielt ein automatisches Skript (GitHub Actions) die Änderung per Docker auf den Server; Zurückrollen auf einen früheren Stand muss möglich sein.
 - Testumgebung: zweite, nicht öffentliche Adresse auf demselben Server (z. B. test.lart.gallery) mit eigener Datenbank. Änderungen gehen erst dort, dann live.

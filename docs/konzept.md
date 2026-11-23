@@ -355,6 +355,8 @@ Die öffentliche Seite soll schnell und sicher ausgeliefert werden. Dahinter bra
 
 **Updates und Testumgebung** (entschieden): Änderungen laufen über GitHub. Nach Bestätigung spielt ein automatisches Skript sie per Docker auf den Server; ein früherer Stand lässt sich wiederherstellen. Getestet wird zuerst auf einer zweiten, nicht öffentlichen Adresse auf demselben Server (z. B. test.lart.gallery) mit eigener Datenbank. Erst danach geht eine Änderung live.
 
+**Bildspeicher** (Vorgehen entschieden, Anbieter offen): Die Seite spricht den Bildspeicher von Anfang an über eine S3-kompatible Schnittstelle an, ohne festen Anbieter. Am Anfang liegen die Bilder auf dem eigenen Server; ein späterer Umzug der Originale auf einen separaten Datenserver ist dann nur eine Einstellung. Welcher Anbieter und wann, wird später entschieden.
+
 **Videodienst** (entschieden): Videos liegen bei Bunny Stream (EU-Anbieter). Der Dienst wandelt sie automatisch in mehrere Qualitäten um, der eigene Player arbeitet ohne Tracking und Cookies. Die Kosten richten sich nach dem Verbrauch. Weil Installationen Video und Ton brauchen, muss der Dienst schon zum Start eingerichtet sein.
 
 **Statistik** (entschieden): Plausible, selbst gehostet auf dem netcup-Server. Es arbeitet ohne Cookies, zeigt Seitenaufrufe, Herkunft und beliebte Werke und verfolgt keine einzelnen Personen. Deshalb ist kein Einwilligungsbanner nötig.
