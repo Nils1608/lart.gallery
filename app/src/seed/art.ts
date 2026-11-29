@@ -72,7 +72,7 @@ export function organicSVG(w: number, h: number, seed: number, p: Palette): stri
 }
 
 /** Papierstruktur: feines Rauschen, mit sharp erzeugt (schneller als ein SVG-Filter). */
-async function grain(w: number, h: number, seed: number) {
+export async function grain(w: number, h: number, seed: number) {
   const len = Math.round(w / 4) * Math.round(h / 4)
   const r = rng(seed)
   const buf = Buffer.alloc(len)

@@ -848,6 +848,535 @@ await payload.update({
   },
 })
 
+// ---------- Positionen E–H: Bandbreite der Darstellung ----------
+type WallSpec = Record<string, unknown> & { blockType: string; text?: L }
+type WorkSpec = {
+  base: Record<string, unknown>
+  material: L
+  text: L
+  alt: L
+  curator?: L
+  walls: WallSpec[]
+}
+type RoomSpec = { work: number } | { panel: 'saaltext' | 'zitat'; text: L; cite?: string }
+async function position(spec: {
+  name: string
+  slug: string
+  woman?: boolean
+  isNew?: boolean
+  location: L
+  short: L
+  bio: L
+  title: L
+  sentence: L
+  works: WorkSpec[]
+  room: RoomSpec[]
+}) {
+  const a = await bi(
+    'artists',
+    {
+      name: spec.name,
+      slug: spec.slug,
+      isNew: !!spec.isNew,
+      listedAsWoman: !!spec.woman,
+      location: spec.location[0],
+      shortText: spec.short[0],
+      bio: spec.bio[0],
+      threshold: { title: spec.title[0], sentence: spec.sentence[0] },
+      _status: 'published',
+    },
+    {
+      location: spec.location[1],
+      shortText: spec.short[1],
+      bio: spec.bio[1],
+      threshold: { title: spec.title[1], sentence: spec.sentence[1] },
+    },
+  )
+  const walls = (ws: WallSpec[], i: 0 | 1) =>
+    ws.map((w) => (w.text ? { ...w, text: w.text[i] } : w))
+  const ids: number[] = []
+  for (const w of spec.works) {
+    const doc = await work(
+      a.id,
+      w.base,
+      { material: w.material, text: w.text, alt: w.alt, curator: w.curator },
+      walls(w.walls, 0),
+      walls(w.walls, 1),
+    )
+    ids.push(doc.id)
+  }
+  const room = (i: 0 | 1) =>
+    spec.room.map((r) =>
+      'work' in r
+        ? { blockType: 'werk', work: ids[r.work] }
+        : { blockType: 'texttafel', kind: r.panel, text: r.text[i], attribution: r.cite },
+    )
+  await payload.update({
+    collection: 'artists',
+    id: a.id,
+    locale: 'de',
+    data: { room: room(0) } as never,
+  })
+  const saved = (
+    await payload.findByID({ collection: 'artists', id: a.id, locale: 'de', depth: 0 })
+  ).room!
+  await payload.update({
+    collection: 'artists',
+    id: a.id,
+    locale: 'en',
+    data: {
+      room: saved.map((r, i) =>
+        r.blockType === 'texttafel' ? { ...r, text: (spec.room[i] as { text: L }).text[1] } : r,
+      ),
+    } as never,
+  })
+  return a
+}
+const m = (file: string, alt: L) => asset(file, alt)
+
+// E: Malerei und Druck, kräftige Farben – Tondo, Hard-Edge, Diptychon, Serie aus sechs
+const eT = await m(
+  'e-tondo.jpg',
+  ph(
+    'Rundes Bild (Tondo) an der Wand: konzentrische Ringe in Blau, Gelb, Rot und Schwarz.',
+    'Round painting (tondo) on the wall: concentric rings in blue, yellow, red and black.',
+  ),
+)
+const eH = await m(
+  'e-hardedge.jpg',
+  ph(
+    'Großes Bild mit senkrechten Farbbändern, rotem Kreis und schwarzer Linie.',
+    'Large painting with vertical colour bands, a red circle and a black line.',
+  ),
+)
+const eD1 = await m(
+  'e-diptych-1.jpg',
+  ph('Linke Tafel des Diptychons.', 'Left panel of the diptych.'),
+)
+const eD2 = await m(
+  'e-diptych-2.jpg',
+  ph('Rechte Tafel des Diptychons.', 'Right panel of the diptych.'),
+)
+const eP: Awaited<ReturnType<typeof m>>[] = []
+for (let i = 1; i <= 6; i++)
+  eP.push(
+    await m(
+      `e-print-${i}.jpg`,
+      ph(
+        `Siebdruck ${i} von 6: zwei verschobene Farbschichten.`,
+        `Screen print ${i} of 6: two offset colour layers.`,
+      ),
+    ),
+  )
+const E = await position({
+  name: 'Künstler E',
+  slug: 'artist-e',
+  isNew: true,
+  location: ['Hamburg', 'Hamburg'],
+  short: ph(
+    'Kurztext über den Künstler: Farbe, Fläche, Wiederholung.',
+    'Short text about the artist: colour, surface, repetition.',
+  ),
+  bio: ph('Studium der Malerei und Druckgrafik.', 'Studied painting and printmaking.'),
+  title: ['Signal', 'Signal'],
+  sentence: ph(
+    'Malerei und Siebdruck in klaren Farben.',
+    'Painting and screen print in clear colours.',
+  ),
+  works: [
+    {
+      base: { title: 'Kreis', year: 2026, dimensions: 'Ø 120 cm', price: 4800 },
+      material: ['Acryl auf rundem Holz', 'Acrylic on round panel'],
+      text: ph(
+        'Ein rundes Werk: Das Foto ist rechteckig, das Bild nicht.',
+        'A round work: the photo is rectangular, the painting is not.',
+      ),
+      alt: ph(
+        'Rundes Bild an der Wand: konzentrische Ringe.',
+        'Round painting on the wall: concentric rings.',
+      ),
+      walls: [{ blockType: 'einzelwerk', image: eT.id }],
+    },
+    {
+      base: { title: 'Bänder', year: 2026, dimensions: '200 × 300 cm', price: 12500 },
+      material: ['Acryl auf Leinwand', 'Acrylic on canvas'],
+      text: ph(
+        'Ein großes Format, das im Raum ganz sichtbar bleibt.',
+        'A large format that stays fully visible in the room.',
+      ),
+      alt: ph(
+        'Großes Bild mit Farbbändern und rotem Kreis.',
+        'Large painting with colour bands and a red circle.',
+      ),
+      walls: [{ blockType: 'einzelwerk', image: eH.id }],
+    },
+    {
+      base: { title: 'Paar', year: 2025, dimensions: 'je 160 × 120 cm', price: 9000 },
+      material: ['Acryl auf Leinwand', 'Acrylic on canvas'],
+      text: ph('Diptychon: zwei Tafeln, ein Werk.', 'Diptych: two panels, one work.'),
+      alt: ph(
+        'Zwei Tafeln nebeneinander mit Farbbändern.',
+        'Two panels side by side with colour bands.',
+      ),
+      walls: [{ blockType: 'gruppe', images: [eD1.id, eD2.id] }],
+    },
+    {
+      base: {
+        title: 'Sechs',
+        year: 2026,
+        dimensions: 'je 40 × 32 cm',
+        edition: 'Edition 20',
+        price: 380,
+      },
+      material: ['Siebdruck auf Bütten', 'Screen print on handmade paper'],
+      text: ph(
+        'Serie aus sechs Drucken, einzeln oder als Satz erhältlich.',
+        'Series of six prints, available singly or as a set.',
+      ),
+      alt: ph('Sechs kleine Drucke in einer Reihe.', 'Six small prints in a row.'),
+      walls: [{ blockType: 'gruppe', images: eP.map((x) => x.id) }],
+    },
+  ],
+  room: [
+    {
+      panel: 'saaltext',
+      text: ph(
+        'Saaltext: Farbe als Signal, Fläche als Ordnung.',
+        'Room text: colour as signal, surface as order.',
+      ),
+    },
+    { work: 1 },
+    { work: 0 },
+    { work: 2 },
+    { work: 3 },
+  ],
+})
+
+// F: Textil und Keramik – Wandteppich mit Webdetails, Gefäße einzeln und als Gruppe
+const fT = await m(
+  'f-textile.jpg',
+  ph(
+    'Wandteppich mit Streifen und Zackenbändern in Rot, Ocker, Grün und Blau.',
+    'Wall hanging with stripes and zigzag bands in red, ochre, green and blue.',
+  ),
+)
+const fT1 = await m(
+  'f-textile-d1.jpg',
+  ph('Detail: Webstruktur der Zackenbänder.', 'Detail: weave of the zigzag bands.'),
+)
+const fT2 = await m(
+  'f-textile-d2.jpg',
+  ph('Detail: Fäden am unteren Rand.', 'Detail: threads at the lower edge.'),
+)
+const fJ = await m(
+  'f-ceramic-jar.jpg',
+  ph('Bauchiges Gefäß mit blauer Glasur.', 'Bulbous vessel with blue glaze.'),
+)
+const fB = await m(
+  'f-ceramic-bowl.jpg',
+  ph('Flache Schale, innen ocker, außen rot.', 'Shallow bowl, ochre inside, red outside.'),
+)
+const fBo = await m(
+  'f-ceramic-bottle.jpg',
+  ph('Flasche mit langem Hals, matt glasiert.', 'Bottle with a long neck, matt glaze.'),
+)
+const fV = await m(
+  'f-ceramic-vase.jpg',
+  ph('Vase, weiß mit grünem Rand.', 'Vase, white with a green rim.'),
+)
+const fVd = await m(
+  'f-ceramic-vase-detail.jpg',
+  ph('Detail: Glasurverlauf am Hals der Vase.', 'Detail: glaze gradient at the neck of the vase.'),
+)
+const F = await position({
+  name: 'Künstlerin F',
+  slug: 'artist-f',
+  woman: true,
+  isNew: true,
+  location: ['Halle (Saale)', 'Halle (Saale)'],
+  short: ph(
+    'Kurztext über die Künstlerin: Fäden, Ton, Hände.',
+    'Short text about the artist: thread, clay, hands.',
+  ),
+  bio: ph('Studium Textil und Keramik.', 'Studied textiles and ceramics.'),
+  title: ['Gewebe', 'Woven'],
+  sentence: ph(
+    'Ein Wandteppich und Gefäße aus Steinzeug.',
+    'A wall hanging and stoneware vessels.',
+  ),
+  works: [
+    {
+      base: { title: 'Gewebe I', year: 2026, dimensions: '260 × 180 cm', price: 7400 },
+      material: ['Wolle, Leinen, handgewebt', 'Wool, linen, hand-woven'],
+      text: ph(
+        'Details zeigen die Webstruktur, die auf dem Gesamtbild verschwindet.',
+        'Details show the weave that disappears in the overall view.',
+      ),
+      alt: ph(
+        'Wandteppich mit Streifen und Zackenbändern.',
+        'Wall hanging with stripes and zigzag bands.',
+      ),
+      walls: [
+        { blockType: 'einzelwerk', image: fT.id },
+        { blockType: 'detail', image: fT1.id },
+        { blockType: 'detail', image: fT2.id },
+      ],
+    },
+    {
+      base: { title: 'Drei Gefäße', year: 2025, dimensions: 'H 18–34 cm', price: 1450 },
+      material: ['Steinzeug, glasiert', 'Stoneware, glazed'],
+      text: ph('Eine Gruppe, auch einzeln erhältlich.', 'A group, also available singly.'),
+      alt: ph(
+        'Drei Gefäße nebeneinander: Topf, Schale, Flasche.',
+        'Three vessels side by side: jar, bowl, bottle.',
+      ),
+      walls: [{ blockType: 'gruppe', images: [fJ.id, fB.id, fBo.id] }],
+    },
+    {
+      base: { title: 'Vase', year: 2026, dimensions: 'H 42 cm, Ø 24 cm', price: 980 },
+      material: ['Steinzeug, Seladonglasur', 'Stoneware, celadon glaze'],
+      text: ph('Objekt mit Detailansicht der Glasur.', 'Object with a detail of the glaze.'),
+      alt: ph('Vase, weiß mit grünem Rand.', 'Vase, white with a green rim.'),
+      walls: [
+        { blockType: 'einzelwerk', image: fV.id },
+        { blockType: 'detail', image: fVd.id },
+      ],
+    },
+  ],
+  room: [
+    { work: 0 },
+    {
+      panel: 'zitat',
+      text: ph(
+        'Ein Satz der Künstlerin über das Weben.',
+        'A sentence by the artist about weaving.',
+      ),
+      cite: 'Künstlerin F',
+    },
+    { work: 1 },
+    { work: 2 },
+  ],
+})
+
+// G: digitale Kunst – generative Drucke, Serie, Video mit Ton
+const gF = await m(
+  'g-flow.jpg',
+  ph(
+    'Generativer Druck: tausende feine Linien in Gelb, Rosa, Blau auf Schwarz.',
+    'Generative print: thousands of fine lines in yellow, pink and blue on black.',
+  ),
+)
+const gS = [
+  await m(
+    'g-flow-1.jpg',
+    ph('Generativer Druck in Blau und Weiß.', 'Generative print in blue and white.'),
+  ),
+  await m(
+    'g-flow-2.jpg',
+    ph('Generativer Druck in Gelb und Rot.', 'Generative print in yellow and red.'),
+  ),
+  await m(
+    'g-flow-3.jpg',
+    ph('Generativer Druck in Rosa und Violett.', 'Generative print in pink and violet.'),
+  ),
+]
+const gStill = await m(
+  'g-video-still.jpg',
+  ph(
+    'Standbild: leuchtende Punkte auf dunklem Violett, die wachsen und vergehen.',
+    'Still: glowing dots on dark violet that grow and fade.',
+  ),
+)
+const gVideo = await file('g-video.mp4', 'Generatives Video (Platzhalter)')
+const G = await position({
+  name: 'Künstler G',
+  slug: 'artist-g',
+  location: ['Berlin', 'Berlin'],
+  short: ph(
+    'Kurztext über den Künstler: Code als Pinsel.',
+    'Short text about the artist: code as a brush.',
+  ),
+  bio: ph('Studium Medienkunst.', 'Studied media art.'),
+  title: ['Regel', 'Rule'],
+  sentence: ph(
+    'Bilder und ein Video, die aus Regeln entstehen. Mit Ton.',
+    'Images and a video that grow from rules. With sound.',
+  ),
+  works: [
+    {
+      base: {
+        title: 'Strom',
+        year: 2026,
+        dimensions: '125 × 100 cm',
+        edition: 'Edition 3 + 1 AP',
+        price: 2600,
+      },
+      material: ['Pigmentdruck nach Code', 'Pigment print from code'],
+      text: ph(
+        'Jeder Druck ist ein Durchlauf desselben Programms.',
+        'Each print is one run of the same programme.',
+      ),
+      alt: ph(
+        'Generativer Druck: feine Linien auf Schwarz.',
+        'Generative print: fine lines on black.',
+      ),
+      walls: [{ blockType: 'einzelwerk', image: gF.id }],
+    },
+    {
+      base: {
+        title: 'Drei Läufe',
+        year: 2026,
+        dimensions: 'je 60 × 60 cm',
+        edition: 'Edition 5',
+        price: 900,
+      },
+      material: ['Pigmentdruck nach Code', 'Pigment print from code'],
+      text: ph('Drei Durchläufe mit anderen Farben.', 'Three runs with different colours.'),
+      alt: ph('Drei quadratische generative Drucke.', 'Three square generative prints.'),
+      walls: [{ blockType: 'gruppe', images: gS.map((x) => x.id) }],
+    },
+    {
+      base: {
+        title: 'Leben',
+        year: 2026,
+        duration: '0:14 min, Loop',
+        edition: 'Edition 3',
+        priceOnRequest: true,
+      },
+      material: ['Generatives Video, Ton', 'Generative video, sound'],
+      text: ph('Ton startet nie von selbst.', 'Sound never starts by itself.'),
+      alt: ph(
+        'Leuchtende Punkte auf Violett, die wachsen und vergehen.',
+        'Glowing dots on violet that grow and fade.',
+      ),
+      walls: [
+        {
+          blockType: 'medien',
+          kind: 'video',
+          durationSeconds: 14,
+          poster: gStill.id,
+          file: gVideo.id,
+          withSound: true,
+        },
+        {
+          blockType: 'text',
+          text: ph(
+            'Die Regeln: Jede Zelle lebt weiter, wenn sie zwei oder drei Nachbarn hat.',
+            'The rules: each cell lives on if it has two or three neighbours.',
+          ),
+        },
+      ],
+    },
+  ],
+  room: [{ work: 0 }, { work: 1 }, { work: 2 }],
+})
+
+// H: Zeichnung und Collage – Tusche, Collage mit Detail, Skizzenbuch, Miniatur
+const hI = await m(
+  'h-ink.jpg',
+  ph(
+    'Tuschezeichnung: kräftige schwarze Pinselgesten, ein roter Punkt.',
+    'Ink drawing: strong black brush gestures, a red dot.',
+  ),
+)
+const hW = await m('h-ink-wide.jpg', ph('Tuschezeichnung im Querformat.', 'Landscape ink drawing.'))
+const hC = await m(
+  'h-collage.jpg',
+  ph(
+    'Collage aus gerissenen Papieren in Blau, Rot, Schwarz und Beige.',
+    'Collage of torn papers in blue, red, black and beige.',
+  ),
+)
+const hCd = await m(
+  'h-collage-d.jpg',
+  ph('Detail: gerissene Kanten und Schatten.', 'Detail: torn edges and shadows.'),
+)
+const hS: Awaited<ReturnType<typeof m>>[] = []
+for (let i = 1; i <= 4; i++)
+  hS.push(await m(`h-sketch-${i}.jpg`, ph(`Skizzenbuchseite ${i}.`, `Sketchbook page ${i}.`)))
+const hM = await m('h-mini.jpg', ph('Kleine Collage im Querformat.', 'Small landscape collage.'))
+const H = await position({
+  name: 'Künstlerin H',
+  slug: 'artist-h',
+  woman: true,
+  location: ['Köln', 'Cologne'],
+  short: ph(
+    'Kurztext über die Künstlerin: Geste und Papier.',
+    'Short text about the artist: gesture and paper.',
+  ),
+  bio: ph('Studium Freie Kunst, Schwerpunkt Zeichnung.', 'Studied fine art, focus on drawing.'),
+  title: ['Geste', 'Gesture'],
+  sentence: ph(
+    'Zeichnungen, Collagen und ein Skizzenbuch.',
+    'Drawings, collages and a sketchbook.',
+  ),
+  works: [
+    {
+      base: { title: 'Geste', year: 2026, dimensions: '140 × 100 cm', price: 2200 },
+      material: ['Tusche auf Papier', 'Ink on paper'],
+      text: ph('Text zum Werk.', 'Text on the work.'),
+      alt: ph(
+        'Tuschezeichnung mit Pinselgesten und rotem Punkt.',
+        'Ink drawing with brush gestures and a red dot.',
+      ),
+      walls: [{ blockType: 'einzelwerk', image: hI.id }],
+    },
+    {
+      base: { title: 'Riss', year: 2025, dimensions: '80 × 80 cm', price: 1800 },
+      material: ['Papiercollage auf Karton', 'Paper collage on board'],
+      text: ph('Im Detail sieht man die Kanten.', 'The detail shows the edges.'),
+      alt: ph('Collage aus gerissenen Papieren.', 'Collage of torn papers.'),
+      walls: [
+        { blockType: 'einzelwerk', image: hC.id },
+        { blockType: 'detail', image: hCd.id },
+      ],
+    },
+    {
+      base: {
+        title: 'Skizzenbuch',
+        year: 2026,
+        dimensions: 'je 21 × 15 cm',
+        availability: 'unverkaeuflich',
+      },
+      material: ['Tusche in Skizzenbuch', 'Ink in sketchbook'],
+      text: ph('Arbeitsmaterial, nicht verkäuflich.', 'Working material, not for sale.'),
+      alt: ph('Vier Skizzenbuchseiten nebeneinander.', 'Four sketchbook pages side by side.'),
+      walls: [{ blockType: 'gruppe', images: hS.map((x) => x.id) }],
+    },
+    {
+      base: { title: 'Klein', year: 2026, dimensions: '10 × 15 cm', price: 240 },
+      material: ['Collage', 'Collage'],
+      text: ph(
+        'Ein Miniaturformat: Die Maße im Werkschild zeigen die echte Größe.',
+        'A miniature: the dimensions on the label give the real size.',
+      ),
+      alt: ph('Kleine Collage im Querformat.', 'Small landscape collage.'),
+      walls: [{ blockType: 'einzelwerk', image: hM.id }],
+    },
+    {
+      base: {
+        title: 'Linie quer',
+        year: 2025,
+        dimensions: '70 × 100 cm',
+        availability: 'verkauft',
+        price: 1600,
+      },
+      material: ['Tusche auf Papier', 'Ink on paper'],
+      text: ph('Text zum Werk.', 'Text on the work.'),
+      alt: ph('Tuschezeichnung im Querformat.', 'Landscape ink drawing.'),
+      walls: [{ blockType: 'einzelwerk', image: hW.id }],
+    },
+  ],
+  room: [
+    { work: 0 },
+    { work: 4 },
+    { work: 1 },
+    { panel: 'saaltext', text: ph('Saaltext zum Skizzenbuch.', 'Room text on the sketchbook.') },
+    { work: 2 },
+    { work: 3 },
+  ],
+})
+
 // ---------- Ausstellung, Termine ----------
 await bi(
   'exhibitions',
@@ -887,14 +1416,49 @@ await bi(
   { title: 'Group show' },
 )
 
+await bi(
+  'exhibitions',
+  {
+    artist: E.id,
+    title: 'Signal',
+    opening: iso(12),
+    end: iso(75),
+    curatorialText: ph('Kuratorischer Text zur kommenden Ausstellung.', '')[0],
+  },
+  { title: 'Signal', curatorialText: ph('', 'Curatorial text on the upcoming exhibition.')[1] },
+)
+await bi(
+  'events',
+  {
+    artist: G.id,
+    title: 'Festival für Medienkunst',
+    kind: 'ausstellung',
+    place: '[Ort], Linz',
+    start: iso(30),
+    end: iso(36),
+  },
+  { title: 'Media art festival' },
+)
+await bi(
+  'events',
+  {
+    artist: F.id,
+    title: 'Eröffnung Gruppenausstellung',
+    kind: 'eroeffnung',
+    place: '[Ort], Halle',
+    start: iso(8),
+  },
+  { title: 'Group show opening' },
+)
+
 // ---------- Startseite, Seiten ----------
 await payload.updateGlobal({
   slug: 'home',
   locale: 'de',
   data: {
     spotlight: B.id,
-    focus: [A.id, C.id, D.id],
-    newArtists: [D.id, C.id],
+    focus: [A.id, C.id, D.id, F.id, H.id],
+    newArtists: [E.id, F.id, D.id, C.id],
     about: ph(
       "L'ART ist eine digitale Galerie für unabhängige Künstler*innen. Sammler*innen, Kurator*innen und Institutionen sehen hier Werke und fragen direkt an. Auf der Seite wird nichts verkauft.",
       '',

@@ -253,7 +253,7 @@ function Home({ L, locale }: { L: DLocale; locale: Locale }) {
   const fresh = L.home.newArtists
     .map((s) => artistBy(L, s))
     .filter(Boolean)
-    .slice(0, 2) as DArtist[]
+    .slice(0, 3) as DArtist[]
   const upcoming = L.events.filter((e) => +new Date(e.start) > now).slice(0, 2)
   return (
     <>

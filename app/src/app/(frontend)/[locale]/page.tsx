@@ -58,7 +58,7 @@ export default async function Home({ params }: P) {
   const heroTitle = ex?.title ?? heroArtist?.threshold?.title ?? heroArtist?.name
 
   const focus = (h.focus ?? []).filter((a): a is Artist => typeof a === 'object')
-  const fresh = (h.newArtists ?? []).filter((a): a is Artist => typeof a === 'object').slice(0, 2)
+  const fresh = (h.newArtists ?? []).filter((a): a is Artist => typeof a === 'object').slice(0, 3)
   const upcoming = evs.filter((e) => new Date(e.start).getTime() > now).slice(0, 2)
 
   return (

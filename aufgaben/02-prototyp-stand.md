@@ -20,7 +20,7 @@ Teile von Schritt 2 (öffentliche Seite) sind vorgezogen, damit das Konzept grei
 
 ## Platzhalter
 
-Erzeugte Bilder (organische Formen), 3D-Skulptur mit Drehvideo, 3D-Architekturszenen als Platzhalter für Fotografie und Video, erzeugte Tonspur, eine Zeichnung von Pixabay. Quellen: `app/src/seed/assets/QUELLEN.md`.
+Acht Positionen (A–H) für die Bandbreite: Malerei, Fotografie, Skulptur, Video, Ton, Druckserie, Tondo, Diptychon, Textil mit Webdetails, Keramik, generative Kunst, Tusche, Collage, Skizzenbuch, Miniatur. Erzeugte Bilder (organische Formen, Hard-Edge, generative Linien, Tusche, Collage, Textil), 3D-Skulptur mit Drehvideo, 3D-Architekturszenen als Platzhalter für Fotografie und Video, erzeugte Tonspur, eine Zeichnung von Pixabay. Quellen: `app/src/seed/assets/QUELLEN.md`.
 
 ## Neu dazugekommen
 
@@ -39,4 +39,5 @@ Bibliotheken: `@phosphor-icons/react` (Icons), `server-only`, `qrcode` (QR-Codes
 9. Texte der E-Mails und alle Inhaltstexte sind Platzhalter.
 10. GitHub-Beschreibung und Vorschaubild kann ich nicht setzen (Rechte). Bitte selbst: Repo → Settings → Social preview → `docs/assets/social-preview.png`; Beschreibung über das Zahnrad bei „About".
 11. **Mindestgröße der Wand (Rückfrage):** Mit „Hälfte des Platzes" wird auf dem Handy fast jedes Querformat verschiebbar (schon 3:2). Zum Vergleich in der Demo umschaltbar: „Hälfte (jetzt)", „Ein Drittel", „Erst ab 2:1". Im Code ist „erst ab 2:1" nur als Möglichkeit vorbereitet (aus), entschieden ist weiter „Hälfte".
+12. **Größe im Raum:** Ein Miniaturformat (10 × 15 cm) erscheint an der Wand so groß wie ein Bild von 2 × 3 m; die echte Größe steht nur im Werkschild. Idee zum Entscheiden: optionaler Größenvergleich (z. B. Silhouette oder Maßstab) im Blatt.
 
