@@ -12,9 +12,9 @@ Teile von Schritt 2 (öffentliche Seite) sind vorgezogen, damit das Konzept grei
 - **SEO/GEO:** schema.org (ArtGallery, Person, VisualArtwork, ExhibitionEvent). Bis zum Start `noindex`.
 - **Teilen:** kurze Adresse `lart.gallery/a/name` (führt zum Profil in der gemerkten Sprache, sonst Englisch) und QR-Code als SVG/PNG, erzeugt auf dem eigenen Server. Im Profil „Teilen“, „Link kopieren“, „QR-Code“; im Redaktionsbereich bei jeder Künstler*in. Kurzname nach der ersten Veröffentlichung gesperrt (nur Admin), frühere Namen leiten weiter.
 - **Digitale Visitenkarte:** Bild für Socials (Beitrag 4:5, Story 9:16 mit Rand für die App-Bedienelemente), am Handy direkt teilbar; dieselbe Karte als Link-Vorschau (Open Graph). QR-Code als Bild kopierbar.
-- **Logo im Profil:** optionaler Upload, klein über dem Namen und auf der Visitenkarte (Platzhalter-Logo bei Künstler B).
 - **Fotografie und Video:** Fotografin D mit Fotos (Editionen, ein Panorama, ein Schwarz-Weiß-Bild) und einer eigenständigen Videoarbeit ohne Ton.
 - **Redaktionsbereich:** L'ART-Logo statt Payload-Logo, sonst Standarddesign.
+- **Demo-Datei:** `pnpm demo` baut eine einzelne HTML-Datei (ca. 9 MB) mit allen Platzhaltern; Anmeldung und Anfrage simuliert, Umschalter „Als angemeldet ansehen".
 - **Repo-Auftritt:** README mit Vorschaubild und Bildschirmfotos.
 - Tests: 36 (davon 5 für die skalierende Wand).
 
@@ -24,7 +24,7 @@ Erzeugte Bilder (organische Formen), 3D-Skulptur mit Drehvideo, 3D-Architektursz
 
 ## Neu dazugekommen
 
-Bibliotheken: `@phosphor-icons/react` (Icons), `server-only`, `qrcode` (QR-Codes, ohne Fremddienst); Bildkarten über `next/og` (in Next.js enthalten), Schriften dafür als WOFF in `app/src/og/fonts`; nur für Entwicklung: `three` (3D-Platzhalter), `pg`. Schriften Space Grotesk und Instrument Serif liegen selbst gehostet in `app/public/fonts` (SIL OFL).
+Bibliotheken: `@phosphor-icons/react` (Icons), `server-only`, `qrcode` (QR-Codes, ohne Fremddienst); Bildkarten über `next/og` (in Next.js enthalten), Schriften dafür als WOFF in `app/src/og/fonts`; nur für Entwicklung: `three` (3D-Platzhalter), `pg`, `esbuild` (Demo-Datei). Schriften Space Grotesk und Instrument Serif liegen selbst gehostet in `app/public/fonts` (SIL OFL).
 
 ## Abweichungen und Fragen an Nils
 

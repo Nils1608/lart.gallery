@@ -418,14 +418,6 @@ const B = await bi(
     },
   },
 )
-const bLogo = await asset(
-  'logo-studio-b.png',
-  ph(
-    'Logo von Künstler B: Kreis mit kleinem b und Schriftzug Studio B.',
-    'Logo of artist B: circle with a small b and the words Studio B.',
-  ),
-)
-await payload.update({ collection: 'artists', id: B.id, data: { logo: bLogo.id } })
 const b1 = await img(
   'b1',
   3000,
@@ -861,12 +853,12 @@ await bi(
   'exhibitions',
   {
     artist: A.id,
-    title: 'Schichten',
+    title: 'Erdung',
     opening: iso(-14),
     end: iso(60),
     curatorialText: ph('Kuratorischer Text zur Ausstellung.', '')[0],
   },
-  { title: 'Layers', curatorialText: ph('', 'Curatorial text on the exhibition.')[1] },
+  { title: 'Grounding', curatorialText: ph('', 'Curatorial text on the exhibition.')[1] },
 )
 await bi(
   'events',

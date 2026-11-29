@@ -1,0 +1,16 @@
+/* Nur für die Demo-Datei */
+.demo-bar { display: none; }
+.demo-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: center;
+  justify-content: center;
+  padding: 6px var(--page-pad);
+  background: var(--ink);
+  color: var(--white);
+  font-size: 12px;
+}
+.demo-switch label { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; cursor: pointer; }
+.demo-switch input { accent-color: var(--accent); width: 16px; height: 16px; }
+.room { top: 0; }

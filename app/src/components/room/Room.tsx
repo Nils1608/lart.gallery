@@ -10,7 +10,8 @@ import { Sheet } from './Sheet'
 import type { RoomData } from './types'
 import { WallView } from './Wall'
 
-export function Room({ data }: { data: RoomData }) {
+/** syncUrl: Adresse folgt dem Werk (aus in der Demo-Datei, die mit #-Adressen arbeitet). */
+export function Room({ data, syncUrl = true }: { data: RoomData; syncUrl?: boolean }) {
   const d = t(data.locale)
   const n = data.walls.length
   const [idx, setIdx] = useState(data.startIndex)
@@ -51,13 +52,13 @@ export function Room({ data }: { data: RoomData }) {
 
   // Adresse folgt dem Werk, damit geteilte Links genau hierher führen
   useEffect(() => {
-    if (!entered) return
+    if (!entered || !syncUrl) return
     const base = `/${data.locale}/artists/${data.artist.slug}/works`
     const target = work ? `${base}/${work.slug}` : base
     const u = new URL(location.href)
     if (u.pathname.replace(/\/$/, '') !== target)
       history.replaceState(null, '', target + (sheet ? '?sheet=1' : ''))
-  }, [work, entered, sheet, data.locale, data.artist.slug])
+  }, [work, entered, sheet, data.locale, data.artist.slug, syncUrl])
 
   const go = useCallback(
     (i: number) =>

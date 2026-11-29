@@ -23,17 +23,27 @@ type Labels = {
  * Teilen der Künstler*innen-Seite: kurze Adresse (lart.gallery/a/<name>), QR-Code und
  * digitale Visitenkarte als Bild für Socials (Beitrag 4:5, Story 9:16).
  */
+export type ShareAssets = { qrSvg: string; qrPng: string; card: (f: 'post' | 'story') => string }
+
 export function ShareArtist({
   url,
   slug,
   name,
   labels,
+  assets,
 }: {
   url: string
   slug: string
   name: string
   labels: Labels
+  /** Adressen von QR-Code und Karte; die Demo-Datei gibt eingebettete Bilder mit. */
+  assets?: ShareAssets
 }) {
+  const A: ShareAssets = assets ?? {
+    qrSvg: `/a/${slug}/qr.svg`,
+    qrPng: `/a/${slug}/qr.png`,
+    card: (f) => `/a/${slug}/card.png?format=${f}`,
+  }
   const [copied, setCopied] = useState<'url' | 'qr' | null>(null)
   const [panel, setPanel] = useState<'qr' | 'card' | null>(null)
   const [fmt, setFmt] = useState<'post' | 'story'>('post')
@@ -63,23 +73,23 @@ export function ShareArtist({
   // QR-Code als Bild in die Zwischenablage (z. B. zum Einfügen in eine Präsentation)
   const copyQr = async () => {
     try {
-      const blob = fetch(`/a/${slug}/qr.png`).then((r) => r.blob())
+      const blob = fetch(A.qrPng).then((r) => r.blob())
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
       flash('qr')
     } catch {
-      location.href = `/a/${slug}/qr.png`
+      location.href = A.qrPng
     }
   }
   // Am Handy: Bild direkt an Instagram & Co. übergeben
   const shareImage = async () => {
-    const res = await fetch(`/a/${slug}/card.png?format=${fmt}`)
+    const res = await fetch(A.card(fmt))
     const file = new File([await res.blob()], `lart-${slug}-${fmt}.png`, { type: 'image/png' })
     if (navigator.canShare?.({ files: [file] })) {
       try {
         await navigator.share({ files: [file], title: `${name} – L’ART`, text: url })
       } catch {}
     } else {
-      location.href = `/a/${slug}/card.png?format=${fmt}&download`
+      location.href = A.card(fmt)
     }
   }
 
@@ -139,7 +149,7 @@ export function ShareArtist({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 className="share__qr"
-                src={`/a/${slug}/qr.svg`}
+                src={A.qrSvg}
                 alt={`QR-Code: ${display}`}
                 width={200}
                 height={200}
@@ -155,10 +165,14 @@ export function ShareArtist({
                   <Copy className="icon" aria-hidden />
                   {copied === 'qr' ? labels.qrCopied : labels.copyQr}
                 </button>
-                <a className="link" href={`/a/${slug}/qr.svg?download`}>
+                <a
+                  className="link"
+                  href={assets ? A.qrSvg : `${A.qrSvg}?download`}
+                  download={`lart-${slug}-qr.svg`}
+                >
                   <span>SVG</span>
                 </a>
-                <a className="link" href={`/a/${slug}/qr.png`}>
+                <a className="link" href={A.qrPng} download={`lart-${slug}-qr.png`}>
                   <span>PNG</span>
                 </a>
               </div>
@@ -185,7 +199,7 @@ export function ShareArtist({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 className={`share__card share__card--${fmt}`}
-                src={`/a/${slug}/card.png?format=${fmt}`}
+                src={A.card(fmt)}
                 alt={`${labels.card}: ${name}`}
               />
               <p className="small muted" style={{ margin: 0 }}>
@@ -195,7 +209,11 @@ export function ShareArtist({
                 <button type="button" className="link" onClick={shareImage}>
                   <span>{labels.shareImage}</span>
                 </button>
-                <a className="link" href={`/a/${slug}/card.png?format=${fmt}&download`}>
+                <a
+                  className="link"
+                  href={assets ? A.card(fmt) : `${A.card(fmt)}&download`}
+                  download={`lart-${slug}-${fmt}.png`}
+                >
                   <span>{labels.download}</span>
                 </a>
               </div>

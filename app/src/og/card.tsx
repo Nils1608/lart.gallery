@@ -4,8 +4,8 @@ import path from 'node:path'
 import { ImageResponse } from 'next/og'
 import sharp from 'sharp'
 
-import { firstImage, leadWork, payloadClient } from '@/lib/data'
-import { qrSvg, shortUrl } from '@/lib/share'
+import { firstImage, leadWork, payloadClient } from '@/lib/data.shared'
+import { qrSvg, shortUrl } from '@/lib/share.shared'
 import type { Media } from '@/payload-types'
 
 export const FORMATS = {
@@ -66,9 +66,8 @@ export async function artistCard(slug: string, format: Format) {
   if (!a) return null
   const { w, h } = FORMATS[format]
   const work = leadWork(a)
-  const [art, logo, qr, fonts] = await Promise.all([
+  const [art, qr, fonts] = await Promise.all([
     dataUrl(firstImage(work), 1400),
-    dataUrl(typeof a.logo === 'object' ? a.logo : null, 400),
     qrSvg(shortUrl(slug)),
     Promise.all(
       [
@@ -109,14 +108,6 @@ export async function artistCard(slug: string, format: Format) {
 
   const Label = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: og ? 10 : 14, flex: 1 }}>
-      {logo && (
-        <img
-          src={logo.src}
-          width={contain(logo.w, logo.h, og ? 200 : 260, og ? 56 : 72).width}
-          height={contain(logo.w, logo.h, og ? 200 : 260, og ? 56 : 72).height}
-          style={{ objectFit: 'contain', marginBottom: 6 }}
-        />
-      )}
       <div
         style={{
           fontFamily: 'SG',

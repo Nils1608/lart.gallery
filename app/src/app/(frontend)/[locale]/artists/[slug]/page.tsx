@@ -101,14 +101,6 @@ export default async function Profile({ params }: P) {
             )}
           </div>
           <div className="profile-head">
-            {typeof a.logo === 'object' && a.logo?.url && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                className="profile-logo"
-                src={a.logo.sizes?.w480?.url ?? a.logo.url}
-                alt={`Logo ${a.name}`}
-              />
-            )}
             <h1 className="profile-name">{a.name}</h1>
             {a.location && (
               <p className="muted" style={{ margin: 0 }}>

@@ -28,6 +28,8 @@ Ohne Docker (eigene PostgreSQL-Datenbank): `pnpm install`, `pnpm dev`.
 
 Platzhalter-Inhalte (erfundene Künstler*innen, erzeugte Bilder): `pnpm seed` (ersetzt alle Inhalte, nicht die Konten).
 
+Demo-Datei (eine einzige HTML-Datei zum Weitergeben, mit allen Bildern, Video und Ton): `pnpm demo` → `app/demo/.build/lart-demo.html`. Sie nutzt die echten Komponenten für Raum, Blatt und Teilen; Anmeldung und Anfrage sind darin nur simuliert, nichts wird verschickt.
+
 Erstes Admin-Konto: `pnpm create-admin du@example.org "Name"`. Danach unter http://localhost:3000/admin die Adresse eingeben. Ohne SMTP-Daten wird keine Mail verschickt; der Anmeldelink steht im Terminal.
 
 Prüfen: `pnpm typecheck`, `pnpm test` (braucht die Datenbank `lart_test`, siehe `.env.test`).
