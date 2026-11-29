@@ -15,7 +15,9 @@ export function Header({
   const cur = (k: string) => (current === k ? { 'aria-current': 'page' as const } : {})
   return (
     <>
-      <p className="demo-bar">{d.placeholderNote}</p>
+      <aside className="demo-bar" aria-label={locale === 'de' ? 'Hinweis' : 'Notice'}>
+        {d.placeholderNote}
+      </aside>
       <header className="site-header">
         <Link className="wordmark" href={`/${locale}`}>
           L’ART<span className="visually-hidden"> – {locale === 'de' ? 'Startseite' : 'home'}</span>

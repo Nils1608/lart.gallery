@@ -12,6 +12,10 @@
   text-align: center;
 }
 
+/* iPhone mit Notch (Querformat) und Home-Balken: nichts darf darunter liegen (viewport-fit=cover) */
+body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+.room { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.sheet { padding-left: max(var(--page-pad), env(safe-area-inset-left)); padding-right: max(var(--page-pad), env(safe-area-inset-right)); }
 .wrap { padding: 0 var(--page-pad); max-width: 1440px; margin: 0 auto; }
 .site-header { max-width: 1440px; margin: 0 auto; }
 .nav { align-items: center; }

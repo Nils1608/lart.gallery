@@ -19,6 +19,10 @@ export function Room({ data, syncUrl = true }: { data: RoomData; syncUrl?: boole
   const [sheet, setSheet] = useState(false)
   const [zoom, setZoom] = useState<Img | null>(null)
   const [zoomFit, setZoomFit] = useState(true)
+  const labelBtn = useRef<HTMLButtonElement>(null)
+  const zoomClose = useRef<HTMLButtonElement>(null)
+  const zoomOpener = useRef<HTMLElement | null>(null)
+  const sheetWasOpen = useRef(false)
   const [scrollable, setScrollable] = useState(false)
   const [swipeHint, setSwipeHint] = useState(false)
   const profile = `/${data.locale}/artists/${data.artist.slug}`
@@ -65,6 +69,29 @@ export function Room({ data, syncUrl = true }: { data: RoomData; syncUrl?: boole
       setIdx((cur) => Math.min(n - 1, Math.max(0, i === -1 ? cur - 1 : i === -2 ? cur + 1 : i))),
     [n],
   )
+
+  // Tastatur: Zoom nimmt den Fokus mit hinein und gibt ihn beim Schließen zurück;
+  // nach dem Schließen des Werkschilds landet der Fokus wieder auf dem Werkschild-Knopf.
+  useEffect(() => {
+    if (zoom) {
+      zoomOpener.current = document.activeElement as HTMLElement | null
+      zoomClose.current?.focus()
+    } else if (zoomOpener.current) {
+      zoomOpener.current.focus?.()
+      zoomOpener.current = null
+    }
+  }, [zoom])
+  useEffect(() => {
+    if (sheet) {
+      sheetWasOpen.current = true
+      return
+    }
+    if (!sheetWasOpen.current) return
+    sheetWasOpen.current = false
+    const a = document.activeElement
+    if (!a || a === document.body || document.querySelector('.sheet')?.contains(a))
+      labelBtn.current?.focus()
+  }, [sheet])
 
   useEffect(() => {
     document.body.style.overflow = 'hidden'
@@ -197,7 +224,12 @@ export function Room({ data, syncUrl = true }: { data: RoomData; syncUrl?: boole
       <div>
         <div className="room-label label">
           {work ? (
-            <button type="button" onClick={() => setSheet((v) => !v)} aria-expanded={sheet}>
+            <button
+              ref={labelBtn}
+              type="button"
+              onClick={() => setSheet((v) => !v)}
+              aria-expanded={sheet}
+            >
               {inst && (
                 <span className="kicker" style={{ margin: 0 }}>
                   {d.installation} {inst.k}/{inst.m}
@@ -271,6 +303,7 @@ export function Room({ data, syncUrl = true }: { data: RoomData; syncUrl?: boole
             }
           />
           <button
+            ref={zoomClose}
             type="button"
             className="icon-button zoom__close"
             onClick={(e) => {

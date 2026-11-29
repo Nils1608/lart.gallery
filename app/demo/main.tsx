@@ -201,7 +201,7 @@ function DemoBar({ locale }: { locale: Locale }) {
   }, [])
   const de = locale === 'de'
   return (
-    <div className="demo-switch" ref={ref}>
+    <div className="demo-switch" ref={ref} role="region" aria-label="Demo">
       <span
         className="demo-switch__note"
         title={de ? 'Platzhalter, nichts wird verschickt' : 'Placeholders, nothing is sent'}

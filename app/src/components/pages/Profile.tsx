@@ -50,8 +50,8 @@ export function ProfilePage({
   const single = a.works.filter((w) => !w.series)
 
   return (
-    <>
-      <main className="wrap">
+    <main>
+      <div className="wrap">
         <div className="profile-lead">
           <div>
             <Link href={roomHref} className="tile" aria-label={d.viewWorks}>
@@ -86,7 +86,7 @@ export function ProfilePage({
             />
           </div>
         </div>
-      </main>
+      </div>
 
       <nav className="jumpbar" aria-label={locale === 'de' ? 'Profil' : 'Profile'}>
         <JumpLink to="works">{d.works}</JumpLink>
@@ -94,7 +94,7 @@ export function ProfilePage({
         <JumpLink to="contact">{d.contact}</JumpLink>
       </nav>
 
-      <main className="wrap">
+      <div className="wrap">
         <section className="section" id="works">
           {bySeries.map(({ s, ws }) => (
             <div key={s.id} style={{ marginBottom: 'var(--space-6)' }}>
@@ -188,7 +188,7 @@ export function ProfilePage({
             <span>{d.viewWorks}</span>
           </Link>
         </section>
-      </main>
-    </>
+      </div>
+    </main>
   )
 }

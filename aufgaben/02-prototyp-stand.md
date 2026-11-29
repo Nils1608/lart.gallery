@@ -41,3 +41,9 @@ Bibliotheken: `@phosphor-icons/react` (Icons), `server-only`, `qrcode` (QR-Codes
 11. **Mindestgröße der Wand (entschieden am 29.11.2026):** Startwert „ein Drittel“ statt „Hälfte“ (mit „Hälfte“ wurde auf dem Handy fast jedes Querformat verschiebbar). Bleibt eine Einstellung im Admin. In der Demo zum Vergleich umschaltbar („⅓ neu“, „½ bisher“, „erst ab 2:1“); „erst ab 2:1“ ist im Code nur vorbereitet und nicht aktiv.
 12. **Größe im Raum:** Ein Miniaturformat (10 × 15 cm) erscheint an der Wand so groß wie ein Bild von 2 × 3 m; die echte Größe steht nur im Werkschild. Idee zum Entscheiden: optionaler Größenvergleich (z. B. Silhouette oder Maßstab) im Blatt.
 
+
+## Prüfung Barrierefreiheit und Safari/iOS (29.11.2026)
+- **axe (WCAG 2.2 AA + Best Practice)** über alle Seiten, beide Sprachen, Handy und Computer, dazu jede Wand der Räume, Werkschild, Anfrage und Zoom: keine Verstöße mehr. Behoben: zwei `main` auf dem Profil, Name des Sprachwechsels („EN – English" statt „English"), Hinweisleiste außerhalb eines Bereichs.
+- **Tastatur:** Zoom nimmt den Fokus mit hinein und gibt ihn zurück; nach dem Schließen des Werkschilds kehrt der Fokus auf den Werkschild-Knopf zurück (vorher ging er verloren).
+- **Safari/iOS:** WebKit ließ sich in der Arbeitsumgebung nicht installieren, deshalb **nicht auf einem echten iPhone getestet**. Per Code geprüft: `playsInline` bei Video, kein Autoplay, Eingabefelder 16 px (kein Zoom beim Tippen), `svh`, AVIF mit WebP-Rückfall. Ergänzt: Sicherheitsabstände für Notch und Home-Balken (`env(safe-area-inset-*)`). **Offen:** einmal auf einem echten iPhone durchklicken (Raum, Zoom, Werkschild, Video, Anmelde-Mail).
+- **Nicht automatisch prüfbar, bleibt manuell:** Screenreader (VoiceOver), Qualität der Bildbeschreibungen, Tab-Reihenfolge im geöffneten Raum (kein Fokus-Fang im Raum).

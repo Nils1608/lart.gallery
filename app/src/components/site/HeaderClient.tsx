@@ -25,7 +25,7 @@ export function LangSwitch({
       href={href}
       hrefLang={other}
       lang={other}
-      aria-label={name}
+      aria-label={`${label} – ${name}`}
       onClick={() => {
         try {
           document.cookie = `lart-lang=${other}; path=/; max-age=31536000; samesite=lax`

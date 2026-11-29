@@ -86,5 +86,7 @@ describe('gemeinsame Seiten-Bausteine (Seite und Demo)', () => {
     expect(html).toContain('Werk Eins')
     expect(html).toContain('lart.gallery/a/a')
     expect(html).toContain('id="contact"')
+    // genau ein Hauptbereich (Barrierefreiheit)
+    expect(html.match(/<main/g)).toHaveLength(1)
   })
 })
