@@ -1,22 +1,26 @@
 /**
  * Demo-Datei: die öffentliche Seite von L'ART als eine einzige HTML-Datei.
- * Nutzt die echten Komponenten für Raum, Blatt, Wand und Teilen; Seiten sind vereinfacht nachgebaut.
+ * Nutzt dieselben Bausteine wie die echte Seite (components/pages, components/room, components/site).
+ * Nur Daten, Router, Fuß und die Umschalter oben sind Demo.
  * Nichts wird verschickt: Anmeldung und Anfrage sind simuliert.
  */
-import { CalendarPlus } from '@phosphor-icons/react/dist/ssr'
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 
+import { ArtistsPage } from '@/components/pages/Artists'
+import { ContentPage } from '@/components/pages/Content'
+import { ExhibitionsPage } from '@/components/pages/Exhibitions'
+import { HomePage } from '@/components/pages/Home'
+import { ProfilePage } from '@/components/pages/Profile'
+import { SavedGrid, type SavedItem } from '@/components/pages/SavedGrid'
 import { Room } from '@/components/room/Room'
-import { Art } from '@/components/site/Art'
 import { Header } from '@/components/site/Header'
-import { ReadMore } from '@/components/site/ReadMore'
-import { ShareArtist } from '@/components/site/ShareArtist'
-import { fmtDate, type Locale, t } from '@/lib/i18n'
+import { type Locale, t } from '@/lib/i18n'
 import { readSaved, SAVED_EVENT, toggleSaved } from '@/lib/saved'
+import { artistBy } from '@/lib/viewData'
 
 import { hashPath, hashQuery } from './shims/next-navigation'
-import type { CardWork, DArtist, DemoData, DLocale } from './types'
+import type { DemoData, DLocale } from './types'
 
 // ---------- Daten laden: eingebettete Dateien als Blob-Adressen ----------
 const raw = JSON.parse(document.getElementById('lart-data')!.textContent!) as DemoData & {
@@ -121,17 +125,55 @@ function App() {
     document.documentElement.lang = locale
   }, [locale])
 
+  const now = Date.now()
+  const chrome = (
+    current: React.ComponentProps<typeof Header>['current'],
+    body: React.ReactNode,
+  ) => (
+    <>
+      <Header locale={locale} current={current} />
+      {body}
+      <Footer locale={locale} />
+    </>
+  )
   let page: React.ReactNode
   const [, a, slug, w, work] = parts
-  if (a === 'artists' && slug && w === 'works')
+  const artist = artistBy(L, slug)
+  const share = slug ? DATA.shares[slug] : undefined
+  if (a === 'artists' && slug && w === 'works' && L.rooms[slug])
     page = <RoomPage L={L} locale={locale} slug={slug} work={work} />
-  else if (a === 'artists' && slug) page = <Profile L={L} locale={locale} slug={slug} />
-  else if (a === 'artists')
-    page = <Artists L={L} locale={locale} women={q.get('filter') === 'women'} />
-  else if (a === 'exhibitions') page = <Exhibitions L={L} locale={locale} />
-  else if (a === 'saved') page = <Saved L={L} locale={locale} />
-  else if (a && L.pages[a]) page = <ContentPage p={L.pages[a]} locale={locale} />
-  else page = <Home L={L} locale={locale} />
+  else if (a === 'artists' && artist && share)
+    page = chrome(
+      'artists',
+      <ProfilePage
+        locale={locale}
+        artist={artist}
+        events={L.events.filter((e) => e.artist === artist.slug)}
+        share={{
+          url: share.url,
+          assets: {
+            qrSvg: share.qrSvg,
+            qrPng: share.qrPng,
+            card: (f) => (f === 'post' ? share.post : share.story),
+          },
+        }}
+        now={now}
+      />,
+    )
+  else if (a === 'artists' && !slug)
+    page = chrome(
+      'artists',
+      <ArtistsPage locale={locale} artists={L.artists} women={q.get('filter') === 'women'} />,
+    )
+  else if (a === 'exhibitions')
+    page = chrome('exhibitions', <ExhibitionsPage locale={locale} site={L} now={now} />)
+  else if (a === 'saved') page = chrome('saved', <SavedPage L={L} locale={locale} />)
+  else if (a && L.pages[a])
+    page = chrome(
+      a === 'about' ? 'about' : undefined,
+      <ContentPage title={L.pages[a].title} description={L.pages[a].description} />,
+    )
+  else page = chrome(undefined, <HomePage locale={locale} site={L} now={now} />)
 
   return (
     <SignIn.Provider value={{ on: signedIn, set: setSignedIn }}>
@@ -197,343 +239,7 @@ function Footer({ locale }: { locale: Locale }) {
   )
 }
 
-const artistBy = (L: DLocale, slug: string) => L.artists.find((a) => a.slug === slug)
-
-function Tile({
-  w,
-  sizes = '50vw',
-  className = 'tile',
-}: {
-  w: CardWork | null
-  sizes?: string
-  className?: string
-}) {
-  return <span className={className}>{w?.img && <Art img={w.img} sizes={sizes} />}</span>
-}
-
-function CalLink({ e, locale }: { e: DLocale['events'][number]; locale: Locale }) {
-  const stamp = (d: string) =>
-    new Date(d)
-      .toISOString()
-      .replace(/[-:]/g, '')
-      .replace(/\.\d{3}/, '')
-  const ics = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'BEGIN:VEVENT',
-    `UID:${e.id}@lart.gallery`,
-    `DTSTART:${stamp(e.start)}`,
-    ...(e.end ? [`DTEND:${stamp(e.end)}`] : []),
-    `SUMMARY:${e.title}`,
-    `LOCATION:${e.place}`,
-    'END:VEVENT',
-    'END:VCALENDAR',
-  ].join('\r\n')
-  return (
-    <a
-      className="cal-link"
-      href={`data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`}
-      download={`lart-${e.id}.ics`}
-    >
-      <CalendarPlus className="icon" aria-hidden /> <span>{t(locale).addCal}</span>
-    </a>
-  )
-}
-
-// ---------- Seiten ----------
-function Home({ L, locale }: { L: DLocale; locale: Locale }) {
-  const d = t(locale)
-  const now = Date.now()
-  const running = L.exhibitions.find(
-    (e) => +new Date(e.opening) <= now && (!e.end || +new Date(e.end) >= now),
-  )
-  const heroArtist = artistBy(L, running?.artist ?? L.home.spotlight ?? '')
-  const kicker = running ? d.nowOnView : d.spotlight
-  const heroTitle = running?.title ?? heroArtist?.thresholdTitle ?? heroArtist?.name
-  const fresh = L.home.newArtists
-    .map((s) => artistBy(L, s))
-    .filter(Boolean)
-    .slice(0, 3) as DArtist[]
-  const upcoming = L.events.filter((e) => +new Date(e.start) > now).slice(0, 2)
-  return (
-    <>
-      <Header locale={locale} />
-      <main className="wrap">
-        <div className="home">
-          {heroArtist && (
-            <section className="hero">
-              <a
-                href={href(`/${locale}/artists/${heroArtist.slug}/works`)}
-                className="tile tile--hero"
-                aria-label={d.viewWorks}
-              >
-                {heroArtist.lead?.img && <Art img={heroArtist.lead.img} sizes="60vw" priority />}
-              </a>
-              <p className="kicker" style={{ marginTop: 'var(--space-3)' }}>
-                {kicker}
-              </p>
-              <h1>{heroTitle}</h1>
-              <p className="muted" style={{ margin: 0 }}>
-                {heroArtist.name}
-                {running?.end ? ` · ${d.until} ${fmtDate(locale, running.end)}` : ''}
-              </p>
-              <div className="hero__meta">
-                <a className="link" href={href(`/${locale}/artists/${heroArtist.slug}/works`)}>
-                  <span>{d.viewWorks}</span>
-                </a>
-              </div>
-            </section>
-          )}
-          <aside className="mosaic">
-            {L.home.focus.length > 0 && (
-              <a className="spotlight" href={href(`/${locale}/artists?filter=women`)}>
-                <span>
-                  <span className="spotlight__title">{d.focus}</span>
-                  <br />
-                  <span className="spotlight__go">
-                    <span>{d.discover}</span> →
-                  </span>
-                </span>
-              </a>
-            )}
-            {fresh.map((a) => (
-              <a key={a.slug} className="mtile" href={href(`/${locale}/artists/${a.slug}`)}>
-                <Tile w={a.lead} sizes="200px" />
-                <span className="small muted">
-                  {d.newArtist}: {a.name}
-                </span>
-              </a>
-            ))}
-            {upcoming.length > 0 && (
-              <div className="wide event-tile">
-                <p className="kicker">{d.upcoming}</p>
-                {upcoming.map((e) => (
-                  <div key={e.id}>
-                    <p className="small" style={{ margin: 0 }}>
-                      {fmtDate(locale, e.start)} · {e.title}, {e.place}
-                      {e.artistName ? ` – ${e.artistName}` : ''}
-                    </p>
-                    <CalLink e={e} locale={locale} />
-                  </div>
-                ))}
-              </div>
-            )}
-          </aside>
-        </div>
-        <section className="about">
-          <p className="kicker">{d.aboutLart}</p>
-          <div>
-            {L.home.about && <p className="lead">{L.home.about}</p>}
-            {L.home.buildingNote && <p className="muted small">{L.home.buildingNote}</p>}
-            <a className="link" href={href(`/${locale}/about`)}>
-              <span>{d.aboutLart}</span>
-            </a>
-          </div>
-        </section>
-      </main>
-      <Footer locale={locale} />
-    </>
-  )
-}
-
-function Artists({ L, locale, women }: { L: DLocale; locale: Locale; women: boolean }) {
-  const d = t(locale)
-  const list = L.artists.filter((a) => !women || a.listedAsWoman)
-  return (
-    <>
-      <Header locale={locale} current="artists" />
-      <main className="wrap">
-        <h1 className={`page-title${women ? ' serif' : ''}`}>{women ? d.focus : d.artists}</h1>
-        <nav className="filters">
-          <a
-            href={href(`/${locale}/artists`)}
-            {...(!women ? { 'aria-current': 'page' as const } : {})}
-          >
-            {d.all}
-          </a>
-          <a
-            href={href(`/${locale}/artists?filter=women`)}
-            {...(women ? { 'aria-current': 'page' as const } : {})}
-          >
-            {d.women}
-          </a>
-        </nav>
-        <div className="artist-grid">
-          {list.map((a) => (
-            <a key={a.slug} className="artist-card" href={href(`/${locale}/artists/${a.slug}`)}>
-              <Tile w={a.lead} sizes="30vw" />
-              <span className="artist-card__name">
-                {a.name}
-                {a.isNew && <span className="chip">{d.newArtist}</span>}
-              </span>
-              <span className="small muted">{a.location}</span>
-            </a>
-          ))}
-        </div>
-      </main>
-      <Footer locale={locale} />
-    </>
-  )
-}
-
-function Profile({ L, locale, slug }: { L: DLocale; locale: Locale; slug: string }) {
-  const d = t(locale)
-  const a = artistBy(L, slug)
-  if (!a) return <Home L={L} locale={locale} />
-  const roomHref = href(`/${locale}/artists/${a.slug}/works`)
-  const share = DATA.shares[a.slug]
-  const now = Date.now()
-  const events = L.events.filter((e) => a.events.includes(e.id))
-  const upcoming = events.filter((e) => +new Date(e.end ?? e.start) >= now)
-  const past = events.filter((e) => +new Date(e.end ?? e.start) < now)
-  const bySeries = a.series
-    .map((s) => ({ s, ws: a.works.filter((w) => w.series === s.id) }))
-    .filter((x) => x.ws.length)
-  const single = a.works.filter((w) => !w.series)
-  const Card = ({ w }: { w: CardWork }) => (
-    <a className="work-card" href={href(`/${locale}/artists/${a.slug}/works/${w.slug}`)}>
-      <Tile w={w} sizes="46vw" />
-      <span className="label">
-        <span className="label__title">{w.title}</span>
-        {w.year ? `, ${w.year}` : ''}
-      </span>
-    </a>
-  )
-  return (
-    <>
-      <Header locale={locale} current="artists" />
-      <main className="wrap">
-        <div className="profile-lead">
-          <div>
-            <a href={roomHref} className="tile" aria-label={d.viewWorks}>
-              {a.lead?.img && <Art img={a.lead.img} sizes="60vw" priority />}
-            </a>
-            {a.lead && (
-              <p className="label" style={{ marginTop: 'var(--space-2)' }}>
-                <span className="label__title">{a.lead.title}</span>, {a.lead.rest}
-              </p>
-            )}
-          </div>
-          <div className="profile-head">
-            <h1 className="profile-name">{a.name}</h1>
-            {a.location && (
-              <p className="muted" style={{ margin: 0 }}>
-                {d.lives} {a.location}.
-              </p>
-            )}
-            <a className="link" href={roomHref}>
-              <span>{d.viewWorks}</span>
-            </a>
-            {share && (
-              <ShareArtist
-                url={share.url}
-                slug={a.slug}
-                name={a.name}
-                labels={d.share}
-                assets={{
-                  qrSvg: share.qrSvg,
-                  qrPng: share.qrPng,
-                  card: (f) => (f === 'post' ? share.post : share.story),
-                }}
-              />
-            )}
-          </div>
-        </div>
-      </main>
-      <nav className="jumpbar">
-        <a
-          href="#"
-          onClick={(e) => (e.preventDefault(), document.getElementById('works')?.scrollIntoView())}
-        >
-          {d.works}
-        </a>
-        <a
-          href="#"
-          onClick={(e) => (e.preventDefault(), document.getElementById('about')?.scrollIntoView())}
-        >
-          {d.aboutArtist}
-        </a>
-      </nav>
-      <main className="wrap">
-        <section className="section" id="works">
-          {bySeries.map(({ s, ws }) => (
-            <div key={s.id} style={{ marginBottom: 'var(--space-6)' }}>
-              <h2 className="section-label">
-                {s.title} {s.year ? `(${s.year})` : ''}
-              </h2>
-              {s.intro && <p className="small muted">{s.intro}</p>}
-              <div className="work-grid">
-                {ws.map((w) => (
-                  <Card key={w.id} w={w} />
-                ))}
-              </div>
-            </div>
-          ))}
-          {single.length > 0 && (
-            <>
-              <h2 className="section-label">{d.single}</h2>
-              <div className="work-grid">
-                {single.map((w) => (
-                  <Card key={w.id} w={w} />
-                ))}
-              </div>
-            </>
-          )}
-        </section>
-        <section className="section" id="about">
-          <div className="cols">
-            <div>
-              {a.quote && <p className="quote">„{a.quote}“</p>}
-              {a.shortText && <ReadMore text={a.shortText} more={a.longText} label={d.readMore} />}
-              {upcoming.length > 0 && (
-                <>
-                  <h2 className="section-label">{d.upcoming}</h2>
-                  <ul className="plain-list">
-                    {upcoming.map((e) => (
-                      <li key={e.id}>
-                        <span className="small">
-                          {fmtDate(locale, e.start)} · {e.title}, {e.place}
-                        </span>
-                        <CalLink e={e} locale={locale} />
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </div>
-            <div>
-              {a.bio && (
-                <>
-                  <h2 className="section-label">{d.bio}</h2>
-                  <p className="small">{a.bio}</p>
-                </>
-              )}
-              {a.awards && (
-                <p className="small">
-                  <span className="muted">{d.awards}: </span>
-                  {a.awards}
-                </p>
-              )}
-              {past.length > 0 && (
-                <>
-                  <h2 className="section-label">{d.past}</h2>
-                  <ul className="plain-list small">
-                    {past.map((e) => (
-                      <li key={e.id}>
-                        {new Date(e.start).getFullYear()} · {e.title}, {e.place}
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </div>
-          </div>
-        </section>
-      </main>
-      <Footer locale={locale} />
-    </>
-  )
-}
+const now = () => Date.now()
 
 function RoomPage({
   L,
@@ -567,122 +273,35 @@ function RoomPage({
       extremeRatio: RULES[rule].extremeRatio,
     }
   }, [base, work, locale, s.on, rule])
-  if (!data) return <Home L={L} locale={locale} />
+  if (!data) return null
   return <Room key={`${slug}-${work ?? ''}`} data={data} syncUrl={false} />
 }
 
-function Exhibitions({ L, locale }: { L: DLocale; locale: Locale }) {
-  const d = t(locale)
-  const now = Date.now()
-  return (
-    <>
-      <Header locale={locale} current="exhibitions" />
-      <main className="wrap">
-        <h1 className="page-title">{d.exhibitions}</h1>
-        <div className="artist-grid">
-          {L.exhibitions.map((e) => {
-            const a = artistBy(L, e.artist)
-            const running = +new Date(e.opening) <= now && (!e.end || +new Date(e.end) >= now)
-            return (
-              <a
-                key={e.id}
-                className="artist-card"
-                href={href(`/${locale}/artists/${e.artist}/works`)}
-              >
-                <Tile w={a?.lead ?? null} sizes="30vw" />
-                <span className="kicker" style={{ marginTop: 'var(--space-2)' }}>
-                  {running ? d.nowOnView : `${d.opening} ${fmtDate(locale, e.opening)}`}
-                </span>
-                <span className="serif" style={{ fontSize: 'var(--fs-title)', lineHeight: 1.1 }}>
-                  {e.title}
-                </span>
-                <span className="small muted">{a?.name}</span>
-              </a>
-            )
-          })}
-        </div>
-        <section className="section">
-          <h2 className="section-label">{d.calendar}</h2>
-          <ul className="plain-list">
-            {L.events
-              .filter((e) => +new Date(e.end ?? e.start) >= now)
-              .map((e) => (
-                <li key={e.id}>
-                  <span className="small">
-                    {fmtDate(locale, e.start)} · {e.title}, {e.place}
-                    {e.artistName ? ` – ${e.artistName}` : ''}
-                  </span>
-                  <CalLink e={e} locale={locale} />
-                </li>
-              ))}
-          </ul>
-        </section>
-      </main>
-      <Footer locale={locale} />
-    </>
-  )
-}
-
-function Saved({ L, locale }: { L: DLocale; locale: Locale }) {
-  const d = t(locale)
+function SavedPage({ L, locale }: { L: DLocale; locale: Locale }) {
   const [ids, setIds] = useState<number[]>(readSaved())
   useEffect(() => {
     const on = () => setIds(readSaved())
     window.addEventListener(SAVED_EVENT, on)
     return () => window.removeEventListener(SAVED_EVENT, on)
   }, [])
-  const items = L.artists.flatMap((a) =>
-    a.works.filter((w) => ids.includes(w.id)).map((w) => ({ a, w })),
+  const items: SavedItem[] = L.artists.flatMap((a) =>
+    a.works
+      .filter((w) => ids.includes(w.id))
+      .map((w) => ({
+        id: w.id,
+        slug: w.slug,
+        title: w.title,
+        year: w.year,
+        artist: { name: a.name, slug: a.slug },
+        thumb: w.img?.thumb,
+        alt: w.img?.alt,
+      })),
   )
   return (
-    <>
-      <Header locale={locale} current="saved" />
-      <main className="wrap saved-grid">
-        <h1 className="page-title">{d.saved}</h1>
-        {!items.length && <p className="muted">{d.savedEmpty}</p>}
-        <div className="work-grid">
-          {items.map(({ a, w }) => (
-            <div key={w.id} className="work-card">
-              <a href={href(`/${locale}/artists/${a.slug}/works/${w.slug}`)}>
-                <Tile w={w} />
-              </a>
-              <span className="label">
-                <span className="label__title">{w.title}</span>
-                {w.year ? `, ${w.year}` : ''} · {a.name}
-              </span>
-              <button
-                type="button"
-                className="text-button small"
-                onClick={() => toggleSaved(w.id)}
-                style={{ justifySelf: 'start' }}
-              >
-                {d.remove}
-              </button>
-            </div>
-          ))}
-        </div>
-      </main>
-      <Footer locale={locale} />
-    </>
-  )
-}
-
-function ContentPage({
-  p,
-  locale,
-}: {
-  p: { title: string; description?: string }
-  locale: Locale
-}) {
-  return (
-    <>
-      <Header locale={locale} current="about" />
-      <main className="wrap prose">
-        <h1 className="page-title">{p.title}</h1>
-        {p.description && <p className="lead">{p.description}</p>}
-      </main>
-      <Footer locale={locale} />
-    </>
+    <main className="wrap saved-grid">
+      <h1 className="page-title">{t(locale).saved}</h1>
+      <SavedGrid locale={locale} items={items} onRemove={toggleSaved} />
+    </main>
   )
 }
 

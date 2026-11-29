@@ -7,7 +7,7 @@ export default defineConfig({
     environment: 'node',
     setupFiles: ['./vitest.setup.ts'],
     globalSetup: ['./tests/global-setup.ts'],
-    include: ['tests/int/**/*.int.spec.ts'],
+    include: ['tests/int/**/*.int.spec.{ts,tsx}'],
     // Tests teilen sich eine Test-Datenbank, deshalb nacheinander.
     fileParallelism: false,
     testTimeout: 60000,

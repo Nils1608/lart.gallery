@@ -1,23 +1,12 @@
 'use client'
-import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
-import { type Locale, t } from '@/lib/i18n'
+import { SavedGrid, type SavedItem } from '@/components/pages/SavedGrid'
+import type { Locale } from '@/lib/i18n'
 import { readSaved, SAVED_EVENT, toggleSaved } from '@/lib/saved'
 
-type Item = {
-  id: number
-  title: string
-  year?: number
-  slug: string
-  artist: { name: string; slug: string }
-  thumb?: string
-  alt?: string
-}
-
 export function SavedList({ locale }: { locale: Locale }) {
-  const d = t(locale)
-  const [items, setItems] = useState<Item[] | null>(null)
+  const [items, setItems] = useState<SavedItem[] | null>(null)
   useEffect(() => {
     const load = async () => {
       const ids = readSaved()
@@ -48,29 +37,5 @@ export function SavedList({ locale }: { locale: Locale }) {
     return () => window.removeEventListener(SAVED_EVENT, load)
   }, [locale])
   if (items === null) return null
-  if (!items.length) return <p className="muted">{d.savedEmpty}</p>
-  return (
-    <div className="work-grid">
-      {items.map((w) => (
-        <div key={w.id} className="work-card">
-          <Link href={`/${locale}/artists/${w.artist.slug}/works/${w.slug}`} className="tile">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {w.thumb && <img src={w.thumb} alt={w.alt ?? ''} />}
-          </Link>
-          <span className="label">
-            <span className="label__title">{w.title}</span>
-            {w.year ? `, ${w.year}` : ''} · {w.artist.name}
-          </span>
-          <button
-            type="button"
-            className="text-button small"
-            onClick={() => toggleSaved(w.id)}
-            style={{ justifySelf: 'start' }}
-          >
-            {d.remove}
-          </button>
-        </div>
-      ))}
-    </div>
-  )
+  return <SavedGrid locale={locale} items={items} onRemove={toggleSaved} />
 }

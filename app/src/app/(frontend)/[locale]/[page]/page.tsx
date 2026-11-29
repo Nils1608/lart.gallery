@@ -2,6 +2,7 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
+import { ContentPage as ContentView } from '@/components/pages/Content'
 import { Footer } from '@/components/site/Footer'
 import { Header } from '@/components/site/Header'
 import { page } from '@/lib/data'
@@ -29,11 +30,9 @@ export default async function ContentPage({ params }: P) {
   return (
     <>
       <Header locale={locale as Locale} current={slug === 'about' ? 'about' : undefined} />
-      <main className="wrap prose">
-        <h1 className="page-title">{p.title}</h1>
-        {p.description && <p className="lead">{p.description}</p>}
+      <ContentView title={p.title} description={p.description}>
         {p.content && <RichText data={p.content} />}
-      </main>
+      </ContentView>
       <Footer locale={locale as Locale} />
     </>
   )

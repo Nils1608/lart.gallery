@@ -12,8 +12,8 @@ const { default: config } = await import('@payload-config')
 const QRCode = (await import('qrcode')).default
 const sharp = (await import('sharp')).default
 const { roomCore } = await import('@/lib/roomCore')
-const { firstImage, leadWork } = await import('@/lib/data.shared')
-const { labelParts } = await import('@/lib/labels')
+const { firstImage } = await import('@/lib/data.shared')
+const { artistIn, eventIn, exhibitionIn, homeIn } = await import('@/lib/adapt')
 const { artistCard } = await import('@/og/card')
 
 const payload = await getPayload({ config })
@@ -99,42 +99,28 @@ for (const locale of ['de', 'en'] as const) {
   const pages = (await payload.find({ collection: 'pages', locale, limit: 20 })).docs
 
   const L: any = { artists: [], rooms: {}, events: [], exhibitions: [], pages: {}, home: {} }
+
+  // Alle Bilder der Werke vorab einbetten; die gemeinsamen Umwandler arbeiten danach ohne Wartezeit.
+  const embedded = new Map<number, Awaited<ReturnType<typeof img>>>()
+  const allWorks = [...works]
+  for (const a of artists)
+    for (const r of a.room ?? [])
+      if (r.blockType === 'werk' && typeof r.work === 'object' && r.work) allWorks.push(r.work)
+  for (const w of allWorks) {
+    const m = firstImage(w)
+    if (m && !embedded.has(m.id)) embedded.set(m.id, await img(m, w.altText))
+  }
+  const imgFn = (m: any, alt?: string | null) => {
+    const e = typeof m === 'object' && m ? embedded.get(m.id) : null
+    return e ? { ...e, alt: alt ?? m.alt ?? e.alt } : null
+  }
+
   for (const a of artists) {
-    const lw = leadWork(a)
-    const card = async (w: any) => ({
-      id: w.id,
-      slug: w.slug,
-      title: w.title,
-      year: w.year,
-      img: await img(firstImage(w), w.altText),
-      rest: labelParts(w).rest,
-      availability: w.availability,
-      series: typeof w.series === 'object' ? w.series?.id : w.series,
-    })
     const own = works.filter(
       (w) => (typeof w.artist === 'object' ? w.artist.id : w.artist) === a.id && !w.hidden,
     )
-    L.artists.push({
-      slug: a.slug,
-      name: a.name,
-      location: a.location,
-      isNew: !!a.isNew,
-      listedAsWoman: !!a.listedAsWoman,
-      quote: a.quote,
-      shortText: a.shortText,
-      longText: a.longText,
-      bio: a.bio,
-      awards: a.awards,
-      thresholdTitle: a.threshold?.title,
-      lead: lw ? await card(lw) : null,
-      works: await Promise.all(own.map(card)),
-      series: series
-        .filter((s) => s.artist === a.id || (s.artist as any)?.id === a.id)
-        .map((s) => ({ id: s.id, title: s.title, year: s.year, intro: s.intro })),
-      events: events
-        .filter((e) => (typeof e.artist === 'object' ? e.artist?.id : e.artist) === a.id)
-        .map((e) => e.id),
-    })
+    const ownSeries = series.filter((s) => s.artist === a.id || (s.artist as any)?.id === a.id)
+    L.artists.push(artistIn(a, { works: own, series: ownSeries }, imgFn))
     // Raum: Preise mit exportiert, die Demo zeigt sie erst nach „Anmelden" (Umschalter)
     const room = roomCore(locale, a, { signedIn: null, minWallScale: 0.5 })
     if (room) {
@@ -148,31 +134,9 @@ for (const locale of ['de', 'en'] as const) {
       L.rooms[a.slug!] = await embedRoom(a, room, locale)
     }
   }
-  L.events = events.map((e) => ({
-    id: e.id,
-    title: e.title,
-    kind: e.kind,
-    place: e.place,
-    link: e.link,
-    start: e.start,
-    end: e.end,
-    artist: typeof e.artist === 'object' ? e.artist?.slug : null,
-    artistName: typeof e.artist === 'object' ? e.artist?.name : null,
-  }))
-  L.exhibitions = exhibitions.map((x) => ({
-    id: x.id,
-    title: x.title,
-    opening: x.opening,
-    end: x.end,
-    artist: (x.artist as any)?.slug,
-  }))
-  L.home = {
-    spotlight: (home.spotlight as any)?.slug ?? null,
-    focus: (home.focus ?? []).map((a: any) => a?.slug).filter(Boolean),
-    newArtists: (home.newArtists ?? []).map((a: any) => a?.slug).filter(Boolean),
-    about: home.about,
-    buildingNote: home.buildingNote,
-  }
+  L.events = events.map(eventIn)
+  L.exhibitions = exhibitions.map(exhibitionIn)
+  L.home = homeIn(home)
   for (const p of pages) L.pages[p.slug] = { title: p.title, description: p.description }
   out.locales[locale] = L
 }

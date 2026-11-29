@@ -1,0 +1,90 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+
+import { ArtistsPage } from '@/components/pages/Artists'
+import { ExhibitionsPage } from '@/components/pages/Exhibitions'
+import { HomePage } from '@/components/pages/Home'
+import { ProfilePage } from '@/components/pages/Profile'
+import type { SiteIn, WorkIn } from '@/lib/viewData'
+
+const img = {
+  src: '/a.webp',
+  width: 400,
+  height: 300,
+  alt: 'Bild',
+  webp: '/a.webp 400w',
+  avif: '',
+  zoom: '/a.webp',
+  thumb: '/a.webp',
+}
+const work: WorkIn = {
+  id: 1,
+  slug: 'w1',
+  title: 'Werk Eins',
+  year: 2026,
+  img,
+  rest: '2026 · Öl',
+  availability: 'verfuegbar',
+}
+const day = 864e5
+const now = Date.parse('2026-12-01T12:00:00Z')
+const iso = (d: number) => new Date(now + d * day).toISOString()
+const site: SiteIn = {
+  artists: [
+    {
+      slug: 'a',
+      name: 'Künstlerin A',
+      isNew: true,
+      listedAsWoman: true,
+      thresholdTitle: 'Schwelle',
+      lead: work,
+      works: [work],
+      series: [],
+    },
+  ],
+  events: [{ id: 5, title: 'Eröffnung', kind: 'eroeffnung', place: 'Halle', start: iso(3) }],
+  exhibitions: [{ id: 1, title: 'Erdung', opening: iso(-10), end: iso(30), artist: 'a' }],
+  home: { spotlight: 'a', focus: ['a'], newArtists: ['a'], about: 'Über uns' },
+}
+
+describe('gemeinsame Seiten-Bausteine (Seite und Demo)', () => {
+  it('Start: laufende Ausstellung steht groß, Termine und Über-Text sind da', () => {
+    const html = renderToStaticMarkup(<HomePage locale="de" site={site} now={now} />)
+    expect(html).toContain('Erdung')
+    expect(html).toContain('Jetzt zu sehen')
+    expect(html).toContain('/de/artists/a/works')
+    expect(html).toContain('Eröffnung')
+    expect(html).toContain('Über uns')
+  })
+  it('Start: ohne laufende Ausstellung gilt das Spotlight', () => {
+    const s = { ...site, exhibitions: [] }
+    const html = renderToStaticMarkup(<HomePage locale="en" site={s} now={now} />)
+    expect(html).toContain('Schwelle')
+  })
+  it('Liste: Filter „Fokus" zeigt nur gelistete Künstlerinnen', () => {
+    const other = { ...site.artists[0], slug: 'b', name: 'Künstler B', listedAsWoman: false }
+    const html = renderToStaticMarkup(
+      <ArtistsPage locale="de" artists={[...site.artists, other]} women />,
+    )
+    expect(html).toContain('Künstlerin A')
+    expect(html).not.toContain('Künstler B')
+  })
+  it('Ausstellungen: Kalender enthält den Termin mit Kalender-Link', () => {
+    const html = renderToStaticMarkup(<ExhibitionsPage locale="de" site={site} now={now} />)
+    expect(html).toContain('/de/calendar/5.ics')
+  })
+  it('Profil: Werk, Kontakt und Teilen sind da', () => {
+    const html = renderToStaticMarkup(
+      <ProfilePage
+        locale="de"
+        artist={site.artists[0]}
+        events={site.events}
+        share={{ url: 'https://lart.gallery/a/a' }}
+        now={now}
+      />,
+    )
+    expect(html).toContain('Werk Eins')
+    expect(html).toContain('lart.gallery/a/a')
+    expect(html).toContain('id="contact"')
+  })
+})

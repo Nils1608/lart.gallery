@@ -32,6 +32,7 @@ const js = await esbuild.build({
   alias: {
     'next/link': path.join(root, 'demo/shims/next-link.tsx'),
     'next/navigation': path.join(root, 'demo/shims/next-navigation.ts'),
+    '@/lib/ics': path.join(root, 'demo/shims/ics.ts'),
   },
   logLevel: 'warning',
   logOverride: { 'unsupported-directive': 'silent' },
