@@ -142,8 +142,8 @@ export async function roomSettings() {
   const payload = await payloadClient()
   try {
     const s = await payload.findGlobal({ slug: 'settings', overrideAccess: true, depth: 0 })
-    return { minWallScale: s.room?.minWallScale ?? 0.5 }
+    return { minWallScale: s.room?.minWallScale ?? 0.33 }
   } catch {
-    return { minWallScale: 0.5 }
+    return { minWallScale: 0.33 }
   }
 }

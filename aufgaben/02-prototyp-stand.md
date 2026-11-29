@@ -38,6 +38,6 @@ Bibliotheken: `@phosphor-icons/react` (Icons), `server-only`, `qrcode` (QR-Codes
 8. **Hochaufgelöste Bilder nur im Raum:** Zoom lädt die 3000-px-Variante, Dateiadressen sind aber noch frei abrufbar.
 9. Texte der E-Mails und alle Inhaltstexte sind Platzhalter.
 10. GitHub-Beschreibung und Vorschaubild kann ich nicht setzen (Rechte). Bitte selbst: Repo → Settings → Social preview → `docs/assets/social-preview.png`; Beschreibung über das Zahnrad bei „About".
-11. **Mindestgröße der Wand (Rückfrage):** Mit „Hälfte des Platzes" wird auf dem Handy fast jedes Querformat verschiebbar (schon 3:2). Zum Vergleich in der Demo umschaltbar: „Hälfte (jetzt)", „Ein Drittel", „Erst ab 2:1". Im Code ist „erst ab 2:1" nur als Möglichkeit vorbereitet (aus), entschieden ist weiter „Hälfte".
+11. **Mindestgröße der Wand (entschieden am 29.11.2026):** Startwert „ein Drittel“ statt „Hälfte“ (mit „Hälfte“ wurde auf dem Handy fast jedes Querformat verschiebbar). Bleibt eine Einstellung im Admin. In der Demo zum Vergleich umschaltbar („⅓ neu“, „½ bisher“, „erst ab 2:1“); „erst ab 2:1“ ist im Code nur vorbereitet und nicht aktiv.
 12. **Größe im Raum:** Ein Miniaturformat (10 × 15 cm) erscheint an der Wand so groß wie ein Bild von 2 × 3 m; die echte Größe steht nur im Werkschild. Idee zum Entscheiden: optionaler Größenvergleich (z. B. Silhouette oder Maßstab) im Blatt.
 

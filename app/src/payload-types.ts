@@ -1302,7 +1302,7 @@ export interface Setting {
   };
   room?: {
     /**
-     * Startwert 0,5. Darunter wird die Wand größer und verschiebbar.
+     * Startwert 0,33 (ein Drittel). Darunter wird die Wand größer und verschiebbar.
      */
     minWallScale?: number | null;
   };

@@ -68,9 +68,12 @@ export const Settings: GlobalConfig = {
           type: 'number',
           min: 0.1,
           max: 1,
-          defaultValue: 0.5,
+          defaultValue: 0.33,
           label: 'Mindestgröße eines Werks (Anteil des verfügbaren Platzes)',
-          admin: { description: 'Startwert 0,5. Darunter wird die Wand größer und verschiebbar.' },
+          admin: {
+            description:
+              'Startwert 0,33 (ein Drittel). Darunter wird die Wand größer und verschiebbar.',
+          },
         },
       ],
     },

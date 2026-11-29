@@ -122,7 +122,7 @@ for (const locale of ['de', 'en'] as const) {
     const ownSeries = series.filter((s) => s.artist === a.id || (s.artist as any)?.id === a.id)
     L.artists.push(artistIn(a, { works: own, series: ownSeries }, imgFn))
     // Raum: Preise mit exportiert, die Demo zeigt sie erst nach „Anmelden" (Umschalter)
-    const room = roomCore(locale, a, { signedIn: null, minWallScale: 0.5 })
+    const room = roomCore(locale, a, { signedIn: null, minWallScale: 0.33 })
     if (room) {
       for (const w of Object.values(room.works)) {
         const src = works.find((x) => x.id === w.id)

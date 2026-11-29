@@ -62,22 +62,22 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
 }
 
 // ---------- Vergleich der Wand-Regel (noch nicht entschieden) ----------
-type Rule = 'half' | 'third' | 'extreme'
+type Rule = 'third' | 'half' | 'extreme'
 const RULES: Record<Rule, { de: string; en: string; minScale: number; extremeRatio: number }> = {
-  half: { de: 'Hälfte (jetzt)', en: 'Half (current)', minScale: 0.5, extremeRatio: 0 },
-  third: { de: 'Ein Drittel', en: 'One third', minScale: 1 / 3, extremeRatio: 0 },
-  extreme: { de: 'Erst ab 2:1', en: 'Only from 2:1', minScale: 0.5, extremeRatio: 2 },
+  third: { de: '⅓ (neu)', en: '⅓ (new)', minScale: 0.33, extremeRatio: 0 },
+  half: { de: '½ (bisher)', en: '½ (before)', minScale: 0.5, extremeRatio: 0 },
+  extreme: { de: 'erst ab 2:1', en: 'only from 2:1', minScale: 0.5, extremeRatio: 2 },
 }
 const WallRule = createContext<{ rule: Rule; set: (r: Rule) => void }>({
-  rule: 'half',
+  rule: 'third',
   set: () => {},
 })
 const readRule = (): Rule => {
   try {
     const v = localStorage.getItem('lart-demo-rule')
-    return v === 'third' || v === 'extreme' ? v : 'half'
+    return v === 'half' || v === 'extreme' ? v : 'third'
   } catch {
-    return 'half'
+    return 'third'
   }
 }
 
@@ -202,17 +202,22 @@ function DemoBar({ locale }: { locale: Locale }) {
   const de = locale === 'de'
   return (
     <div className="demo-switch" ref={ref}>
-      <span>
-        {de
-          ? 'Demo · Platzhalter · nichts wird verschickt'
-          : 'Demo · placeholders · nothing is sent'}
+      <span
+        className="demo-switch__note"
+        title={de ? 'Platzhalter, nichts wird verschickt' : 'Placeholders, nothing is sent'}
+      >
+        Demo
+        <span className="demo-switch__long">
+          {de ? ' · Platzhalter · nichts wird verschickt' : ' · placeholders · nothing is sent'}
+        </span>
       </span>
       <label>
-        <input type="checkbox" checked={s.on} onChange={(e) => s.set(e.target.checked)} />{' '}
-        {de ? 'Angemeldet (Preise)' : 'Signed in (prices)'}
+        <input type="checkbox" checked={s.on} onChange={(e) => s.set(e.target.checked)} />
+        {de ? 'Angemeldet' : 'Signed in'}
+        <span className="demo-switch__long">{de ? ' (Preise)' : ' (prices)'}</span>
       </label>
       <label>
-        {de ? 'Wand verschiebbar:' : 'Movable wall:'}
+        {de ? 'Wand:' : 'Wall:'}
         <select value={r.rule} onChange={(e) => r.set(e.target.value as Rule)}>
           {(Object.keys(RULES) as Rule[]).map((k) => (
             <option key={k} value={k}>
