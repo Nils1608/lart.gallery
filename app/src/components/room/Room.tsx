@@ -122,6 +122,11 @@ export function Room({ data, syncUrl = true }: { data: RoomData; syncUrl?: boole
   // In einer verschiebbaren Wand verschiebt Wischen das Bild; Werkwechsel dann per Pfeil.
   const touch = useRef<{ x: number; y: number } | null>(null)
   const onTouchStart = (e: React.TouchEvent) => {
+    // Wischen auf Video- und Audio-Steuerung oder der Mini-Karte ist kein Werkwechsel.
+    if ((e.target as HTMLElement).closest('video, audio, .minimap')) {
+      touch.current = null
+      return
+    }
     touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }
   }
   const onTouchEnd = (e: React.TouchEvent) => {
