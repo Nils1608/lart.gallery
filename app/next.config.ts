@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
   devIndicators: false,
+  // Schriften für die Visitenkarte mit ins Server-Paket (standalone) nehmen
+  outputFileTracingIncludes: { '/a/[slug]/card.png': ['./src/og/fonts/**'], '/[locale]/artists/[slug]': ['./src/og/fonts/**'] },
   // Startadresse: gemerkte Sprache (Cookie aus dem Sprachwechsel), sonst Englisch.
   // Keine Erkennung über Browser oder Standort (Konzept: ohne automatische Umleitung).
   async redirects() {

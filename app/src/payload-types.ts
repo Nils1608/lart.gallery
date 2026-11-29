@@ -165,6 +165,10 @@ export interface Artist {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Erscheint klein im Profil und auf der digitalen Visitenkarte. Am besten PNG mit transparentem Hintergrund, mindestens 400 px breit.
+   */
+  logo?: (number | null) | Media;
   location?: string | null;
   /**
    * Konzept „Künstlerinnen im Fokus": fester Bereich mit allen Künstlerinnen. Nur nach Absprache mit der Künstler*in setzen.
@@ -227,28 +231,6 @@ export interface Artist {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "documents".
- */
-export interface Document {
-  id: number;
-  artist?: (number | null) | Artist;
-  title?: string | null;
-  public?: boolean | null;
-  note?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -336,6 +318,28 @@ export interface Media {
       filename?: string | null;
     };
   };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documents".
+ */
+export interface Document {
+  id: number;
+  artist?: (number | null) | Artist;
+  title?: string | null;
+  public?: boolean | null;
+  note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -777,6 +781,7 @@ export interface ArtistsSelect<T extends boolean = true> {
         slug?: T;
         id?: T;
       };
+  logo?: T;
   location?: T;
   listedAsWoman?: T;
   isNew?: T;

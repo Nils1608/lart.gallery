@@ -22,10 +22,19 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { locale, slug } = await params
   const a = await getArtist(locale as Locale, slug)
   if (!a) return {}
+  // Vorschau beim Teilen eines Links: die digitale Visitenkarte im Querformat
+  const image = { url: `/a/${slug}/card.png?format=og`, width: 1200, height: 630, alt: a.name }
   return {
     title: a.name,
     description: a.shortText ?? undefined,
     alternates: alternates(locale as Locale, `/artists/${slug}`),
+    openGraph: {
+      type: 'profile',
+      title: `${a.name} – L'ART`,
+      url: `/${locale}/artists/${slug}`,
+      images: [image],
+    },
+    twitter: { card: 'summary_large_image', images: [image.url] },
   }
 }
 
@@ -92,6 +101,14 @@ export default async function Profile({ params }: P) {
             )}
           </div>
           <div className="profile-head">
+            {typeof a.logo === 'object' && a.logo?.url && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                className="profile-logo"
+                src={a.logo.sizes?.w480?.url ?? a.logo.url}
+                alt={`Logo ${a.name}`}
+              />
+            )}
             <h1 className="profile-name">{a.name}</h1>
             {a.location && (
               <p className="muted" style={{ margin: 0 }}>

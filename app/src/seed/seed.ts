@@ -418,6 +418,14 @@ const B = await bi(
     },
   },
 )
+const bLogo = await asset(
+  'logo-studio-b.png',
+  ph(
+    'Logo von Künstler B: Kreis mit kleinem b und Schriftzug Studio B.',
+    'Logo of artist B: circle with a small b and the words Studio B.',
+  ),
+)
+await payload.update({ collection: 'artists', id: B.id, data: { logo: bLogo.id } })
 const b1 = await img(
   'b1',
   3000,
@@ -896,7 +904,7 @@ await payload.updateGlobal({
     focus: [A.id, C.id, D.id],
     newArtists: [D.id, C.id],
     about: ph(
-      "L'ART ist eine gemeinnützige digitale Galerie für unabhängige Künstler*innen. Sammler*innen, Kurator*innen und Institutionen sehen hier Werke und fragen direkt an. Auf der Seite wird nichts verkauft.",
+      "L'ART ist eine digitale Galerie für unabhängige Künstler*innen. Sammler*innen, Kurator*innen und Institutionen sehen hier Werke und fragen direkt an. Auf der Seite wird nichts verkauft.",
       '',
     )[0],
     buildingNote: ph('Wir fangen gerade erst an. Weitere Positionen folgen.', '')[0],
@@ -909,7 +917,7 @@ await payload.updateGlobal({
   data: {
     about: ph(
       '',
-      "L'ART is a non-profit digital gallery for independent artists. Collectors, curators and institutions view works here and inquire directly. Nothing is sold on the site.",
+      "L'ART is a digital gallery for independent artists. Collectors, curators and institutions view works here and inquire directly. Nothing is sold on the site.",
     )[1],
     buildingNote: ph('', 'We’re just getting started. More positions will follow.')[1],
     _status: 'published',

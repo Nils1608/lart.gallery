@@ -99,6 +99,13 @@ const de = {
     download: 'Herunterladen',
     close: 'Schließen',
     qrHint: 'Für Visitenkarte, Atelier oder Ausstellung. Führt zum Profil.',
+    card: 'Visitenkarte',
+    cardHint: 'Bild mit Werk, Name, Adresse und QR-Code für Instagram & Co.',
+    post: 'Beitrag 4:5',
+    story: 'Story 9:16',
+    copyQr: 'QR-Code kopieren',
+    qrCopied: 'QR-Code kopiert',
+    shareImage: 'Bild teilen',
   },
 }
 
@@ -198,6 +205,13 @@ const en: typeof de = {
     download: 'Download',
     close: 'Close',
     qrHint: 'For business cards, studio or exhibition. Opens the profile.',
+    card: 'Digital card',
+    cardHint: 'Image with work, name, address and QR code for Instagram and others.',
+    post: 'Post 4:5',
+    story: 'Story 9:16',
+    copyQr: 'Copy QR code',
+    qrCopied: 'QR code copied',
+    shareImage: 'Share image',
   },
 }
 

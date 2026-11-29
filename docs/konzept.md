@@ -465,6 +465,8 @@ Dazu kommen: Nutzer\*innen (Interessent\*innen und Künstler\*innen) verwalten, 
 - Der QR-Code führt ebenfalls zum Profil. Er entsteht auf dem eigenen Server, ohne Fremddienst, schwarz auf Weiß, als SVG und PNG zum Herunterladen (für Visitenkarte, Atelier, Ausstellung).
 - Im Profil gibt es „Teilen“ (am Handy das Teilen-Menü des Geräts), „Link kopieren“ und „QR-Code“. Im Redaktionsbereich stehen Adresse und QR-Code bei jeder Künstler\*in.
 - Der Kurzname ist nach der ersten Veröffentlichung gesperrt. Nur der Admin kann ihn ändern; frühere Kurznamen leiten dauerhaft weiter, damit gedruckte QR-Codes funktionieren.
+- **Digitale Visitenkarte** (entschieden): pro Künstler\*in ein Bild für Socials, als Beitrag (4:5) und Story (9:16), mit Werk, Name, Ort, Raumtitel, optionalem Logo, kurzer Adresse und QR-Code. Am Handy lässt es sich direkt teilen, sonst herunterladen. Dieselbe Karte im Querformat ist das Vorschaubild, wenn jemand den Link teilt. QR-Code und Adresse lassen sich einzeln kopieren.
+- **Logo im Profil** (entschieden): Künstler\*innen können optional ein Logo oder Signet hochladen (PNG, JPG oder WebP). Es steht klein über dem Namen und auf der Visitenkarte.
 
 **Keine Cookie-Banner:** lart.gallery speichert im Browser nur technisch Notwendiges, das Nutzer\*innen selbst auslösen: die Sitzung nach der Anmeldung, die gewählte Sprache und die Merkliste auf dem Gerät. Die Statistik läuft cookielos und selbst gehostet (Plausible). Es gibt keine Einbettungen von Drittanbietern, die Cookies setzen (kein YouTube, keine Google-Karten, keine Social-Media-Widgets); der Player des Video-Dienstes muss ohne Cookies laufen. Jedes neue Werkzeug wird vor dem Einsatz darauf geprüft. Die Datenschutzerklärung lässt lart.gallery vor dem Start fachlich prüfen.
 

@@ -1,5 +1,5 @@
 'use client'
-import { Copy, QrCode, ShareNetwork, X } from '@phosphor-icons/react/dist/ssr'
+import { Copy, IdentificationCard, QrCode, ShareNetwork, X } from '@phosphor-icons/react/dist/ssr'
 import { useState } from 'react'
 
 type Labels = {
@@ -10,9 +10,19 @@ type Labels = {
   download: string
   close: string
   qrHint: string
+  card: string
+  cardHint: string
+  post: string
+  story: string
+  copyQr: string
+  qrCopied: string
+  shareImage: string
 }
 
-/** Teilen der Künstler*innen-Seite: kurze Adresse und QR-Code (lart.gallery/a/<name>). */
+/**
+ * Teilen der Künstler*innen-Seite: kurze Adresse (lart.gallery/a/<name>), QR-Code und
+ * digitale Visitenkarte als Bild für Socials (Beitrag 4:5, Story 9:16).
+ */
 export function ShareArtist({
   url,
   slug,
@@ -24,76 +34,173 @@ export function ShareArtist({
   name: string
   labels: Labels
 }) {
-  const [copied, setCopied] = useState(false)
-  const [qr, setQr] = useState(false)
+  const [copied, setCopied] = useState<'url' | 'qr' | null>(null)
+  const [panel, setPanel] = useState<'qr' | 'card' | null>(null)
+  const [fmt, setFmt] = useState<'post' | 'story'>('post')
   const display = url.replace(/^https?:\/\//, '')
+  const flash = (k: 'url' | 'qr') => {
+    setCopied(k)
+    setTimeout(() => setCopied(null), 2000)
+  }
 
-  const share = async () => {
+  const shareLink = async () => {
     if (navigator.share) {
       try {
         await navigator.share({ title: `${name} – L’ART`, url })
         return
       } catch {
-        /* abgebrochen */
+        return
       }
     }
-    copy()
+    copyUrl()
   }
-  const copy = async () => {
+  const copyUrl = async () => {
     try {
       await navigator.clipboard.writeText(url)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
+      flash('url')
     } catch {}
+  }
+  // QR-Code als Bild in die Zwischenablage (z. B. zum Einfügen in eine Präsentation)
+  const copyQr = async () => {
+    try {
+      const blob = fetch(`/a/${slug}/qr.png`).then((r) => r.blob())
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+      flash('qr')
+    } catch {
+      location.href = `/a/${slug}/qr.png`
+    }
+  }
+  // Am Handy: Bild direkt an Instagram & Co. übergeben
+  const shareImage = async () => {
+    const res = await fetch(`/a/${slug}/card.png?format=${fmt}`)
+    const file = new File([await res.blob()], `lart-${slug}-${fmt}.png`, { type: 'image/png' })
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: `${name} – L’ART`, text: url })
+      } catch {}
+    } else {
+      location.href = `/a/${slug}/card.png?format=${fmt}&download`
+    }
   }
 
   return (
     <div className="share">
       <div className="share__row">
-        <button type="button" className="plain" onClick={share}>
+        <button type="button" className="plain" onClick={shareLink}>
           <ShareNetwork className="icon" aria-hidden />
           {labels.share}
         </button>
-        <button type="button" className="plain" onClick={copy} aria-live="polite">
+        <button type="button" className="plain" onClick={copyUrl} aria-live="polite">
           <Copy className="icon" aria-hidden />
-          {copied ? labels.copied : display}
+          {copied === 'url' ? labels.copied : display}
         </button>
-        <button type="button" className="plain" onClick={() => setQr(true)} aria-expanded={qr}>
+        <button
+          type="button"
+          className="plain"
+          onClick={() => setPanel(panel === 'qr' ? null : 'qr')}
+          aria-expanded={panel === 'qr'}
+        >
           <QrCode className="icon" aria-hidden />
           {labels.qr}
         </button>
+        <button
+          type="button"
+          className="plain"
+          onClick={() => setPanel(panel === 'card' ? null : 'card')}
+          aria-expanded={panel === 'card'}
+        >
+          <IdentificationCard className="icon" aria-hidden />
+          {labels.card}
+        </button>
       </div>
-      {qr && (
-        <div className="share__qr" role="dialog" aria-label={labels.qr}>
-          <div className="share__qr-head">
+
+      {panel && (
+        <div
+          className={`share__panel${panel === 'card' ? ' share__panel--card' : ''}`}
+          role="dialog"
+          aria-label={panel === 'qr' ? labels.qr : labels.card}
+        >
+          <div className="share__panel-head">
             <span className="kicker" style={{ margin: 0 }}>
-              {name}
+              {panel === 'qr' ? labels.qr : labels.card}
             </span>
             <button
               type="button"
               className="icon-button"
-              onClick={() => setQr(false)}
+              onClick={() => setPanel(null)}
               aria-label={labels.close}
             >
               <X aria-hidden />
             </button>
           </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/a/${slug}/qr.svg`} alt={`QR-Code: ${display}`} width={220} height={220} />
-          <p className="small" style={{ margin: 0 }}>
-            {display}
-          </p>
-          <p className="small muted" style={{ margin: 0 }}>
-            {labels.qrHint}
-          </p>
-          <div className="share__row">
-            <a className="link" href={`/a/${slug}/qr.svg?download`}>
-              <span>{labels.download} SVG</span>
-            </a>
-            <a className="link" href={`/a/${slug}/qr.png`}>
-              <span>{labels.download} PNG</span>
-            </a>
-          </div>
+
+          {panel === 'qr' ? (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                className="share__qr"
+                src={`/a/${slug}/qr.svg`}
+                alt={`QR-Code: ${display}`}
+                width={200}
+                height={200}
+              />
+              <p className="small" style={{ margin: 0 }}>
+                {display}
+              </p>
+              <p className="small muted" style={{ margin: 0 }}>
+                {labels.qrHint}
+              </p>
+              <div className="share__row">
+                <button type="button" className="plain" onClick={copyQr} aria-live="polite">
+                  <Copy className="icon" aria-hidden />
+                  {copied === 'qr' ? labels.qrCopied : labels.copyQr}
+                </button>
+                <a className="link" href={`/a/${slug}/qr.svg?download`}>
+                  <span>SVG</span>
+                </a>
+                <a className="link" href={`/a/${slug}/qr.png`}>
+                  <span>PNG</span>
+                </a>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="filters" role="tablist" style={{ margin: 0 }}>
+                {(['post', 'story'] as const).map((f) => (
+                  <a
+                    key={f}
+                    role="tab"
+                    href="#"
+                    aria-selected={fmt === f}
+                    {...(fmt === f ? { 'aria-current': 'page' as const } : {})}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      setFmt(f)
+                    }}
+                  >
+                    {labels[f]}
+                  </a>
+                ))}
+              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                className={`share__card share__card--${fmt}`}
+                src={`/a/${slug}/card.png?format=${fmt}`}
+                alt={`${labels.card}: ${name}`}
+              />
+              <p className="small muted" style={{ margin: 0 }}>
+                {labels.cardHint}
+              </p>
+              <div className="share__row">
+                <button type="button" className="link" onClick={shareImage}>
+                  <span>{labels.shareImage}</span>
+                </button>
+                <a className="link" href={`/a/${slug}/card.png?format=${fmt}&download`}>
+                  <span>{labels.download}</span>
+                </a>
+              </div>
+            </>
+          )}
         </div>
       )}
     </div>

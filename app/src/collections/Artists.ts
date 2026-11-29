@@ -91,6 +91,16 @@ export const Artists: CollectionConfig = {
               fields: [{ name: 'slug', type: 'text', required: true, index: true }],
             },
             {
+              name: 'logo',
+              type: 'upload',
+              relationTo: 'media',
+              label: 'Logo oder Signet (optional)',
+              admin: {
+                description:
+                  'Erscheint klein im Profil und auf der digitalen Visitenkarte. Am besten PNG mit transparentem Hintergrund, mindestens 400 px breit.',
+              },
+            },
+            {
               name: 'location',
               type: 'text',
               localized: true,

@@ -3,7 +3,7 @@
 > Gilt (von Nils Dorn am 23.11.2026 gegengelesen und bestätigt). Änderungen nur nach Absprache mit Nils Dorn. Quelle der Wahrheit ist das Konzept (`docs/konzept.md`, Original im Claude-Dokument „lart.gallery – Konzept"). Bei Widerspruch gilt das Konzept. Wo hier **OFFEN** steht, ist nichts entschieden: nicht raten, nachfragen.
 
 ## Worum es geht
-Gemeinnützige digitale Galerie für unabhängige Künstler*innen. Besucher*innen betreten „Räume" (Folgen von Wänden), sehen Werke und können anfragen. Verkauft wird auf der Seite nichts. lart.gallery leitet Anfragen an die Künstler*in weiter.
+Digitale Galerie für unabhängige Künstler*innen. Besucher*innen betreten „Räume" (Folgen von Wänden), sehen Werke und können anfragen. Verkauft wird auf der Seite nichts. lart.gallery leitet Anfragen an die Künstler*in weiter.
 
 Sprachen: Deutsch und Englisch (Französisch zurückgestellt). Sichtbarer Text: DE „Werke ansehen →", EN „View works →"; auf der Schwelle EN „Enter →".
 
