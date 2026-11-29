@@ -1,0 +1,74 @@
+# Server-Aufbau (netcup RS 1000 G12.5). NOCH NICHT AUF DEM SERVER GETESTET.
+# Live und Test laufen als getrennte Container mit getrennten Datenbanken.
+# Start:  docker compose --env-file .env up -d
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    environment:
+      TEST_USER: ${TEST_USER}
+      TEST_PASSWORD_HASH: ${TEST_PASSWORD_HASH}
+    depends_on: [app-live, app-test]
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: lart_live
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-test-db.sh:/docker-entrypoint-initdb.d/init-test-db.sh:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER}']
+      interval: 5s
+      retries: 20
+
+  app-live:
+    image: ${IMAGE}:${LIVE_TAG}
+    restart: unless-stopped
+    env_file: .env.live
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/lart_live
+      SERVER_URL: https://lart.gallery
+      TRUST_PROXY: '1'
+    volumes:
+      - media_live:/app/media
+      - documents_live:/app/documents
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  app-test:
+    image: ${IMAGE}:${TEST_TAG}
+    restart: unless-stopped
+    env_file: .env.test
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/lart_test
+      SERVER_URL: https://test.lart.gallery
+      TRUST_PROXY: '1'
+    volumes:
+      - media_test:/app/media
+      - documents_test:/app/documents
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  # S3-kompatibler Speicher auf dem eigenen Server: Software noch zu wählen (Frage an Nils).
+  # Bis dahin liegen Bilder in den Volumes media_live/media_test (ohne S3_ENDPOINT).
+
+volumes:
+  caddy_data:
+  caddy_config:
+  pgdata:
+  media_live:
+  documents_live:
+  media_test:
+  documents_test:

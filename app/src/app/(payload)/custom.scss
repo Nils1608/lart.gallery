@@ -1,0 +1,26 @@
+/* Anmeldung nur per Link: Passwort-Formular von Payload ausblenden (siehe MagicLinkLogin). */
+.login__form,
+.login .forgot-password-link {
+  display: none !important;
+}
+
+.lart-login {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+
+  input {
+    min-height: 44px;
+    padding: 0 0.75rem;
+    font: inherit;
+    border: 1px solid var(--theme-elevation-250);
+    border-radius: 4px;
+    background: var(--theme-input-bg);
+    color: var(--theme-text);
+  }
+}
+
+.lart-login__msg {
+  margin: 0 0 2rem;
+}

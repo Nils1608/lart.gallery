@@ -1,0 +1,4 @@
+# Platzhalter bis zum Start: nichts indexieren.
+# Zum Start: Such-Crawler erlauben, KI-Trainings-Crawler ausschließen (siehe CLAUDE.md).
+User-agent: *
+Disallow: /

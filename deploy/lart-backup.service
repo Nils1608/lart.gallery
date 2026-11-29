@@ -1,0 +1,7 @@
+[Unit]
+Description=lart.gallery tägliche Sicherung
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/lart/deploy
+ExecStart=/opt/lart/deploy/backup.sh all

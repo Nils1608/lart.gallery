@@ -1,0 +1,93 @@
+# Update-Ablauf (entschieden): Änderung auf main → Prüfen → Image bauen →
+# automatisch auf Test. Live geht es erst, wenn Nils den Ablauf von Hand startet
+# (Actions → Ausliefern → Run workflow → live, Stand "from-test").
+# Zurückrollen: ebenso von Hand, Stand "previous" oder ein früherer Commit.
+# Hinweis: Freigabe-Knöpfe für Umgebungen bietet GitHub bei privaten Repos erst im
+# Enterprise-Tarif. Deshalb ist die Bestätigung der manuelle Start.
+# NOCH NICHT GEGEN DEN SERVER GETESTET. Benötigte Secrets siehe docs/betrieb.md.
+name: Ausliefern
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Umgebung'
+        type: choice
+        options: [test, live]
+        required: true
+      tag:
+        description: 'Stand: "from-test" (was auf Test läuft), "previous" (zurückrollen) oder ein Commit'
+        required: true
+        default: from-test
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/lart.gallery
+
+jobs:
+  check:
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/ci.yml
+
+  image:
+    if: github.event_name == 'push'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: tag
+        run: echo "tag=$(echo $GITHUB_SHA | cut -c1-12)" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: app
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
+
+  deploy-test:
+    if: github.event_name == 'push'
+    needs: image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Auf Test ausliefern
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_deploy ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} /opt/lart/deploy/deploy.sh test ${{ needs.image.outputs.tag }}
+
+  manual:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Stand setzen oder zurückrollen
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          # Eingaben nur über Umgebungsvariablen in den Befehl (Schutz vor eingeschleusten Befehlen)
+          ENVNAME: ${{ inputs.environment }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$ENVNAME" =~ ^(test|live)$ ]] || { echo "Ungültige Umgebung"; exit 1; }
+          [[ "$TAG" =~ ^(from-test|previous|[a-f0-9]{7,40})$ ]] || { echo "Ungültiger Stand"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_deploy ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} /opt/lart/deploy/deploy.sh "$ENVNAME" "$TAG"

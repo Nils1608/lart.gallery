@@ -1,0 +1,25 @@
+# HTTPS automatisch über Let's Encrypt.
+www.lart.gallery {
+	redir https://lart.gallery{uri} permanent
+}
+
+lart.gallery {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	reverse_proxy app-live:3000
+}
+
+# Testumgebung: nicht öffentlich (Passwortschutz vor der ganzen Seite, nicht indexieren).
+test.lart.gallery {
+	encode zstd gzip
+	header X-Robots-Tag "noindex, nofollow"
+	basic_auth {
+		{$TEST_USER} {$TEST_PASSWORD_HASH}
+	}
+	reverse_proxy app-test:3000
+}
