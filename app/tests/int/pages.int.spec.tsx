@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
@@ -114,5 +115,20 @@ describe('gemeinsame Seiten-Bausteine (Seite und Demo)', () => {
     expect(html).toContain('id="contact"')
     // genau ein Hauptbereich (Barrierefreiheit)
     expect(html.match(/<main/g)).toHaveLength(1)
+  })
+  it('Klassennamen der Startseite stoßen nicht mit denen des Raums zusammen', () => {
+    // Fehler vom 29.11.2026: Eine Startseiten-Klasse hieß wie die Raumbühne und leerte alle Bildwände.
+    const roomClasses = new Set<string>()
+    for (const f of ['Room.tsx', 'Wall.tsx', 'Sheet.tsx'])
+      for (const m of readFileSync(`src/components/room/${f}`, 'utf8').matchAll(/className="([^"]+)"/g))
+        m[1].split(/\s+/).forEach((c) => roomClasses.add(c))
+    const html = renderToStaticMarkup(<HomePage locale="de" site={site} now={now} />)
+    const used = new Set(
+      [...html.matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)),
+    )
+    // Gemeinsame Grundklassen (base.css) dürfen beide nutzen.
+    const shared = new Set(['kicker', 'muted', 'link', 'small', 'icon', 'label', 'lead'])
+    const clash = [...used].filter((c) => roomClasses.has(c) && !shared.has(c))
+    expect(clash).toEqual([])
   })
 })

@@ -80,7 +80,7 @@ export function HomePage({ locale, site, now }: { locale: Locale; site: SiteIn; 
       <div className="home home--hang">
         {hero && (
           <section className="hero" aria-labelledby="hero-title">
-            <Link href={href(hero)} className="stage" aria-label={`${d.viewWorks}: ${heroTitle}`}>
+            <Link href={href(hero)} className="hero__wall" aria-label={`${d.viewWorks}: ${heroTitle}`}>
               {hero.lead?.img && (
                 <Art img={hero.lead.img} sizes="(min-width:1024px) 60vw, 100vw" priority />
               )}
