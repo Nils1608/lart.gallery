@@ -66,7 +66,7 @@ export async function buildRoom(
       } else if (wall.blockType === 'text') {
         walls.push({ kind: 'text', work: w.id, text: wall.text })
       } else if (wall.blockType === 'medien') {
-        if (wall.kind === 'audio' || wall.kind === 'video') hasSound = true
+        if (wall.kind === 'audio' || wall.withSound !== false) hasSound = true
         const file = wall.file as Document | number | null | undefined
         walls.push({
           kind: 'media',

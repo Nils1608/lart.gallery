@@ -91,6 +91,15 @@ const de = {
   calendar: 'Kalender',
   noEvents: 'Zurzeit keine Termine.',
   langName: 'Deutsch',
+  share: {
+    share: 'Teilen',
+    copy: 'Link kopieren',
+    copied: 'Link kopiert',
+    qr: 'QR-Code',
+    download: 'Herunterladen',
+    close: 'Schließen',
+    qrHint: 'Für Visitenkarte, Atelier oder Ausstellung. Führt zum Profil.',
+  },
 }
 
 const en: typeof de = {
@@ -181,6 +190,15 @@ const en: typeof de = {
   calendar: 'Calendar',
   noEvents: 'No dates at the moment.',
   langName: 'English',
+  share: {
+    share: 'Share',
+    copy: 'Copy link',
+    copied: 'Link copied',
+    qr: 'QR code',
+    download: 'Download',
+    close: 'Close',
+    qrHint: 'For business cards, studio or exhibition. Opens the profile.',
+  },
 }
 
 export const dict = { de, en }

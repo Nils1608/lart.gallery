@@ -632,6 +632,222 @@ await payload.update({
   },
 })
 
+// ---------- Fotografin D: Fotografie und Video (3D-Renderings als Platzhalter) ----------
+const D = await bi(
+  'artists',
+  {
+    name: 'Fotografin D',
+    slug: 'artist-d',
+    isNew: true,
+    listedAsWoman: true,
+    location: 'Berlin',
+    shortText: ph('Kurztext über die Fotografin.', '')[0],
+    bio: ph('Studium der Fotografie.', '')[0],
+    threshold: {
+      title: 'Mittag',
+      sentence: ph('Fotografien und ein Video über Licht auf Architektur.', '')[0],
+    },
+    _status: 'published',
+  },
+  {
+    location: 'Berlin',
+    shortText: ph('', 'Short text about the photographer.')[1],
+    bio: ph('', 'Studied photography.')[1],
+    threshold: {
+      title: 'Noon',
+      sentence: ph('', 'Photographs and a video about light on architecture.')[1],
+    },
+  },
+)
+const d1 = await asset(
+  'foto-arkade.jpg',
+  ph(
+    'Arkade mit hellen Pfeilern vor einer Wand in Terrakotta, lange Schatten.',
+    'Arcade with light pillars in front of a terracotta wall, long shadows.',
+  ),
+)
+const d2 = await asset(
+  'foto-treppe.jpg',
+  ph(
+    'Schwarz-weiß: Betontreppe, halb im Schatten.',
+    'Black and white: concrete stairs, half in shadow.',
+  ),
+)
+const d3 = await asset(
+  'foto-becken.jpg',
+  ph('Blaues Becken mit weißen Kanten, Mittagslicht.', 'Blue pool with white edges, midday light.'),
+)
+const d4 = await asset(
+  'foto-arkade-panorama.jpg',
+  ph('Panorama: Pfeilerreihe frontal.', 'Panorama: row of pillars, frontal.'),
+)
+const d5 = await asset(
+  'video-arkade-still.jpg',
+  ph(
+    'Standbild aus dem Video: Licht wandert über die Arkade.',
+    'Still from the video: light moving across the arcade.',
+  ),
+)
+const dVideo = await file('video-arkade.mp4', 'Video (Platzhalter)')
+const sD = await bi(
+  'series',
+  {
+    artist: D.id,
+    title: 'Mittag',
+    year: '2026',
+    intro: ph('Ein Satz zur Werkreihe.', '')[0],
+    _status: 'published',
+  },
+  { intro: ph('', 'One sentence introducing the series.')[1] },
+)
+const photo = (de: string, en: string): L => [de, en]
+const wD1 = await work(
+  D.id,
+  {
+    title: 'Arkade',
+    year: 2026,
+    dimensions: '80 × 120 cm',
+    edition: 'Edition 5 + 2 AP',
+    series: sD.id,
+    price: 2400,
+  },
+  {
+    material: photo('Pigmentdruck auf Baryt', 'Pigment print on baryta'),
+    text: ph(
+      'Bei Fotografien steht die Auflage im Werkschild.',
+      'For photographs the edition is on the label.',
+    ),
+    alt: ph(
+      'Arkade mit hellen Pfeilern vor einer Wand in Terrakotta, lange Schatten.',
+      'Arcade with light pillars in front of a terracotta wall, long shadows.',
+    ),
+  },
+  [{ blockType: 'einzelwerk', image: d1.id }],
+)
+const wD2 = await work(
+  D.id,
+  {
+    title: 'Treppe',
+    year: 2026,
+    dimensions: '100 × 80 cm',
+    edition: 'Edition 3 + 1 AP',
+    series: sD.id,
+    price: 2800,
+  },
+  {
+    material: photo('Silbergelatineabzug', 'Gelatin silver print'),
+    text: ph('Text zum Werk.', 'Text on the work.'),
+    alt: ph(
+      'Schwarz-weiß: Betontreppe, halb im Schatten.',
+      'Black and white: concrete stairs, half in shadow.',
+    ),
+  },
+  [{ blockType: 'einzelwerk', image: d2.id }],
+)
+const wD3 = await work(
+  D.id,
+  {
+    title: 'Becken',
+    year: 2025,
+    dimensions: '90 × 90 cm',
+    edition: 'Edition 5 + 2 AP',
+    availability: 'verkauft',
+    price: 2200,
+  },
+  {
+    material: photo('Pigmentdruck', 'Pigment print'),
+    text: ph(
+      'Verkaufte Werke bleiben sichtbar, ohne Preis.',
+      'Sold works stay visible, without a price.',
+    ),
+    alt: ph(
+      'Blaues Becken mit weißen Kanten, Mittagslicht.',
+      'Blue pool with white edges, midday light.',
+    ),
+  },
+  [{ blockType: 'einzelwerk', image: d3.id }],
+)
+const wD4 = await work(
+  D.id,
+  {
+    title: 'Reihe',
+    year: 2026,
+    dimensions: '50 × 167 cm',
+    edition: 'Edition 3 + 1 AP',
+    series: sD.id,
+    price: 3200,
+  },
+  {
+    material: photo('Pigmentdruck', 'Pigment print'),
+    text: ph(
+      'Ein Panorama: auf dem Handy verschiebbar, mit Mini-Karte.',
+      'A panorama: movable on a phone, with a minimap.',
+    ),
+    alt: ph('Panorama: Pfeilerreihe frontal.', 'Panorama: row of pillars, frontal.'),
+  },
+  [{ blockType: 'einzelwerk', image: d4.id }],
+)
+const wD5 = await work(
+  D.id,
+  {
+    title: 'Licht wandert',
+    year: 2026,
+    duration: '0:12 min, Loop',
+    edition: 'Edition 3 + 1 AP',
+    priceOnRequest: true,
+  },
+  {
+    material: photo('HD-Video, Farbe, ohne Ton', 'HD video, colour, silent'),
+    text: ph(
+      'Videoarbeit: Das Licht wandert einmal über den Tag. Startet nie von selbst.',
+      'Video work: the light moves across one day. Never starts by itself.',
+    ),
+    alt: ph(
+      'Standbild aus dem Video: Licht wandert über die Arkade.',
+      'Still from the video: light moving across the arcade.',
+    ),
+  },
+  [
+    {
+      blockType: 'medien',
+      kind: 'video',
+      durationSeconds: 12,
+      poster: d5.id,
+      file: dVideo.id,
+      withSound: false,
+    },
+  ],
+)
+await payload.update({
+  collection: 'artists',
+  id: D.id,
+  locale: 'de',
+  data: {
+    room: [
+      {
+        blockType: 'texttafel',
+        kind: 'saaltext',
+        text: ph('Saaltext zur Serie: zwei, drei Sätze.', '')[0],
+      },
+      ...[wD1, wD2, wD3, wD4, wD5].map((w) => ({ blockType: 'werk' as const, work: w.id })),
+    ],
+  },
+})
+const roomD = (await payload.findByID({ collection: 'artists', id: D.id, locale: 'de', depth: 0 }))
+  .room!
+await payload.update({
+  collection: 'artists',
+  id: D.id,
+  locale: 'en',
+  data: {
+    room: roomD.map((r) =>
+      r.blockType === 'texttafel'
+        ? { ...r, text: ph('', 'Room text on the series: two or three sentences.')[1] }
+        : r,
+    ),
+  },
+})
+
 // ---------- Ausstellung, Termine ----------
 await bi(
   'exhibitions',
@@ -677,8 +893,8 @@ await payload.updateGlobal({
   locale: 'de',
   data: {
     spotlight: B.id,
-    focus: [A.id, C.id],
-    newArtists: [B.id, C.id],
+    focus: [A.id, C.id, D.id],
+    newArtists: [D.id, C.id],
     about: ph(
       "L'ART ist eine gemeinnützige digitale Galerie für unabhängige Künstler*innen. Sammler*innen, Kurator*innen und Institutionen sehen hier Werke und fragen direkt an. Auf der Seite wird nichts verkauft.",
       '',

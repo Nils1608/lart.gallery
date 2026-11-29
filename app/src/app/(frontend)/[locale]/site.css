@@ -368,3 +368,25 @@
 
 .site-footer__links { display: flex; flex-wrap: wrap; gap: var(--space-4); }
 .site-footer { max-width: 1440px; margin: var(--space-7) auto 0; }
+
+/* Teilen: kurze Adresse und QR-Code */
+.share { position: relative; margin-top: var(--space-2); }
+.share__row { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); align-items: center; }
+.share .plain { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); border: 0; background: none; padding: 0; font: inherit; font-size: var(--fs-small); color: var(--ink); cursor: pointer; }
+.share__qr {
+  position: absolute;
+  z-index: 20;
+  top: 100%;
+  left: 0;
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  width: min(300px, calc(100vw - 2 * var(--page-pad)));
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-top: var(--bar) solid var(--accent);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+.share__qr-head { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+.share__qr img { width: 220px; height: 220px; }

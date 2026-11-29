@@ -10,17 +10,19 @@ Teile von Schritt 2 (öffentliche Seite) sind vorgezogen, damit das Konzept grei
 - **Anfrage:** geht an die Künstler*in (Status „Weitergeleitet"); Galerist*innen und Spam landen „Zur Prüfung" bzw. „Spam".
 - **Sprachen:** `/de` und `/en` mit hreflang; `/` führt zur gemerkten Sprache, sonst Englisch.
 - **SEO/GEO:** schema.org (ArtGallery, Person, VisualArtwork, ExhibitionEvent). Bis zum Start `noindex`.
+- **Teilen:** kurze Adresse `lart.gallery/a/name` (führt zum Profil in der gemerkten Sprache, sonst Englisch) und QR-Code als SVG/PNG, erzeugt auf dem eigenen Server. Im Profil „Teilen“, „Link kopieren“, „QR-Code“; im Redaktionsbereich bei jeder Künstler*in.
+- **Fotografie und Video:** Fotografin D mit Fotos (Editionen, ein Panorama, ein Schwarz-Weiß-Bild) und einer eigenständigen Videoarbeit ohne Ton.
 - **Redaktionsbereich:** L'ART-Logo statt Payload-Logo, sonst Standarddesign.
 - **Repo-Auftritt:** README mit Vorschaubild und Bildschirmfotos.
 - Tests: 32 (davon 5 für die skalierende Wand).
 
 ## Platzhalter
 
-Erzeugte Bilder (organische Formen), 3D-Skulptur mit Drehvideo, erzeugte Tonspur, eine Zeichnung von Pixabay. Quellen: `app/src/seed/assets/QUELLEN.md`.
+Erzeugte Bilder (organische Formen), 3D-Skulptur mit Drehvideo, 3D-Architekturszenen als Platzhalter für Fotografie und Video, erzeugte Tonspur, eine Zeichnung von Pixabay. Quellen: `app/src/seed/assets/QUELLEN.md`.
 
 ## Neu dazugekommen
 
-Bibliotheken: `@phosphor-icons/react` (Icons), `server-only`; nur für Entwicklung: `three` (3D-Platzhalter), `pg`. Schriften Space Grotesk und Instrument Serif liegen selbst gehostet in `app/public/fonts` (SIL OFL).
+Bibliotheken: `@phosphor-icons/react` (Icons), `server-only`, `qrcode` (QR-Codes, ohne Fremddienst); nur für Entwicklung: `three` (3D-Platzhalter), `pg`. Schriften Space Grotesk und Instrument Serif liegen selbst gehostet in `app/public/fonts` (SIL OFL).
 
 ## Abweichungen und Fragen an Nils
 

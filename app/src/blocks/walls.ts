@@ -70,6 +70,12 @@ export const WallMedia: Block = {
     { name: 'durationSeconds', type: 'number', min: 0, label: 'Laufzeit (Sekunden)' },
     { name: 'poster', type: 'upload', relationTo: 'media', label: 'Standbild (optional)' },
     { name: 'hasSubtitles', type: 'checkbox', label: 'Untertitel vorhanden' },
+    {
+      name: 'withSound',
+      type: 'checkbox',
+      label: 'Mit Ton (Hinweis auf der Schwelle)',
+      defaultValue: true,
+    },
   ],
 }
 

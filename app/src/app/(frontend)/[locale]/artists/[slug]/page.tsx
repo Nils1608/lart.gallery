@@ -7,11 +7,13 @@ import { Art } from '@/components/site/Art'
 import { Footer } from '@/components/site/Footer'
 import { Header } from '@/components/site/Header'
 import { ReadMore } from '@/components/site/ReadMore'
+import { ShareArtist } from '@/components/site/ShareArtist'
 import { eventsOf, firstImage, getArtist, leadWork, seriesOf, worksOf } from '@/lib/data'
 import { fmtDate, type Locale, t } from '@/lib/i18n'
 import { availabilityText, labelParts } from '@/lib/labels'
 import { toImg } from '@/lib/media'
 import { absUrl, alternates, JsonLd } from '@/lib/seo'
+import { shortUrl } from '@/lib/share'
 import type { Work } from '@/payload-types'
 
 type P = { params: Promise<{ locale: string; slug: string }> }
@@ -95,6 +97,7 @@ export default async function Profile({ params }: P) {
             <Link className="link" href={roomHref}>
               <span>{d.viewWorks}</span>
             </Link>
+            <ShareArtist url={shortUrl(a.slug!)} slug={a.slug!} name={a.name} labels={d.share} />
           </div>
         </div>
       </main>
@@ -211,6 +214,7 @@ export default async function Profile({ params }: P) {
           homeLocation: a.location ?? undefined,
           description: a.shortText ?? undefined,
           url: absUrl(`/${locale}/artists/${a.slug}`),
+          identifier: shortUrl(a.slug!),
           sameAs: [a.website, ...(a.socials ?? []).map((s) => s.url)].filter(Boolean),
         }}
       />

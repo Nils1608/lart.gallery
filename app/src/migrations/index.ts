@@ -1,5 +1,6 @@
-import * as migration_20261129_113151_initial from './20261129_113151_initial'
-import * as migration_20261129_133457_public_site from './20261129_133457_public_site'
+import * as migration_20261129_113151_initial from './20261129_113151_initial';
+import * as migration_20261129_133457_public_site from './20261129_133457_public_site';
+import * as migration_20261129_142430_share_sound from './20261129_142430_share_sound';
 
 export const migrations = [
   {
@@ -12,4 +13,9 @@ export const migrations = [
     down: migration_20261129_133457_public_site.down,
     name: '20261129_133457_public_site',
   },
-]
+  {
+    up: migration_20261129_142430_share_sound.up,
+    down: migration_20261129_142430_share_sound.down,
+    name: '20261129_142430_share_sound'
+  },
+];

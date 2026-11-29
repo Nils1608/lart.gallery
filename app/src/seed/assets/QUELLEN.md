@@ -6,3 +6,4 @@ Nur für den Prototyp. Keine echten Werke.
 - `ton.m4a`: Tonspur, für lart.gallery erzeugt (ffmpeg).
 - `zeichnung-pixabay-pheladii.jpg`: Zeichnung von „pheladii" auf Pixabay, Pixabay-Inhaltslizenz (frei nutzbar).
 - Alle übrigen Bilder erzeugt das Seed-Skript beim Anlegen (`src/seed/art.ts`).
+- `foto-*.jpg`, `video-arkade.mp4`, `video-arkade-still.jpg`: 3D-Szenen (Architektur und Licht), für lart.gallery erzeugt (three.js), als Platzhalter für Fotografie und Video.

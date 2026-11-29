@@ -390,6 +390,7 @@ export interface Work {
         durationSeconds?: number | null;
         poster?: (number | null) | Media;
         hasSubtitles?: boolean | null;
+        withSound?: boolean | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'medien';
@@ -881,6 +882,7 @@ export interface WorksSelect<T extends boolean = true> {
               durationSeconds?: T;
               poster?: T;
               hasSubtitles?: T;
+              withSound?: T;
               id?: T;
               blockName?: T;
             };
