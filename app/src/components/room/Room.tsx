@@ -109,6 +109,8 @@ export function Room({ data, syncUrl = true }: { data: RoomData; syncUrl?: boole
         return
       }
       if (!entered || zoom) return
+      // Hat die verschiebbare Wand den Fokus, verschieben die Pfeiltasten das Bild.
+      if (scrollable && (e.target as HTMLElement)?.classList?.contains('wall-area')) return
       if (e.key === 'ArrowRight' || (e.key === 'ArrowDown' && !scrollable)) go(-2)
       if (e.key === 'ArrowLeft' || (e.key === 'ArrowUp' && !scrollable)) go(-1)
     }
@@ -222,38 +224,58 @@ export function Room({ data, syncUrl = true }: { data: RoomData; syncUrl?: boole
       </div>
 
       <div>
-        <div className="room-label label">
-          {work ? (
-            <button
-              ref={labelBtn}
-              type="button"
-              onClick={() => setSheet((v) => !v)}
-              aria-expanded={sheet}
-            >
-              {inst && (
-                <span className="kicker" style={{ margin: 0 }}>
-                  {d.installation} {inst.k}/{inst.m}
+        <div className="room-foot">
+          <button
+            type="button"
+            className="icon-button room-foot__nav"
+            onClick={() => go(-1)}
+            disabled={idx === 0}
+            aria-label={d.prev}
+          >
+            <CaretLeft aria-hidden />
+          </button>
+          <div className="room-label label">
+            {work ? (
+              <button
+                ref={labelBtn}
+                type="button"
+                onClick={() => setSheet((v) => !v)}
+                aria-expanded={sheet}
+              >
+                {inst && (
+                  <span className="kicker" style={{ margin: 0 }}>
+                    {d.installation} {inst.k}/{inst.m}
+                  </span>
+                )}
+                <span>
+                  <span className="label__title">{work.title}</span>
+                  {work.rest ? `, ${work.rest}` : ''}
+                  {wall.kind === 'image' && wall.detail ? ` · ${d.detail}` : ''}
                 </span>
-              )}
-              <span>
-                <span className="label__title">{work.title}</span>
-                {work.rest ? `, ${work.rest}` : ''}
-                {wall.kind === 'image' && wall.detail ? ` · ${d.detail}` : ''}
-              </span>
-              <span>
-                <span className="label__status">
-                  {work.availability === 'verkauft'
-                    ? d.sold
-                    : work.availability === 'unverkaeuflich'
-                      ? d.notForSale
-                      : d.available}
-                </span>{' '}
-                · <span className="room-label__more">{sheet ? d.close : d.more}</span>
-              </span>
-            </button>
-          ) : (
-            <span style={{ minHeight: 'var(--tap)' }} />
-          )}
+                <span>
+                  <span className="label__status">
+                    {work.availability === 'verkauft'
+                      ? d.sold
+                      : work.availability === 'unverkaeuflich'
+                        ? d.notForSale
+                        : d.available}
+                  </span>{' '}
+                  · <span className="room-label__more">{sheet ? d.close : d.more}</span>
+                </span>
+              </button>
+            ) : (
+              <span style={{ minHeight: 'var(--tap)' }} />
+            )}
+          </div>
+          <button
+            type="button"
+            className="icon-button room-foot__nav"
+            onClick={() => go(-2)}
+            disabled={idx === n - 1}
+            aria-label={d.next}
+          >
+            <CaretRight aria-hidden />
+          </button>
         </div>
         <nav className="thumbs" aria-label={d.works}>
           {data.walls.map((w, i) => (

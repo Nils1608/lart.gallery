@@ -367,6 +367,17 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 .minimap__img img { height: 100%; width: auto; flex: none; }
 .minimap__vp { position: absolute; border: 2px solid var(--accent); pointer-events: none; }
 
+/* Werkwechsel mit Pfeilen: am Handy neben dem Werkschild (Wischen allein reicht nicht,
+   etwa in verschiebbaren Wänden), ab 1024 px stehen die Pfeile seitlich der Wand. */
+.room-foot { display: grid; grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap); align-items: center; padding: 0 var(--space-1); }
+.room-foot .room-label { padding-inline: var(--space-1); }
+@media (min-width: 1024px) {
+  .room-foot { display: block; padding: 0; }
+  .room-foot .room-label { padding-inline: var(--page-pad); }
+  .room-foot__nav { display: none; }
+}
+.wall-area[data-scroll='true']:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+
 /* Werkschild unter der Wand */
 .room-label {
   display: grid;
@@ -378,11 +389,14 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 .room-label button { all: unset; cursor: pointer; display: grid; gap: 2px; min-height: var(--tap); align-content: center; }
 .room-label button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .room-label__more { color: var(--ink); border-bottom: 1px solid var(--ink); }
-.thumbs { display: none; gap: 6px; justify-content: center; padding: 0 var(--page-pad) var(--space-3); flex-wrap: wrap; }
-.thumbs button { width: 28px; height: 18px; padding: 0; border: 0; background: var(--wall); cursor: pointer; }
-.thumbs button[aria-current='true'] { background: var(--ink); }
-.thumbs button[data-text='true'] { background: transparent; border: 1px solid var(--line); }
-.thumbs button[data-text='true'][aria-current='true'] { background: var(--ink); }
+.thumbs { display: none; gap: 0; justify-content: center; padding: 0 var(--page-pad) var(--space-2); flex-wrap: wrap; }
+/* Tippfläche 34 × 44 px, sichtbar bleibt der kleine Balken (Kontrast zum Grund mindestens 3:1) */
+.thumbs button { position: relative; width: 34px; height: var(--tap); padding: 0; border: 0; background: none; cursor: pointer; }
+.thumbs button::after { content: ''; position: absolute; left: 3px; right: 3px; top: 50%; height: 18px; margin-top: -9px; background: color-mix(in srgb, var(--ink) 60%, var(--white)); }
+.thumbs button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.thumbs button[aria-current='true']::after { background: var(--ink); }
+.thumbs button[data-text='true']::after { background: transparent; border: 2px solid color-mix(in srgb, var(--ink) 60%, var(--white)); }
+.thumbs button[data-text='true'][aria-current='true']::after { background: var(--ink); }
 @media (min-width: 1024px) { .thumbs { display: flex; } }
 .swipe-hint {
   position: absolute;

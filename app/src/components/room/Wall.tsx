@@ -118,7 +118,12 @@ export function WallView({
   const h = fit?.h ?? 0
   return (
     <div className="wall-wrap">
-      <div ref={areaRef} className="wall-area" data-scroll={scroll ? 'true' : 'false'}>
+      <div
+        ref={areaRef}
+        className="wall-area"
+        data-scroll={scroll ? 'true' : 'false'}
+        {...(scroll ? { tabIndex: 0, role: 'region', 'aria-label': panLabel } : {})}
+      >
         {fit && (
           <div
             className="wall-area__inner"

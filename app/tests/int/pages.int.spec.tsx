@@ -6,6 +6,8 @@ import { ArtistsPage } from '@/components/pages/Artists'
 import { ExhibitionsPage } from '@/components/pages/Exhibitions'
 import { HomePage } from '@/components/pages/Home'
 import { ProfilePage } from '@/components/pages/Profile'
+import { Room } from '@/components/room/Room'
+import type { RoomData } from '@/components/room/types'
 import type { SiteIn, WorkIn } from '@/lib/viewData'
 
 const img = {
@@ -130,5 +132,27 @@ describe('gemeinsame Seiten-Bausteine (Seite und Demo)', () => {
     const shared = new Set(['kicker', 'muted', 'link', 'small', 'icon', 'label', 'lead'])
     const clash = [...used].filter((c) => roomClasses.has(c) && !shared.has(c))
     expect(clash).toEqual([])
+  })
+  it('Raum: Vor- und Zurück-Knopf gibt es immer (am Handy reicht Wischen nicht, WCAG 2.5.1)', () => {
+    const wall = (i: number): RoomData['walls'][number] => ({ kind: 'image', work: i, img })
+    const data: RoomData = {
+      locale: 'de',
+      artist: { name: 'Künstlerin A', slug: 'a' },
+      title: 'Erdung',
+      hasSound: false,
+      walls: [wall(1), wall(2)],
+      works: {
+        1: { id: 1, slug: 'w1', title: 'Eins', rest: '', availability: 'verfuegbar', priceOnRequest: false, price: null, installation: false },
+        2: { id: 2, slug: 'w2', title: 'Zwei', rest: '', availability: 'verfuegbar', priceOnRequest: false, price: null, installation: false },
+      },
+      minWallScale: 0.33,
+      signedIn: null,
+      startIndex: 0,
+      showThreshold: false,
+    }
+    const html = renderToStaticMarkup(<Room data={data} syncUrl={false} />)
+    expect(html.match(/room-foot__nav/g)?.length).toBe(2)
+    expect(html).toContain('Nächstes Werk')
+    expect(html).toContain('Vorheriges Werk')
   })
 })
