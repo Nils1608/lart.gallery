@@ -75,6 +75,7 @@ describe('gemeinsame Seiten-Bausteine (Seite und Demo)', () => {
     const s = { ...site, artists: [...site.artists, b], home: { ...site.home, newArtists: ['a', 'b'] } }
     const html = renderToStaticMarkup(<HomePage locale="de" site={s} now={now} />)
     expect(html).toContain('Weitere Räume')
+    expect(html).toContain('class="hang"')
     expect(html).toContain('/de/artists/b')
     expect(html).not.toContain('href="/de/artists/a"')
     expect(html).toContain('Künstlerinnen im Fokus')

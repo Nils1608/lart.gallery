@@ -5,6 +5,7 @@ import { fmtDate, type Locale, t } from '@/lib/i18n'
 import { type ArtistIn, artistBy, type RoomInfo, type SiteIn } from '@/lib/viewData'
 
 import { CalLink } from './CalLink'
+import { HangRow } from './HangRow'
 
 /** Badges zum Raum: Wände, Video, Ton, Gruppe, Installation. Nur, was die Raumdaten hergeben. */
 function RoomBadges({ locale, room, walls }: { locale: Locale; room?: RoomInfo; walls?: boolean }) {
@@ -107,7 +108,7 @@ export function HomePage({ locale, site, now }: { locale: Locale; site: SiteIn; 
             <h2 id="rooms-title" className="kicker section-kicker">
               {d.moreRooms}
             </h2>
-            <ul className="hang">
+            <HangRow prevLabel={d.moreRoomsPrev} nextLabel={d.moreRoomsNext}>
               {rooms.map((a) => (
                 <li key={a.slug}>
                   <Link className="hang__item" href={`/${locale}/artists/${a.slug}`}>
@@ -143,7 +144,7 @@ export function HomePage({ locale, site, now }: { locale: Locale; site: SiteIn; 
                   </Link>
                 </li>
               )}
-            </ul>
+            </HangRow>
           </section>
         )}
 
