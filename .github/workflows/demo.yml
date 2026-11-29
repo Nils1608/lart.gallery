@@ -38,6 +38,7 @@ jobs:
       DATABASE_URL: postgresql://lart:lart@127.0.0.1:5432/lart_demo
       PAYLOAD_SECRET: nur-fuer-die-demo
       SERVER_URL: http://localhost:3000
+      PAYLOAD_DB_PUSH: 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
