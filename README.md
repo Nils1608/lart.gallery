@@ -4,7 +4,7 @@
 
 # L’ART
 
-**Gemeinnützige digitale Galerie für unabhängige Künstler\*innen.** Besucher\*innen betreten Räume, sehen Werke und fragen direkt an. Verkauft wird auf der Seite nichts.
+**Digitale Galerie für unabhängige Künstler\*innen.** Besucher\*innen betreten Räume, sehen Werke und fragen direkt an. Verkauft wird auf der Seite nichts.
 
 > Privates Repository. Prototyp mit **Platzhalter-Werken und -Texten**, keine echten Personen.
 
