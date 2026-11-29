@@ -15,6 +15,18 @@
 .wrap { padding: 0 var(--page-pad); max-width: 1440px; margin: 0 auto; }
 .site-header { max-width: 1440px; margin: 0 auto; }
 .nav { align-items: center; }
+
+/* Schmale Handys: das deutsche Menü (Künstler*innen, Ausstellungen, Über, Sprache, Merkliste) muss
+   neben die Wortmarke passen, in einer Zeile, ohne seitliches Scrollen. Tippflächen bleiben 44 px hoch. */
+@media (max-width: 389px) {
+  .wordmark { font-size: 1rem; }
+  .site-header { gap: 8px; }
+  .nav { gap: 8px; font-size: 0.75rem; }
+}
+@media (max-width: 339px) {
+  .site-header { padding-inline: 0.75rem; gap: 4px; }
+  .nav { gap: 4px; }
+}
 .saved-link { gap: 2px; }
 .saved-link b { font-weight: 500; font-size: 12px; }
 
