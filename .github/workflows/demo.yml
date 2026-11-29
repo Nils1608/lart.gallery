@@ -1,0 +1,75 @@
+# Baut die Demo-Datei (eine einzige HTML-Datei, siehe docs/betrieb.md) bei jeder Änderung an der App
+# und legt sie als Download ab:
+#   - Actions → "Demo bauen" → Lauf → Artifacts (90 Tage), oder
+#   - Releases → "Demo (aktuell)" (immer der neueste Stand, nur für Personen mit Zugriff auf das Repo).
+# Die Datei liegt bewusst nicht im Repo (16 MB je Fassung). Es werden nur Platzhalter verwendet.
+name: Demo bauen
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/demo.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: demo
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: app
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: lart
+          POSTGRES_PASSWORD: lart
+          POSTGRES_DB: lart_demo
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U lart" --health-interval 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://lart:lart@127.0.0.1:5432/lart_demo
+      PAYLOAD_SECRET: nur-fuer-die-demo
+      SERVER_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: app/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+          cache: pnpm
+          cache-dependency-path: app/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Platzhalter einspielen
+        run: pnpm seed
+      - name: Demo-Datei bauen
+        run: pnpm demo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lart-demo
+          path: app/demo/.build/lart-demo.html
+          retention-days: 90
+          compression-level: 6
+      - name: Als aktuelle Fassung unter Releases ablegen
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          short="${GITHUB_SHA::7}"
+          notes="Stand ${short} vom $(date -u +'%d.%m.%Y %H:%M') UTC. Datei herunterladen und im Browser öffnen. Nur Platzhalter, nichts wird verschickt."
+          if gh release view demo >/dev/null 2>&1; then
+            gh release edit demo --title "Demo (aktuell)" --notes "$notes" --prerelease
+          else
+            gh release create demo --title "Demo (aktuell)" --notes "$notes" --prerelease --target "$GITHUB_SHA"
+          fi
+          gh release upload demo app/demo/.build/lart-demo.html --clobber

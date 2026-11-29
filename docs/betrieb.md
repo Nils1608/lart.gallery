@@ -30,6 +30,8 @@ Platzhalter-Inhalte (erfundene Künstler*innen, erzeugte Bilder): `pnpm seed` (e
 
 Demo-Datei (eine einzige HTML-Datei zum Weitergeben, mit allen Bildern, Video und Ton): `pnpm demo` → `app/demo/.build/lart-demo.html`. Sie nutzt dieselben Bausteine wie die echte Seite (`app/src/components/pages`, `room`, `site`); nur Daten, Adressen (#) und die Umschalter oben sind Demo. Anmeldung und Anfrage sind darin nur simuliert, nichts wird verschickt.
 
+Bei jeder Änderung an `app/` baut GitHub die Demo selbst (Actions → „Demo bauen", Datei bleibt außerhalb des Repos): fertig als Download unter Releases → „Demo (aktuell)" (nur für Personen mit Zugriff auf das Repo) und 90 Tage als Artifact am Lauf. Der Lauf braucht etwa 10 Minuten.
+
 Aufbau der Seiten: Die Bausteine in `components/pages` bekommen schlanke Daten (`lib/viewData.ts`) und holen nichts selbst. Auf dem Server wandelt `lib/adapt.ts` die Payload-Daten um, in der Demo kommen sie aus dem Export. Wer eine Seite ändert, ändert sie damit für beide. Kalenderlinks laufen über `lib/ics.ts` (die Demo ersetzt es).
 
 Erstes Admin-Konto: `pnpm create-admin du@example.org "Name"`. Danach unter http://localhost:3000/admin die Adresse eingeben. Ohne SMTP-Daten wird keine Mail verschickt; der Anmeldelink steht im Terminal.
