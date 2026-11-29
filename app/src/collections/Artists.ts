@@ -52,15 +52,61 @@ export const Artists: CollectionConfig = {
           label: 'Profil',
           fields: [
             { name: 'name', type: 'text', required: true, label: 'Name' },
-            { name: 'slug', type: 'text', index: true, unique: true, label: 'Adresse (artist-name)' },
-            { name: 'location', type: 'text', localized: true, label: 'Ort („lebt und arbeitet in …")' },
-            { name: 'quote', type: 'textarea', localized: true, label: 'Zitat (ein bis zwei Sätze, optional)' },
-            { name: 'shortText', type: 'textarea', localized: true, label: 'Kurztext (höchstens etwa 150 Wörter)' },
-            { name: 'longText', type: 'textarea', localized: true, label: 'Weiterlesen (optional)' },
+            {
+              name: 'slug',
+              type: 'text',
+              index: true,
+              unique: true,
+              label: 'Adresse (artist-name)',
+            },
+            {
+              name: 'location',
+              type: 'text',
+              localized: true,
+              label: 'Ort („lebt und arbeitet in …")',
+            },
+            {
+              name: 'listedAsWoman',
+              type: 'checkbox',
+              label: 'Im Filter „Künstlerinnen" zeigen',
+              admin: {
+                description:
+                  'Konzept „Künstlerinnen im Fokus": fester Bereich mit allen Künstlerinnen. Nur nach Absprache mit der Künstler*in setzen.',
+              },
+            },
+            { name: 'isNew', type: 'checkbox', label: 'Als „neu" kennzeichnen' },
+            {
+              name: 'quote',
+              type: 'textarea',
+              localized: true,
+              label: 'Zitat (ein bis zwei Sätze, optional)',
+            },
+            {
+              name: 'shortText',
+              type: 'textarea',
+              localized: true,
+              label: 'Kurztext (höchstens etwa 150 Wörter)',
+            },
+            {
+              name: 'longText',
+              type: 'textarea',
+              localized: true,
+              label: 'Weiterlesen (optional)',
+            },
             { name: 'bio', type: 'textarea', localized: true, label: 'Werdegang kurz' },
-            { name: 'awards', type: 'textarea', localized: true, label: 'Auszeichnungen & Sammlungen' },
+            {
+              name: 'awards',
+              type: 'textarea',
+              localized: true,
+              label: 'Auszeichnungen & Sammlungen',
+            },
             { name: 'cv', type: 'upload', relationTo: 'documents', label: 'CV als PDF (optional)' },
-            { name: 'portrait', type: 'upload', relationTo: 'media', label: 'Porträtfoto (optional)' },
+            {
+              name: 'portrait',
+              type: 'upload',
+              relationTo: 'media',
+              label: 'Porträtfoto (optional)',
+            },
             { name: 'website', type: 'text', label: 'Eigene Website' },
             {
               name: 'socials',
@@ -95,7 +141,12 @@ export const Artists: CollectionConfig = {
               label: 'Schwelle',
               fields: [
                 { name: 'title', type: 'text', localized: true, label: 'Titel des Raums' },
-                { name: 'sentence', type: 'textarea', localized: true, label: 'Ein Satz der Künstler*in' },
+                {
+                  name: 'sentence',
+                  type: 'textarea',
+                  localized: true,
+                  label: 'Ein Satz der Künstler*in',
+                },
               ],
             },
             {
@@ -119,7 +170,10 @@ export const Artists: CollectionConfig = {
               name: 'firstReleaseAt',
               type: 'date',
               label: 'Erste Freigabe am',
-              admin: { description: 'Erste Veröffentlichung des Raums durch lart.gallery. Danach pflegt die Künstler*in frei.' },
+              admin: {
+                description:
+                  'Erste Veröffentlichung des Raums durch lart.gallery. Danach pflegt die Künstler*in frei.',
+              },
               access: { update: teamOnlyField },
             },
             {

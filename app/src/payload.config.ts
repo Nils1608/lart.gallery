@@ -46,8 +46,14 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
-    components: { beforeLogin: ['@/components/MagicLinkLogin'] },
-    meta: { titleSuffix: " – L'ART Redaktion" },
+    components: {
+      beforeLogin: ['@/components/MagicLinkLogin'],
+      graphics: { Logo: '@/components/admin/Logo', Icon: '@/components/admin/Icon' },
+    },
+    meta: {
+      titleSuffix: " – L'ART Redaktion",
+      icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/favicon.svg' }],
+    },
     // Kein Gravatar: würde die E-Mail-Adresse (gehasht) an einen Fremddienst schicken.
     avatar: 'default',
   },
@@ -86,7 +92,11 @@ export default buildConfig({
     if (!email) return
     const { totalDocs } = await payload.count({ collection: 'users', overrideAccess: true })
     if (totalDocs > 0) return
-    await payload.create({ collection: 'users', overrideAccess: true, data: { email, name: email, role: 'admin' } })
+    await payload.create({
+      collection: 'users',
+      overrideAccess: true,
+      data: { email, name: email, role: 'admin' },
+    })
     payload.logger.info(`Erstes Admin-Konto angelegt: ${email}`)
   },
   editor: lexicalEditor(),

@@ -156,6 +156,11 @@ export interface Artist {
   name: string;
   slug?: string | null;
   location?: string | null;
+  /**
+   * Konzept „Künstlerinnen im Fokus": fester Bereich mit allen Künstlerinnen. Nur nach Absprache mit der Künstler*in setzen.
+   */
+  listedAsWoman?: boolean | null;
+  isNew?: boolean | null;
   quote?: string | null;
   shortText?: string | null;
   longText?: string | null;
@@ -377,7 +382,11 @@ export interface Work {
       }
     | {
         kind: 'video' | 'audio';
-        bunnyVideoId: string;
+        bunnyVideoId?: string | null;
+        /**
+         * Übergangslösung für den Prototyp. Im Betrieb laufen Video und Ton über Bunny Stream.
+         */
+        file?: (number | null) | Document;
         durationSeconds?: number | null;
         poster?: (number | null) | Media;
         hasSubtitles?: boolean | null;
@@ -751,6 +760,8 @@ export interface ArtistsSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
   location?: T;
+  listedAsWoman?: T;
+  isNew?: T;
   quote?: T;
   shortText?: T;
   longText?: T;
@@ -866,6 +877,7 @@ export interface WorksSelect<T extends boolean = true> {
           | {
               kind?: T;
               bunnyVideoId?: T;
+              file?: T;
               durationSeconds?: T;
               poster?: T;
               hasSubtitles?: T;

@@ -62,7 +62,11 @@ export const Users: CollectionConfig = {
   hooks: {
     beforeOperation: [
       ({ operation }) => {
-        if (operation === 'login' || operation === 'forgotPassword' || operation === 'resetPassword') {
+        if (
+          operation === 'login' ||
+          operation === 'forgotPassword' ||
+          operation === 'resetPassword'
+        ) {
           throw new APIError('Anmeldung nur per Link per E-Mail.', 403)
         }
       },
@@ -94,7 +98,12 @@ export const Users: CollectionConfig = {
       defaultValue: 'interessent',
       options: ROLES.map((r) => ({
         value: r,
-        label: { admin: 'Team, Admin', redaktion: 'Team, Redaktion', kuenstler: 'Künstler*in', interessent: 'Interessent*in' }[r],
+        label: {
+          admin: 'Team, Admin',
+          redaktion: 'Team, Redaktion',
+          kuenstler: 'Künstler*in',
+          interessent: 'Interessent*in',
+        }[r],
       })),
       saveToJWT: true,
       access: { update: ({ req }) => isTeam(req.user) },
@@ -122,7 +131,13 @@ export const Users: CollectionConfig = {
       admin: { condition: (d) => d?.role === 'admin' || d?.role === 'redaktion' },
       fields: [
         { name: 'absent', type: 'checkbox', label: 'Abwesend' },
-        { name: 'deputy', type: 'relationship', relationTo: 'users', label: 'Vertretung', filterOptions: { role: { in: ['admin', 'redaktion'] } } },
+        {
+          name: 'deputy',
+          type: 'relationship',
+          relationTo: 'users',
+          label: 'Vertretung',
+          filterOptions: { role: { in: ['admin', 'redaktion'] } },
+        },
       ],
     },
     // ---- Interessent*in: Pflichtprofil Rolle + freiwillige Angaben ----
@@ -149,10 +164,21 @@ export const Users: CollectionConfig = {
         { name: 'gallery', type: 'text', label: 'Galerie (optional)' },
         { name: 'website', type: 'text', label: 'Webseite (optional)' },
         { name: 'program', type: 'textarea', label: 'Programm (optional)' },
-        { name: 'roleVerified', type: 'checkbox', label: 'Rolle geprüft', defaultValue: false, access: { update: teamOnlyField } },
+        {
+          name: 'roleVerified',
+          type: 'checkbox',
+          label: 'Rolle geprüft',
+          defaultValue: false,
+          access: { update: teamOnlyField },
+        },
       ],
     },
     { name: 'locale', type: 'select', label: 'Sprache', options: ['de', 'en'], defaultValue: 'de' },
-    { name: 'notes', type: 'textarea', label: 'Interne Notiz', access: { read: teamOnlyField, update: teamOnlyField } },
+    {
+      name: 'notes',
+      type: 'textarea',
+      label: 'Interne Notiz',
+      access: { read: teamOnlyField, update: teamOnlyField },
+    },
   ],
 }

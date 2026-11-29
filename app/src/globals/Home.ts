@@ -23,8 +23,19 @@ export const Home: GlobalConfig = {
       hasMany: true,
       label: 'Künstlerinnen im Fokus (eine oder mehrere)',
     },
-    { name: 'newArtists', type: 'relationship', relationTo: 'artists', hasMany: true, label: 'Neue Künstler*innen' },
-    { name: 'about', type: 'textarea', localized: true, label: 'About L’ART (zwei bis drei sachliche Sätze)' },
+    {
+      name: 'newArtists',
+      type: 'relationship',
+      relationTo: 'artists',
+      hasMany: true,
+      label: 'Neue Künstler*innen',
+    },
+    {
+      name: 'about',
+      type: 'textarea',
+      localized: true,
+      label: 'About L’ART (zwei bis drei sachliche Sätze)',
+    },
     { name: 'buildingNote', type: 'textarea', localized: true, label: 'Satz zum Aufbau' },
   ],
 }

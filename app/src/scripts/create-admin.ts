@@ -13,12 +13,19 @@ if (!email) {
 }
 
 const payload = await getPayload({ config })
-const existing = await payload.find({ collection: 'users', where: { email: { equals: email.toLowerCase() } }, limit: 1 })
+const existing = await payload.find({
+  collection: 'users',
+  where: { email: { equals: email.toLowerCase() } },
+  limit: 1,
+})
 if (existing.docs[0]) {
   await payload.update({ collection: 'users', id: existing.docs[0].id, data: { role: 'admin' } })
   console.log(`${email} ist jetzt Admin.`)
 } else {
-  await payload.create({ collection: 'users', data: { email: email.toLowerCase(), name: name || email, role: 'admin' } })
+  await payload.create({
+    collection: 'users',
+    data: { email: email.toLowerCase(), name: name || email, role: 'admin' },
+  })
   console.log(`Admin ${email} angelegt. Anmeldung unter /admin per Link.`)
 }
 process.exit(0)

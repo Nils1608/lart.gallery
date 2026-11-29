@@ -13,15 +13,31 @@ export const MIN_LONG_SIDE = 3000
  */
 const widths = [480, 960, 1600]
 const imageSizes: ImageSize[] = [
-  ...widths.map((w) => ({ name: `w${w}`, width: w, formatOptions: { format: 'webp' as const, options: { quality: 82 } } })),
-  ...widths.map((w) => ({ name: `w${w}avif`, width: w, formatOptions: { format: 'avif' as const, options: { quality: 60, effort: 4 } } })),
-  { name: 'zoom', width: 3000, formatOptions: { format: 'webp' as const, options: { quality: 85 } } },
+  ...widths.map((w) => ({
+    name: `w${w}`,
+    width: w,
+    formatOptions: { format: 'webp' as const, options: { quality: 82 } },
+  })),
+  ...widths.map((w) => ({
+    name: `w${w}avif`,
+    width: w,
+    formatOptions: { format: 'avif' as const, options: { quality: 60, effort: 4 } },
+  })),
+  {
+    name: 'zoom',
+    width: 3000,
+    formatOptions: { format: 'webp' as const, options: { quality: 85 } },
+  },
 ]
 
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'Bild', plural: 'Bilder' },
-  admin: { group: 'Medien', useAsTitle: 'filename', defaultColumns: ['filename', 'artist', 'width', 'height', 'aspectRatio'] },
+  admin: {
+    group: 'Medien',
+    useAsTitle: 'filename',
+    defaultColumns: ['filename', 'artist', 'width', 'height', 'aspectRatio'],
+  },
   access: {
     read: anyone,
     create: teamOrArtist,
@@ -48,7 +64,13 @@ export const Media: CollectionConfig = {
     ],
   },
   fields: [
-    { name: 'artist', type: 'relationship', relationTo: 'artists', label: 'Künstler*in', index: true },
+    {
+      name: 'artist',
+      type: 'relationship',
+      relationTo: 'artists',
+      label: 'Künstler*in',
+      index: true,
+    },
     { name: 'alt', type: 'textarea', localized: true, label: 'Bildbeschreibung' },
     { name: 'credit', type: 'text', label: 'Foto: (optional)' },
     {
@@ -61,7 +83,10 @@ export const Media: CollectionConfig = {
       name: 'meetsMinimum',
       type: 'checkbox',
       label: `Mindestens ${MIN_LONG_SIDE} px an der langen Seite`,
-      admin: { readOnly: true, description: 'Hinweis für die erste Freigabe, kein Hindernis beim Upload.' },
+      admin: {
+        readOnly: true,
+        description: 'Hinweis für die erste Freigabe, kein Hindernis beim Upload.',
+      },
     },
   ],
 }

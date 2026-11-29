@@ -9,7 +9,11 @@ import { adminOnly, teamOnly } from '@/access/roles'
 export const Applications: CollectionConfig = {
   slug: 'applications',
   labels: { singular: 'Bewerbung', plural: 'Bewerbungen' },
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'status', 'createdAt'], group: 'Künstler*innen' },
+  admin: {
+    useAsTitle: 'name',
+    defaultColumns: ['name', 'status', 'createdAt'],
+    group: 'Künstler*innen',
+  },
   access: { read: teamOnly, create: teamOnly, update: teamOnly, delete: adminOnly },
   fields: [
     { name: 'name', type: 'text', required: true, label: 'Name' },
@@ -29,7 +33,13 @@ export const Applications: CollectionConfig = {
       ],
     },
     { name: 'invitedBy', type: 'text', label: 'Eingeladen von' },
-    { name: 'portfolio', type: 'upload', relationTo: 'documents', hasMany: true, label: 'Portfolio' },
+    {
+      name: 'portfolio',
+      type: 'upload',
+      relationTo: 'documents',
+      hasMany: true,
+      label: 'Portfolio',
+    },
     { name: 'statement', type: 'upload', relationTo: 'documents', label: 'Statement' },
     { name: 'cv', type: 'upload', relationTo: 'documents', label: 'CV' },
     { name: 'priceList', type: 'upload', relationTo: 'documents', label: 'Preisliste' },
@@ -38,7 +48,13 @@ export const Applications: CollectionConfig = {
       type: 'array',
       label: 'Stimmen des Beirats',
       fields: [
-        { name: 'member', type: 'relationship', relationTo: 'users', required: true, label: 'Mitglied' },
+        {
+          name: 'member',
+          type: 'relationship',
+          relationTo: 'users',
+          required: true,
+          label: 'Mitglied',
+        },
         {
           name: 'vote',
           type: 'select',
@@ -56,6 +72,11 @@ export const Applications: CollectionConfig = {
     },
     { name: 'decision', type: 'textarea', label: 'Beschluss' },
     { name: 'decidedAt', type: 'date', label: 'Beschlossen am' },
-    { name: 'artist', type: 'relationship', relationTo: 'artists', label: 'Künstler*innen-Profil (nach Aufnahme)' },
+    {
+      name: 'artist',
+      type: 'relationship',
+      relationTo: 'artists',
+      label: 'Künstler*innen-Profil (nach Aufnahme)',
+    },
   ],
 }

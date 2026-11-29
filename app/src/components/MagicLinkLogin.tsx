@@ -18,7 +18,13 @@ export default function MagicLinkLogin() {
       const res = await fetch('/api/users/magic-link/request', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email, website, startedAt: startedAt.current, redirect: '/admin', locale: 'de' }),
+        body: JSON.stringify({
+          email,
+          website,
+          startedAt: startedAt.current,
+          redirect: '/admin',
+          locale: 'de',
+        }),
       })
       setState(res.status === 429 ? 'limit' : res.ok ? 'sent' : 'error')
     } catch {
@@ -27,12 +33,23 @@ export default function MagicLinkLogin() {
   }
 
   if (state === 'sent')
-    return <p className="lart-login__msg">Wenn es ein Konto für diese Adresse gibt, ist der Link unterwegs. Er gilt 15 Minuten.</p>
+    return (
+      <p className="lart-login__msg">
+        Wenn es ein Konto für diese Adresse gibt, ist der Link unterwegs. Er gilt 15 Minuten.
+      </p>
+    )
 
   return (
     <form className="lart-login" onSubmit={submit}>
       <label htmlFor="lart-email">E-Mail</label>
-      <input id="lart-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+      <input
+        id="lart-email"
+        type="email"
+        autoComplete="email"
+        required
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
       <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px' }}>
         <label htmlFor="lart-website">Website</label>
         <input id="lart-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
@@ -40,8 +57,12 @@ export default function MagicLinkLogin() {
       <button type="submit" className="btn btn--style-primary" disabled={state === 'sending'}>
         Anmeldelink senden
       </button>
-      {state === 'error' && <p className="lart-login__msg">Das hat nicht geklappt. Bitte die Adresse prüfen.</p>}
-      {state === 'limit' && <p className="lart-login__msg">Zu viele Versuche. Bitte später noch einmal.</p>}
+      {state === 'error' && (
+        <p className="lart-login__msg">Das hat nicht geklappt. Bitte die Adresse prüfen.</p>
+      )}
+      {state === 'limit' && (
+        <p className="lart-login__msg">Zu viele Versuche. Bitte später noch einmal.</p>
+      )}
     </form>
   )
 }

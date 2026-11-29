@@ -17,10 +17,22 @@ export const Series: CollectionConfig = {
   },
   hooks: { beforeChange: [forceOwnArtist('artist')] },
   fields: [
-    { name: 'artist', type: 'relationship', relationTo: 'artists', required: true, label: 'Künstler*in', index: true },
+    {
+      name: 'artist',
+      type: 'relationship',
+      relationTo: 'artists',
+      required: true,
+      label: 'Künstler*in',
+      index: true,
+    },
     { name: 'title', type: 'text', required: true, label: 'Titel der Werkreihe' },
     { name: 'year', type: 'text', label: 'Jahr oder Zeitraum' },
     { name: 'intro', type: 'textarea', localized: true, label: 'Ein Satz Einführung' },
-    { name: 'pageText', type: 'textarea', localized: true, label: 'Text für eigene Seite (optional)' },
+    {
+      name: 'pageText',
+      type: 'textarea',
+      localized: true,
+      label: 'Text für eigene Seite (optional)',
+    },
   ],
 }

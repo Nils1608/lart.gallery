@@ -1,0 +1,36 @@
+# Realitätsnaher Prototyp – Stand am 29.11.2026
+
+Teile von Schritt 2 (öffentliche Seite) sind vorgezogen, damit das Konzept greifbar wird. Läuft lokal mit `pnpm seed` und `pnpm dev`. **Alle Werke und Texte sind Platzhalter**, keine echten Personen.
+
+## Was geht
+
+- **Seiten:** Startseite (große Wand mit fester Reihenfolge Ausstellung → Eröffnung in 4 Wochen → Spotlight, Mosaik, „Künstlerinnen im Fokus", Termine, About), Künstler*innen mit Filter „Künstlerinnen", Profil (Werk zuerst, Sprungleiste, Werkreihen, Über, Termine mit .ics), Ausstellungen mit Kalender, Über und Rechtsseiten, Merkliste auf dem Gerät.
+- **Raum:** Schwelle (Titel, Satz, Werkzahl und Dauer automatisch, Ton-Hinweis, „Eintreten →"), Fortschrittsbalken mit Abschnitt für Installationen, „Installation k/m", alle fünf Wandtypen, skalierende Wand mit Mini-Karte (Tippen oder Ziehen springt), Gruppen wachsen horizontal, Zoom mit X immer oben rechts, Werkschild immer sichtbar, Pfeile und Miniaturen am Computer, Wischen am Handy, Tastatur.
+- **Blatt:** Preis in genau einem von drei Fällen, Anmeldung per Link direkt im Blatt (führt zurück zum Werk mit offenem Blatt), Anfrage mit Spam-Schutz, „Für Kurator*innen" bei Installationen, Merken, Vergrößern.
+- **Anfrage:** geht an die Künstler*in (Status „Weitergeleitet"); Galerist*innen und Spam landen „Zur Prüfung" bzw. „Spam".
+- **Sprachen:** `/de` und `/en` mit hreflang; `/` führt zur gemerkten Sprache, sonst Englisch.
+- **SEO/GEO:** schema.org (ArtGallery, Person, VisualArtwork, ExhibitionEvent). Bis zum Start `noindex`.
+- **Redaktionsbereich:** L'ART-Logo statt Payload-Logo, sonst Standarddesign.
+- **Repo-Auftritt:** README mit Vorschaubild und Bildschirmfotos.
+- Tests: 32 (davon 5 für die skalierende Wand).
+
+## Platzhalter
+
+Erzeugte Bilder (organische Formen), 3D-Skulptur mit Drehvideo, erzeugte Tonspur, eine Zeichnung von Pixabay. Quellen: `app/src/seed/assets/QUELLEN.md`.
+
+## Neu dazugekommen
+
+Bibliotheken: `@phosphor-icons/react` (Icons), `server-only`; nur für Entwicklung: `three` (3D-Platzhalter), `pg`. Schriften Space Grotesk und Instrument Serif liegen selbst gehostet in `app/public/fonts` (SIL OFL).
+
+## Abweichungen und Fragen an Nils
+
+1. **Startadresse `/`:** führt zur gemerkten Sprache, sonst zu **Englisch**. Keine Erkennung über Browser oder Standort. Englisch als Standard ist meine Annahme.
+2. **Anfrage ohne Konto:** Das Konzept sagt „angemeldet genügt die Nachricht, sonst einmalig Name, E-Mail und Rolle". Im Prototyp meldet man sich zuerst per Link an und schreibt danach die Nachricht. So wird nichts von einer unbestätigten Adresse verschickt. Einverstanden?
+3. **Geste zum Werkwechsel (OFFEN):** umgesetzt wie im Entwurf: Wischen wechselt das Werk, in verschiebbaren Wänden verschiebt es das Bild; Werkwechsel dann per Pfeil, Miniatur oder Tastatur.
+4. **Video und Ton:** laufen im Prototyp als Datei vom eigenen Server (Feld „Datei, nur bis Bunny Stream eingerichtet ist"). Bunny Stream folgt.
+5. **Filter „Künstlerinnen":** braucht ein Feld pro Profil. Angelegt als „Im Filter ‚Künstlerinnen' zeigen", nur nach Absprache mit der Künstler*in zu setzen.
+6. **Kontaktformular im Profil** fehlt noch (Anfragen laufen über das Werk).
+7. **Sammelanfrage aus der Merkliste** fehlt noch.
+8. **Hochaufgelöste Bilder nur im Raum:** Zoom lädt die 3000-px-Variante, Dateiadressen sind aber noch frei abrufbar.
+9. Texte der E-Mails und alle Inhaltstexte sind Platzhalter.
+10. GitHub-Beschreibung und Vorschaubild kann ich nicht setzen (Rechte). Bitte selbst: Repo → Settings → Social preview → `docs/assets/social-preview.png`; Beschreibung über das Zahnrad bei „About".

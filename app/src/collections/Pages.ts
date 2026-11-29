@@ -6,7 +6,11 @@ import { adminOnly, isTeam, teamOnly } from '@/access/roles'
 export const Pages: CollectionConfig = {
   slug: 'pages',
   labels: { singular: 'Seite', plural: 'Seiten' },
-  admin: { useAsTitle: 'title', defaultColumns: ['title', 'kind', 'slug', '_status'], group: 'Seite' },
+  admin: {
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'kind', 'slug', '_status'],
+    group: 'Seite',
+  },
   versions: { drafts: true, maxPerDoc: 30 },
   access: {
     read: ({ req }) => (isTeam(req.user) ? true : { _status: { equals: 'published' } }),
@@ -21,7 +25,14 @@ export const Pages: CollectionConfig = {
   },
   fields: [
     { name: 'title', type: 'text', required: true, localized: true, label: 'Titel' },
-    { name: 'slug', type: 'text', required: true, unique: true, index: true, label: 'Adresse (z. B. about, imprint)' },
+    {
+      name: 'slug',
+      type: 'text',
+      required: true,
+      unique: true,
+      index: true,
+      label: 'Adresse (z. B. about, imprint)',
+    },
     {
       name: 'kind',
       type: 'select',
@@ -34,7 +45,12 @@ export const Pages: CollectionConfig = {
         { value: 'sonstige', label: 'Sonstige' },
       ],
     },
-    { name: 'description', type: 'textarea', localized: true, label: 'Kurzbeschreibung (für Suche und KI)' },
+    {
+      name: 'description',
+      type: 'textarea',
+      localized: true,
+      label: 'Kurzbeschreibung (für Suche und KI)',
+    },
     { name: 'content', type: 'richText', localized: true, label: 'Inhalt' },
   ],
 }

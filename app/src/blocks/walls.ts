@@ -30,7 +30,9 @@ export const WallGroup: Block = {
 export const WallDetail: Block = {
   slug: 'detail',
   labels: { singular: 'Detail', plural: 'Details' },
-  fields: [{ name: 'image', type: 'upload', relationTo: 'media', required: true, label: 'Detailbild' }],
+  fields: [
+    { name: 'image', type: 'upload', relationTo: 'media', required: true, label: 'Detailbild' },
+  ],
 }
 
 export const WallText: Block = {
@@ -54,7 +56,17 @@ export const WallMedia: Block = {
       ],
     },
     // Video und Ton liegen bei Bunny Stream (entschieden). Anbindung kommt in Schritt 2.
-    { name: 'bunnyVideoId', type: 'text', required: true, label: 'Bunny-Stream-ID' },
+    { name: 'bunnyVideoId', type: 'text', label: 'Bunny-Stream-ID' },
+    {
+      name: 'file',
+      type: 'upload',
+      relationTo: 'documents',
+      label: 'Datei (nur bis Bunny Stream eingerichtet ist)',
+      admin: {
+        description:
+          'Übergangslösung für den Prototyp. Im Betrieb laufen Video und Ton über Bunny Stream.',
+      },
+    },
     { name: 'durationSeconds', type: 'number', min: 0, label: 'Laufzeit (Sekunden)' },
     { name: 'poster', type: 'upload', relationTo: 'media', label: 'Standbild (optional)' },
     { name: 'hasSubtitles', type: 'checkbox', label: 'Untertitel vorhanden' },
@@ -67,7 +79,9 @@ export const walls = [WallSingle, WallGroup, WallDetail, WallText, WallMedia]
 export const RoomWork: Block = {
   slug: 'werk',
   labels: { singular: 'Werk', plural: 'Werke' },
-  fields: [{ name: 'work', type: 'relationship', relationTo: 'works', required: true, label: 'Werk' }],
+  fields: [
+    { name: 'work', type: 'relationship', relationTo: 'works', required: true, label: 'Werk' },
+  ],
 }
 
 export const RoomTextPanel: Block = {

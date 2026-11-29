@@ -1,0 +1,370 @@
+/* ==========================================================================
+   L'ART – Ergänzungen zum Grundstil (base.css = design/style.css)
+   Orange nur für Flächen und Linien, nie für Text.
+   ========================================================================== */
+
+.demo-bar {
+  margin: 0;
+  padding: 6px var(--page-pad);
+  background: var(--ink);
+  color: var(--white);
+  font-size: 12px;
+  text-align: center;
+}
+
+.wrap { padding: 0 var(--page-pad); max-width: 1440px; margin: 0 auto; }
+.site-header { max-width: 1440px; margin: 0 auto; }
+.nav { align-items: center; }
+.saved-link { gap: 2px; }
+.saved-link b { font-weight: 500; font-size: 12px; }
+
+.muted { color: var(--ink-muted); }
+.small { font-size: var(--fs-small); }
+.kicker {
+  margin: 0 0 var(--space-1);
+  font-size: var(--fs-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.serif { font-family: var(--font-serif); font-weight: 400; }
+.lead { font-size: 1.125rem; line-height: 1.5; }
+
+.text-button {
+  all: unset;
+  cursor: pointer;
+  border-bottom: 1px solid currentColor;
+  min-height: 24px;
+}
+.text-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.icon-button:disabled { opacity: 0.25; cursor: default; }
+.icon-button svg { width: 22px; height: 22px; }
+
+/* Kachel: Werk frei auf hellem Wandgrund, nie beschnitten */
+.tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 3;
+  padding: 12%;
+  background: var(--wall);
+}
+.tile picture { display: contents; }
+.tile img { max-width: 100%; max-height: 100%; width: auto; height: auto; min-width: 0; min-height: 0; object-fit: contain; }
+.tile--hero { aspect-ratio: auto; min-height: 56svh; padding: 8%; }
+.tile--hero img { max-height: 62svh; }
+
+/* --------------------------------------------------------------------------
+   Startseite
+   -------------------------------------------------------------------------- */
+.home { padding: 0; }
+.hero { display: grid; gap: var(--space-2); text-decoration: none; color: inherit; }
+.hero h1 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: var(--fs-display);
+  line-height: 1.05;
+}
+.hero__meta { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; }
+
+.mosaic { align-content: start; }
+.mosaic a { color: inherit; text-decoration: none; }
+.mosaic a.spotlight { color: var(--white); }
+.mtile { display: grid; gap: var(--space-1); }
+.mtile .tile { aspect-ratio: 1; padding: 14%; }
+.mosaic .wide { grid-column: 1 / -1; }
+.spotlight { min-height: 100%; aspect-ratio: auto; }
+.spotlight__go { font-size: var(--fs-small); font-weight: 500; }
+.spotlight__go span { border-bottom: var(--bar) solid var(--accent); padding-bottom: 2px; }
+.event-tile { border-top: 1px solid var(--line); padding-top: var(--space-2); }
+
+.about { padding-left: 0; padding-right: 0; margin-top: var(--space-6); }
+
+/* --------------------------------------------------------------------------
+   Liste Künstler*innen
+   -------------------------------------------------------------------------- */
+.page-title {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--fs-title);
+  font-weight: 500;
+}
+.page-title.serif { font-weight: 400; }
+.filters { display: flex; gap: var(--space-4); margin-bottom: var(--space-4); font-size: var(--fs-small); }
+.filters a { display: inline-flex; min-height: var(--tap); align-items: center; color: var(--ink-muted); text-decoration: none; }
+.filters a[aria-current='page'] { color: var(--ink); font-weight: 500; box-shadow: inset 0 -2px 0 var(--accent); }
+
+.artist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: var(--space-6) var(--space-4);
+  padding-bottom: var(--space-7);
+}
+.artist-card { display: grid; gap: var(--space-1); color: inherit; text-decoration: none; }
+.artist-card__name { margin-top: var(--space-2); font-weight: 500; text-transform: uppercase; letter-spacing: 0.01em; display: flex; gap: var(--space-2); align-items: center; }
+.chip {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border: 1px solid var(--ink);
+}
+
+/* --------------------------------------------------------------------------
+   Profil
+   -------------------------------------------------------------------------- */
+.profile-lead { padding: var(--space-4) 0 var(--space-5); display: grid; gap: var(--space-3); }
+.profile-lead .tile { aspect-ratio: auto; padding: var(--space-6) 8%; min-height: 50svh; }
+.profile-lead .tile img { max-height: 64svh; }
+.profile-lead .label { text-align: center; }
+.profile-head { display: grid; gap: var(--space-1); }
+.jumpbar { margin: 0 calc(-1 * var(--page-pad)); }
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(46%, 220px), 1fr));
+  gap: var(--space-5) var(--space-3);
+}
+.work-card { display: grid; gap: var(--space-2); color: inherit; text-decoration: none; }
+.work-card .tile { aspect-ratio: 1; }
+.cols { display: grid; gap: var(--space-6); }
+@media (min-width: 1024px) {
+  .cols { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .profile-lead { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: end; }
+}
+.section { padding: var(--space-4) 0 var(--space-6); scroll-margin-top: 60px; }
+.section + .section { border-top: 1px solid var(--line); }
+.plain-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.plain-list li { display: grid; gap: 2px; }
+.cal-link { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); color: var(--ink); font-size: var(--fs-small); text-decoration: none; }
+.cal-link:hover span { border-bottom: 1px solid currentColor; }
+
+/* --------------------------------------------------------------------------
+   Inhaltsseiten
+   -------------------------------------------------------------------------- */
+.prose { max-width: 42rem; padding-bottom: var(--space-7); }
+.prose h2 { margin: var(--space-6) 0 var(--space-2); font-size: var(--fs-lead); }
+.prose p { margin: 0 0 var(--space-3); }
+
+/* --------------------------------------------------------------------------
+   Formulare (im Blatt)
+   -------------------------------------------------------------------------- */
+.form { display: grid; gap: var(--space-2); }
+.form label { font-size: var(--fs-label); color: var(--ink-muted); }
+.form input, .form select, .form textarea {
+  min-height: var(--tap);
+  padding: 8px 10px;
+  border: 1px solid #c9c9c9;
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px; /* kein Zoom auf iOS */
+}
+.form textarea { min-height: 96px; resize: vertical; }
+.form input:focus-visible, .form select:focus-visible, .form textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
+.hp { position: absolute !important; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.note { padding: var(--space-3); background: var(--wall); }
+.note p:last-child { margin-bottom: 0; }
+
+/* ==========================================================================
+   Raum
+   ========================================================================== */
+.room {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  background: var(--white);
+  overscroll-behavior: contain;
+}
+.room-progress { position: relative; height: 3px; }
+.room-progress__seg { position: absolute; top: 0; bottom: 0; background: rgba(38, 41, 45, 0.18); }
+.room-progress__bar { position: relative; }
+.room-head {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-2) 0 var(--page-pad);
+  min-height: 48px;
+}
+.room-head__artist { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.room-head__title { font-family: var(--font-serif); font-size: 1.25rem; color: var(--ink); text-align: center; }
+.room-head__right { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-1); }
+
+.stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }
+.stage__side { display: none; align-items: center; }
+@media (min-width: 1024px) {
+  .stage { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .stage__side { display: flex; }
+}
+
+/* Die Wand: verfügbare Fläche; Werk passt ganz hinein oder wird verschiebbar */
+.wall-area {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4) var(--page-pad);
+  touch-action: pan-y;
+}
+.wall-area[data-scroll='true'] {
+  overflow: auto;
+  justify-content: flex-start;
+  align-items: flex-start;
+  touch-action: pan-x pan-y;
+  scrollbar-width: none;
+}
+.wall-area[data-scroll='true']::-webkit-scrollbar { display: none; }
+.wall-area__inner { flex: none; margin: auto; display: flex; gap: var(--group-gap, 4%); align-items: center; }
+.wall-area__inner picture, .wall-area__inner img { display: block; width: 100%; height: 100%; }
+.wall-area__inner img { object-fit: contain; }
+.wall-area__piece { flex: none; cursor: zoom-in; background: none; border: 0; padding: 0; }
+.wall-shadow img { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 30px rgba(0, 0, 0, 0.06); }
+
+.wall-text { max-width: 34rem; margin: auto; text-align: center; }
+.wall-text p { font-family: var(--font-serif); font-size: clamp(1.35rem, 4.5vw, 2rem); line-height: 1.3; }
+.wall-text cite { display: block; margin-top: var(--space-3); font-family: var(--font-sans); font-size: var(--fs-label); color: var(--ink-muted); }
+.wall-text::before { content: ''; display: block; width: 28px; height: 2px; margin: 0 auto var(--space-5); background: var(--accent); }
+
+.wall-media { width: min(100%, 960px); margin: auto; display: grid; gap: var(--space-2); }
+.wall-media video { width: 100%; height: auto; background: #111; }
+.wall-media__audio { display: grid; gap: var(--space-3); }
+.wall-media__audio picture img { width: 100%; height: auto; }
+.wall-media audio { width: 100%; }
+
+.wall-wrap { position: relative; display: grid; min-height: 0; min-width: 0; }
+.wall-wrap > .wall-area { min-height: 0; }
+.pan-hint {
+  position: absolute;
+  left: var(--page-pad);
+  bottom: var(--space-3);
+  padding: 4px 10px;
+  background: rgba(38, 41, 45, 0.85);
+  color: var(--white);
+  font-size: 12px;
+  pointer-events: none;
+  transition: opacity 600ms var(--ease);
+}
+
+/* Mini-Karte unten rechts: ganzes Werk plus sichtbarer Ausschnitt */
+.minimap {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  z-index: 3;
+  padding: 4px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  touch-action: none;
+}
+.minimap__img { position: relative; display: flex; gap: 4%; width: 100%; height: 100%; }
+.minimap__img img { height: 100%; width: auto; flex: none; }
+.minimap__vp { position: absolute; border: 2px solid var(--accent); pointer-events: none; }
+
+/* Werkschild unter der Wand */
+.room-label {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: var(--space-2) var(--page-pad) var(--space-2);
+  text-align: center;
+}
+.room-label button { all: unset; cursor: pointer; display: grid; gap: 2px; min-height: var(--tap); align-content: center; }
+.room-label button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.room-label__more { color: var(--ink); border-bottom: 1px solid var(--ink); }
+.thumbs { display: none; gap: 6px; justify-content: center; padding: 0 var(--page-pad) var(--space-3); flex-wrap: wrap; }
+.thumbs button { width: 28px; height: 18px; padding: 0; border: 0; background: var(--wall); cursor: pointer; }
+.thumbs button[aria-current='true'] { background: var(--ink); }
+.thumbs button[data-text='true'] { background: transparent; border: 1px solid var(--line); }
+.thumbs button[data-text='true'][aria-current='true'] { background: var(--ink); }
+@media (min-width: 1024px) { .thumbs { display: flex; } }
+.swipe-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 60px;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 13px;
+  white-space: nowrap;
+}
+@media (min-width: 1024px) { .swipe-hint { display: none; } }
+
+/* Schwelle */
+.threshold-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: var(--white);
+  padding: 0 var(--space-2) var(--space-6) var(--page-pad);
+}
+.threshold-layer__top { display: flex; justify-content: space-between; align-items: center; min-height: 48px; }
+.threshold { min-height: 0; }
+.threshold__sentence { max-width: 26rem; margin: 0 auto; color: var(--ink-muted); }
+.threshold__meta { display: inline-flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.threshold-layer__enter { justify-self: center; }
+
+/* Blatt */
+.sheet { z-index: 60; box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.08); }
+.sheet__head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-2); }
+.sheet__title { font-size: var(--fs-lead); font-weight: 500; line-height: 1.25; margin: var(--space-2) 0 var(--space-1); }
+.sheet__actions { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; margin-top: var(--space-3); }
+.sheet__actions .plain { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); border: 0; background: none; padding: 0; font: inherit; font-size: var(--fs-small); color: var(--ink); cursor: pointer; }
+.sheet dl { display: grid; grid-template-columns: auto 1fr; gap: 4px var(--space-3); font-size: var(--fs-small); margin: 0; }
+.sheet dt { color: var(--ink-muted); }
+.sheet dd { margin: 0; }
+.sheet section { margin-top: var(--space-4); }
+@media (min-width: 1024px) {
+  .sheet { top: 51px; padding-top: var(--space-4); box-shadow: none; }
+  .room[data-sheet='true'] .stage, .room[data-sheet='true'] .room-label, .room[data-sheet='true'] .thumbs { margin-right: min(380px, 30vw); }
+}
+.sheet-backdrop { position: fixed; inset: 0; z-index: 55; background: rgba(0, 0, 0, 0.2); }
+@media (min-width: 1024px) { .sheet-backdrop { display: none; } }
+
+/* Zoomansicht: X immer oben rechts an derselben Stelle */
+.zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: var(--white);
+  overflow: auto;
+  overscroll-behavior: contain;
+  cursor: zoom-out;
+}
+.zoom img { display: block; max-width: none; margin: auto; }
+.zoom[data-fit='true'] { display: flex; align-items: center; justify-content: center; }
+.zoom[data-fit='true'] img { max-width: 100vw; max-height: 100svh; width: auto; height: auto; object-fit: contain; cursor: zoom-in; }
+.zoom__close {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  z-index: 81;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.saved-grid { padding-bottom: var(--space-7); }
+
+.site-footer__links { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.site-footer { max-width: 1440px; margin: var(--space-7) auto 0; }

@@ -1,6 +1,13 @@
 import type { CollectionConfig, FieldAccess } from 'payload'
 
-import { adminOnly, isTeam, ownArtistId, ownedByArtist, ownedByArtistWrite, teamOrArtist } from '@/access/roles'
+import {
+  adminOnly,
+  isTeam,
+  ownArtistId,
+  ownedByArtist,
+  ownedByArtistWrite,
+  teamOrArtist,
+} from '@/access/roles'
 import { walls } from '@/blocks/walls'
 import { forceOwnArtist } from '@/lib/hooks'
 import { slugify } from '@/lib/slug'
@@ -19,7 +26,9 @@ export const Works: CollectionConfig = {
   versions: { drafts: true, maxPerDoc: 50 },
   access: {
     read: ownedByArtist('artist', {
-      publicWhere: { and: [{ _status: { equals: 'published' } }, { hidden: { not_equals: true } }] },
+      publicWhere: {
+        and: [{ _status: { equals: 'published' } }, { hidden: { not_equals: true } }],
+      },
     }),
     create: teamOrArtist,
     update: ownedByArtistWrite('artist'),
@@ -30,7 +39,8 @@ export const Works: CollectionConfig = {
     beforeChange: [
       forceOwnArtist('artist'),
       ({ data }) => {
-        if (data && !data.slug && data.title) data.slug = slugify(`${data.title}-${data.year ?? ''}`)
+        if (data && !data.slug && data.title)
+          data.slug = slugify(`${data.title}-${data.year ?? ''}`)
         return data
       },
     ],
@@ -38,14 +48,23 @@ export const Works: CollectionConfig = {
       // Verkaufte Werke zeigen keinen Preis mehr, nur „verkauft".
       ({ doc, req }) => {
         const own = ownArtistId(req.user)
-        const ownsIt = own !== undefined && (typeof doc.artist === 'object' ? doc.artist?.id : doc.artist) === own
+        const ownsIt =
+          own !== undefined &&
+          (typeof doc.artist === 'object' ? doc.artist?.id : doc.artist) === own
         if (doc.availability === 'verkauft' && !isTeam(req.user) && !ownsIt) delete doc.price
         return doc
       },
     ],
   },
   fields: [
-    { name: 'artist', type: 'relationship', relationTo: 'artists', required: true, label: 'Künstler*in', index: true },
+    {
+      name: 'artist',
+      type: 'relationship',
+      relationTo: 'artists',
+      required: true,
+      label: 'Künstler*in',
+      index: true,
+    },
     {
       type: 'collapsible',
       label: 'Werkschild',
@@ -86,7 +105,12 @@ export const Works: CollectionConfig = {
       access: { read: priceRead },
       admin: { condition: (d) => !d?.priceOnRequest },
     },
-    { name: 'text', type: 'textarea', localized: true, label: 'Text der Künstler*in (ein, zwei Sätze)' },
+    {
+      name: 'text',
+      type: 'textarea',
+      localized: true,
+      label: 'Text der Künstler*in (ein, zwei Sätze)',
+    },
     {
       name: 'altText',
       type: 'textarea',
@@ -101,7 +125,10 @@ export const Works: CollectionConfig = {
       type: 'checkbox',
       label: 'Verborgen',
       defaultValue: false,
-      admin: { description: 'Verborgene Werke sind öffentlich nicht sichtbar. Links und Anfragen bleiben erhalten.' },
+      admin: {
+        description:
+          'Verborgene Werke sind öffentlich nicht sichtbar. Links und Anfragen bleiben erhalten.',
+      },
     },
     {
       name: 'walls',
@@ -111,7 +138,11 @@ export const Works: CollectionConfig = {
       minRows: 1,
       blocks: walls,
     },
-    { name: 'installation', type: 'checkbox', label: 'Installation (mehrere Wände, „Installation k/m")' },
+    {
+      name: 'installation',
+      type: 'checkbox',
+      label: 'Installation (mehrere Wände, „Installation k/m")',
+    },
     {
       name: 'curatorNotes',
       type: 'textarea',

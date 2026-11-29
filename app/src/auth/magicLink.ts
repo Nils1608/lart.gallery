@@ -57,7 +57,8 @@ const DEFAULT_LIMITS: Limits = {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export const sha256 = (v: string) => createHash('sha256').update(v).digest('hex')
-export const keyedHash = (secret: string, v: string) => createHmac('sha256', secret).update(v).digest('hex')
+export const keyedHash = (secret: string, v: string) =>
+  createHmac('sha256', secret).update(v).digest('hex')
 
 /** Nur relative Pfade derselben Seite, damit der Link nicht auf fremde Seiten umleitet. */
 export const safeRedirect = (r: unknown, fallback = '/'): string => {
@@ -66,7 +67,9 @@ export const safeRedirect = (r: unknown, fallback = '/'): string => {
   return r
 }
 
-async function getLimits(payload: Payload): Promise<Limits & { fromName?: string; fromAddress?: string }> {
+async function getLimits(
+  payload: Payload,
+): Promise<Limits & { fromName?: string; fromAddress?: string }> {
   try {
     const s = (await payload.findGlobal({ slug: 'settings', overrideAccess: true, depth: 0 })) as {
       limits?: Partial<Limits>
@@ -86,11 +89,18 @@ async function getLimits(payload: Payload): Promise<Limits & { fromName?: string
   }
 }
 
-async function countSince(payload: Payload, field: 'emailHash' | 'ipHash', value: string, since: Date) {
+async function countSince(
+  payload: Payload,
+  field: 'emailHash' | 'ipHash',
+  value: string,
+  since: Date,
+) {
   const { totalDocs } = await payload.count({
     collection: 'login-requests',
     overrideAccess: true,
-    where: { and: [{ [field]: { equals: value } }, { createdAt: { greater_than: since.toISOString() } }] },
+    where: {
+      and: [{ [field]: { equals: value } }, { createdAt: { greater_than: since.toISOString() } }],
+    },
   })
   return totalDocs
 }
@@ -101,7 +111,9 @@ export async function requestLoginLink(
   input: LinkRequest,
   now: Date = new Date(),
 ): Promise<{ outcome: LinkOutcome }> {
-  const email = String(input.email ?? '').trim().toLowerCase()
+  const email = String(input.email ?? '')
+    .trim()
+    .toLowerCase()
   if (!EMAIL_RE.test(email) || email.length > 254) return { outcome: 'invalid' }
 
   const limits = await getLimits(payload)
@@ -109,11 +121,16 @@ export async function requestLoginLink(
   const ipHash = input.ip ? keyedHash(payload.secret, input.ip) : undefined
 
   const log = (outcome: LinkOutcome) =>
-    payload.create({ collection: 'login-requests', overrideAccess: true, data: { emailHash, ipHash, outcome } })
+    payload.create({
+      collection: 'login-requests',
+      overrideAccess: true,
+      data: { emailHash, ipHash, outcome },
+    })
 
   // Spam-Schutz: Honigtopf und Mindest-Ausfüllzeit
   const tooFast =
-    typeof input.startedAt === 'number' && now.getTime() - input.startedAt < limits.minFormSeconds * 1000
+    typeof input.startedAt === 'number' &&
+    now.getTime() - input.startedAt < limits.minFormSeconds * 1000
   const missingTime = typeof input.startedAt !== 'number'
   if ((input.honeypot && input.honeypot.trim() !== '') || tooFast || missingTime) {
     await log('spam')
@@ -145,7 +162,8 @@ export async function requestLoginLink(
 
   if (!user) {
     const name = String(input.name ?? '').trim()
-    const roleOk = input.interestRole && ['sammler', 'kurator', 'galerist'].includes(input.interestRole)
+    const roleOk =
+      input.interestRole && ['sammler', 'kurator', 'galerist'].includes(input.interestRole)
     if (!name || !roleOk) {
       await log('unknown')
       return { outcome: 'unknown' }
@@ -179,7 +197,11 @@ export async function requestLoginLink(
   })
   await log(outcome)
 
-  const base = (payload.config.serverURL || process.env.SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
+  const base = (
+    payload.config.serverURL ||
+    process.env.SERVER_URL ||
+    'http://localhost:3000'
+  ).replace(/\/$/, '')
   const locale: Locale = input.locale ?? (user!.locale === 'en' ? 'en' : 'de')
   const link = `${base}/api/users/magic-link/verify?token=${encodeURIComponent(token)}&lang=${locale}`
   const mail = loginMail(locale, link, limits.linkValidMinutes)
@@ -215,7 +237,8 @@ export async function consumeLoginToken(
   req: PayloadRequest,
   now: Date = new Date(),
 ): Promise<ConsumeResult> {
-  if (typeof rawToken !== 'string' || rawToken.length < 20 || rawToken.length > 200) return { ok: false, reason: 'invalid' }
+  if (typeof rawToken !== 'string' || rawToken.length < 20 || rawToken.length > 200)
+    return { ok: false, reason: 'invalid' }
   const tokenHash = sha256(rawToken)
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -247,7 +270,11 @@ export async function consumeLoginToken(
   const collectionConfig = collection.config
   // Roh aus der Datenbank (inkl. Sitzungen), wie in Payloads eigener Anmeldung.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const user = (await payload.db.findOne({ collection: 'users', req, where: { id: { equals: row.user_id } } })) as any
+  const user = (await payload.db.findOne({
+    collection: 'users',
+    req,
+    where: { id: { equals: row.user_id } },
+  })) as any
   if (!user) return { ok: false, reason: 'invalid' }
 
   if (!user.emailConfirmedAt) {
@@ -275,5 +302,10 @@ export async function consumeLoginToken(
   }) as string
 
   const isTeam = user.role === 'admin' || user.role === 'redaktion'
-  return { ok: true, userId: user.id, cookie, redirect: safeRedirect(row.redirect, isTeam ? '/admin' : '/') }
+  return {
+    ok: true,
+    userId: user.id,
+    cookie,
+    redirect: safeRedirect(row.redirect, isTeam ? '/admin' : '/'),
+  }
 }

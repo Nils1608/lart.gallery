@@ -2,6 +2,8 @@ import type { Access, CollectionConfig, FieldAccess, Where } from 'payload'
 
 import { adminOnly, isArtist, isTeam, ownArtistId, teamOnly, teamOnlyField } from '@/access/roles'
 
+import { inquirySubmit } from './inquirySubmit'
+
 export const INQUIRY_STATUS = [
   { value: 'neu', label: 'Neu' },
   { value: 'weitergeleitet', label: 'Weitergeleitet' },
@@ -17,7 +19,9 @@ const readInquiries: Access = ({ req }) => {
   const own = ownArtistId(req.user)
   // Künstler*innen sehen ihren Teil; Spam und „Zur Prüfung" erst nach Freigabe durch das Team.
   if (own !== undefined)
-    return { and: [{ artist: { equals: own } }, { status: { not_in: ['spam', 'zur-pruefung'] } }] } as Where
+    return {
+      and: [{ artist: { equals: own } }, { status: { not_in: ['spam', 'zur-pruefung'] } }],
+    } as Where
   return false
 }
 
@@ -48,6 +52,7 @@ export const Inquiries: CollectionConfig = {
     group: 'Anfragen',
   },
   access: { read: readInquiries, create: teamOnly, update: updateInquiries, delete: adminOnly },
+  endpoints: [inquirySubmit],
   hooks: {
     beforeChange: [
       ({ data, originalDoc }) => {
@@ -70,11 +75,19 @@ export const Inquiries: CollectionConfig = {
       label: 'Art',
       options: [
         { value: 'anfrage', label: 'Anfrage' },
-        { value: 'suchauftrag', label: 'Suchauftrag (noch kein Werk gewählt, nur an lart.gallery)' },
+        {
+          value: 'suchauftrag',
+          label: 'Suchauftrag (noch kein Werk gewählt, nur an lart.gallery)',
+        },
       ],
       access: { update: teamOnlyField },
     },
-    { name: 'subject', type: 'text', label: 'Kurzbezeichnung', admin: { description: 'Wird automatisch gesetzt, wenn leer.' } },
+    {
+      name: 'subject',
+      type: 'text',
+      label: 'Kurzbezeichnung',
+      admin: { description: 'Wird automatisch gesetzt, wenn leer.' },
+    },
     {
       name: 'status',
       type: 'select',
@@ -94,9 +107,17 @@ export const Inquiries: CollectionConfig = {
       admin: { condition: (d) => d?.kind !== 'suchauftrag' },
       access: { update: teamOnlyField },
       validate: (value: unknown, { siblingData }: { siblingData: { kind?: string } }) =>
-        siblingData?.kind === 'suchauftrag' || !!value || 'Eine Anfrage gehört zu genau einer Künstler*in.',
+        siblingData?.kind === 'suchauftrag' ||
+        !!value ||
+        'Eine Anfrage gehört zu genau einer Künstler*in.',
     },
-    { name: 'work', type: 'relationship', relationTo: 'works', label: 'Werk (leer = Kontakt über das Profil)', access: { update: teamOnlyField } },
+    {
+      name: 'work',
+      type: 'relationship',
+      relationTo: 'works',
+      label: 'Werk (leer = Kontakt über das Profil)',
+      access: { update: teamOnlyField },
+    },
     {
       name: 'interestType',
       type: 'select',
@@ -110,8 +131,19 @@ export const Inquiries: CollectionConfig = {
       ],
       access: { update: teamOnlyField },
     },
-    { name: 'message', type: 'textarea', required: true, label: 'Nachricht', access: { update: teamOnlyField } },
-    { name: 'source', type: 'text', label: 'Wie aufmerksam geworden (optional)', access: { update: teamOnlyField } },
+    {
+      name: 'message',
+      type: 'textarea',
+      required: true,
+      label: 'Nachricht',
+      access: { update: teamOnlyField },
+    },
+    {
+      name: 'source',
+      type: 'text',
+      label: 'Wie aufmerksam geworden (optional)',
+      access: { update: teamOnlyField },
+    },
     {
       name: 'inquirer',
       type: 'relationship',
@@ -123,7 +155,9 @@ export const Inquiries: CollectionConfig = {
       name: 'sharedContact',
       type: 'group',
       label: 'Für die Künstler*in freigegebene Angaben',
-      admin: { description: 'Die Interessent*in entscheidet pro Anfrage, was die Künstler*in sieht.' },
+      admin: {
+        description: 'Die Interessent*in entscheidet pro Anfrage, was die Künstler*in sieht.',
+      },
       access: { update: teamOnlyField },
       fields: [
         { name: 'name', type: 'text', label: 'Name' },
@@ -136,7 +170,13 @@ export const Inquiries: CollectionConfig = {
       type: 'collapsible',
       label: 'Sammelanfrage',
       fields: [
-        { name: 'collectionId', type: 'text', index: true, label: 'Sammel-ID', access: { update: teamOnlyField } },
+        {
+          name: 'collectionId',
+          type: 'text',
+          index: true,
+          label: 'Sammel-ID',
+          access: { update: teamOnlyField },
+        },
         {
           name: 'collectionFrame',
           type: 'group',
@@ -171,12 +211,37 @@ export const Inquiries: CollectionConfig = {
           filterOptions: { role: { in: ['admin', 'redaktion'] } },
           access: { read: teamOnlyField, update: teamOnlyField },
         },
-        { name: 'forwardedAt', type: 'date', label: 'Weitergeleitet am', access: { update: teamOnlyField } },
+        {
+          name: 'forwardedAt',
+          type: 'date',
+          label: 'Weitergeleitet am',
+          access: { update: teamOnlyField },
+        },
         { name: 'answeredAt', type: 'date', label: 'Beantwortet am' },
-        { name: 'followUpSentAt', type: 'date', label: 'Nachfassen gesendet am', access: { update: teamOnlyField } },
-        { name: 'saleCheckSentAt', type: 'date', label: 'Verkaufsabfrage gesendet am', access: { update: teamOnlyField } },
-        { name: 'reviewReason', type: 'text', label: 'Grund für „Zur Prüfung"', access: { read: teamOnlyField, update: teamOnlyField } },
-        { name: 'internalNotes', type: 'textarea', label: 'Interne Notiz', access: { read: teamOnlyField, update: teamOnlyField } },
+        {
+          name: 'followUpSentAt',
+          type: 'date',
+          label: 'Nachfassen gesendet am',
+          access: { update: teamOnlyField },
+        },
+        {
+          name: 'saleCheckSentAt',
+          type: 'date',
+          label: 'Verkaufsabfrage gesendet am',
+          access: { update: teamOnlyField },
+        },
+        {
+          name: 'reviewReason',
+          type: 'text',
+          label: 'Grund für „Zur Prüfung"',
+          access: { read: teamOnlyField, update: teamOnlyField },
+        },
+        {
+          name: 'internalNotes',
+          type: 'textarea',
+          label: 'Interne Notiz',
+          access: { read: teamOnlyField, update: teamOnlyField },
+        },
       ],
     },
   ],
