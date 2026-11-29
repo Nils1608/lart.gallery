@@ -69,6 +69,7 @@ Die Testumgebung ist durch Benutzername und Passwort vor der ganzen Seite gesch�
 GitHub-Secrets (Repository → Settings → Secrets and variables → Actions):
 `SSH_HOST`, `SSH_USER`, `SSH_KEY` (eigener Schlüssel nur für das Ausliefern), `SSH_KNOWN_HOSTS` (Ausgabe von `ssh-keyscan lart.gallery`). Ausgeliefert wird mit einfachem `ssh`, ohne fremde Actions, die den Schlüssel sehen.
 
+- **Einschalten:** Solange der Server fehlt, prüft GitHub nur. Wenn er steht: Settings → Secrets and variables → Actions → Variables → `DEPLOY_ENABLED` = `true`.
 - **Jede Änderung auf `main`:** Prüfen (Typen, Tests, Build) → Image bauen (Tag = Commit) → automatisch auf **Test**.
 - **Live:** In GitHub unter Actions → „Ausliefern" → Run workflow → `live`, Stand `from-test`. Das ist die Bestätigung. (Freigabe-Knöpfe für Umgebungen gibt es bei privaten Repos erst im Enterprise-Tarif.)
 - **Zurückrollen:** ebenso, Stand `previous` (der Stand davor) oder ein bestimmter Commit. Auf dem Server direkt: `./deploy.sh live previous`.

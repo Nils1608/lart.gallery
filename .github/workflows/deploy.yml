@@ -33,8 +33,9 @@ jobs:
     if: github.event_name == 'push'
     uses: ./.github/workflows/ci.yml
 
+  # Bauen und Ausliefern erst, wenn der Server steht: Repository-Variable DEPLOY_ENABLED=true setzen.
   image:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && vars.DEPLOY_ENABLED == 'true'
     needs: check
     runs-on: ubuntu-latest
     permissions:
@@ -59,7 +60,7 @@ jobs:
             ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
 
   deploy-test:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && vars.DEPLOY_ENABLED == 'true'
     needs: image
     runs-on: ubuntu-latest
     steps:
