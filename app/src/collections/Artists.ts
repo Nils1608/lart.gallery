@@ -1,6 +1,7 @@
 import type { Access, CollectionConfig } from 'payload'
+import { APIError } from 'payload'
 
-import { adminOnly, isTeam, ownArtistId, teamOnly, teamOnlyField } from '@/access/roles'
+import { adminOnly, isAdmin, isTeam, ownArtistId, teamOnly, teamOnlyField } from '@/access/roles'
 import { RoomTextPanel, RoomWork } from '@/blocks/walls'
 import { slugify } from '@/lib/slug'
 
@@ -38,8 +39,25 @@ export const Artists: CollectionConfig = {
   },
   hooks: {
     beforeChange: [
-      ({ data }) => {
-        if (data && !data.slug && data.name) data.slug = slugify(data.name)
+      ({ data, originalDoc, req }) => {
+        if (!data) return data
+        if (!data.slug && data.name && !originalDoc?.slug) data.slug = slugify(data.name)
+        // Kurzname gesperrt nach der ersten Veröffentlichung, damit geteilte Links und gedruckte
+        // QR-Codes (lart.gallery/a/name) dauerhaft funktionieren. Nur der Admin darf ihn noch ändern;
+        // der alte Name leitet dann weiter.
+        const oldSlug = originalDoc?.slug as string | undefined
+        // Sperre und Liste früherer Namen setzt nur dieser Hook, nie die Eingabe
+        data.formerSlugs = originalDoc?.formerSlugs ?? []
+        data.slugLocked = !!originalDoc?.slugLocked
+        if (data.slug !== undefined && oldSlug && data.slug !== oldSlug) {
+          if (originalDoc?.slugLocked) {
+            if (!isAdmin(req.user))
+              throw new APIError('Der Kurzname ist nach der ersten Veröffentlichung gesperrt.', 403)
+            const former = (originalDoc.formerSlugs ?? []) as { slug: string }[]
+            data.formerSlugs = [...former.filter((f) => f.slug !== data.slug), { slug: oldSlug }]
+          }
+        }
+        if (data._status === 'published' || originalDoc?.slugLocked) data.slugLocked = true
         return data
       },
     ],
@@ -57,7 +75,20 @@ export const Artists: CollectionConfig = {
               type: 'text',
               index: true,
               unique: true,
-              label: 'Adresse (artist-name)',
+              label: 'Kurzname für Adressen (artist-name)',
+              admin: {
+                description:
+                  'Nach der ersten Veröffentlichung gesperrt (geteilte Links, gedruckte QR-Codes). Nur der Admin kann ihn ändern; der alte Name leitet weiter.',
+              },
+              access: { update: ({ req, doc }) => isAdmin(req.user) || !doc?.slugLocked },
+            },
+            { name: 'slugLocked', type: 'checkbox', admin: { hidden: true } },
+            {
+              name: 'formerSlugs',
+              type: 'array',
+              label: 'Frühere Kurznamen (leiten weiter)',
+              admin: { readOnly: true, condition: (d) => !!d?.formerSlugs?.length },
+              fields: [{ name: 'slug', type: 'text', required: true, index: true }],
             },
             {
               name: 'location',

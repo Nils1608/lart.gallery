@@ -11,12 +11,24 @@ const base = () => (process.env.SERVER_URL || 'http://localhost:3000').replace(/
 export const shortUrl = (slug: string) => `${base()}/a/${slug}`
 
 export async function publishedArtistExists(slug: string) {
+  return (await resolveArtistSlug(slug)) === slug
+}
+
+/** Aktueller Kurzname zu einem (auch früheren) Kurznamen, oder null. */
+export async function resolveArtistSlug(slug: string): Promise<string | null> {
   const payload = await payloadClient()
-  const { totalDocs } = await payload.count({
+  const res = await payload.find({
     collection: 'artists',
-    where: { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }] },
+    depth: 0,
+    limit: 1,
+    where: {
+      and: [
+        { _status: { equals: 'published' } },
+        { or: [{ slug: { equals: slug } }, { 'formerSlugs.slug': { equals: slug } }] },
+      ],
+    },
   })
-  return totalDocs > 0
+  return res.docs[0]?.slug ?? null
 }
 
 /** Gemerkte Sprache (Cookie aus dem Sprachwechsel), sonst Englisch. Keine Erkennung über den Browser. */

@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 
 import { Room } from '@/components/room/Room'
 import { getArtist } from '@/lib/data'
 import type { Locale } from '@/lib/i18n'
+import { resolveArtistSlug } from '@/lib/share'
 import { buildRoom } from '@/lib/room'
 import { alternates } from '@/lib/seo'
 
@@ -23,7 +24,11 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 export default async function RoomPage({ params }: P) {
   const { locale, slug } = await params
   const a = await getArtist(locale as Locale, slug)
-  if (!a) notFound()
+  if (!a) {
+    const current = await resolveArtistSlug(slug)
+    if (current && current !== slug) permanentRedirect(`/${locale}/artists/${current}/works`)
+    notFound()
+  }
   const data = await buildRoom(locale as Locale, a)
   if (!data) notFound()
   return <Room data={data} />

@@ -1,7 +1,7 @@
 import { CalendarPlus, FilePdf } from '@phosphor-icons/react/dist/ssr'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 
 import { Art } from '@/components/site/Art'
 import { Footer } from '@/components/site/Footer'
@@ -13,7 +13,7 @@ import { fmtDate, type Locale, t } from '@/lib/i18n'
 import { availabilityText, labelParts } from '@/lib/labels'
 import { toImg } from '@/lib/media'
 import { absUrl, alternates, JsonLd } from '@/lib/seo'
-import { shortUrl } from '@/lib/share'
+import { resolveArtistSlug, shortUrl } from '@/lib/share'
 import type { Work } from '@/payload-types'
 
 type P = { params: Promise<{ locale: string; slug: string }> }
@@ -49,7 +49,11 @@ export default async function Profile({ params }: P) {
   const locale = lp as Locale
   const d = t(locale)
   const a = await getArtist(locale, slug)
-  if (!a) notFound()
+  if (!a) {
+    const current = await resolveArtistSlug(slug)
+    if (current && current !== slug) permanentRedirect(`/${locale}/artists/${current}`)
+    notFound()
+  }
   const [works, series, events] = await Promise.all([
     worksOf(locale, a.id),
     seriesOf(locale, a.id),

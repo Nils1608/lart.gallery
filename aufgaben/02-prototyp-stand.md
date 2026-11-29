@@ -10,11 +10,11 @@ Teile von Schritt 2 (öffentliche Seite) sind vorgezogen, damit das Konzept grei
 - **Anfrage:** geht an die Künstler*in (Status „Weitergeleitet"); Galerist*innen und Spam landen „Zur Prüfung" bzw. „Spam".
 - **Sprachen:** `/de` und `/en` mit hreflang; `/` führt zur gemerkten Sprache, sonst Englisch.
 - **SEO/GEO:** schema.org (ArtGallery, Person, VisualArtwork, ExhibitionEvent). Bis zum Start `noindex`.
-- **Teilen:** kurze Adresse `lart.gallery/a/name` (führt zum Profil in der gemerkten Sprache, sonst Englisch) und QR-Code als SVG/PNG, erzeugt auf dem eigenen Server. Im Profil „Teilen“, „Link kopieren“, „QR-Code“; im Redaktionsbereich bei jeder Künstler*in.
+- **Teilen:** kurze Adresse `lart.gallery/a/name` (führt zum Profil in der gemerkten Sprache, sonst Englisch) und QR-Code als SVG/PNG, erzeugt auf dem eigenen Server. Im Profil „Teilen“, „Link kopieren“, „QR-Code“; im Redaktionsbereich bei jeder Künstler*in. Kurzname nach der ersten Veröffentlichung gesperrt (nur Admin), frühere Namen leiten weiter.
 - **Fotografie und Video:** Fotografin D mit Fotos (Editionen, ein Panorama, ein Schwarz-Weiß-Bild) und einer eigenständigen Videoarbeit ohne Ton.
 - **Redaktionsbereich:** L'ART-Logo statt Payload-Logo, sonst Standarddesign.
 - **Repo-Auftritt:** README mit Vorschaubild und Bildschirmfotos.
-- Tests: 32 (davon 5 für die skalierende Wand).
+- Tests: 36 (davon 5 für die skalierende Wand).
 
 ## Platzhalter
 

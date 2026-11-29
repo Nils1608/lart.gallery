@@ -154,7 +154,17 @@ export interface UserAuthOperations {
 export interface Artist {
   id: number;
   name: string;
+  /**
+   * Nach der ersten Veröffentlichung gesperrt (geteilte Links, gedruckte QR-Codes). Nur der Admin kann ihn ändern; der alte Name leitet weiter.
+   */
   slug?: string | null;
+  slugLocked?: boolean | null;
+  formerSlugs?:
+    | {
+        slug: string;
+        id?: string | null;
+      }[]
+    | null;
   location?: string | null;
   /**
    * Konzept „Künstlerinnen im Fokus": fester Bereich mit allen Künstlerinnen. Nur nach Absprache mit der Künstler*in setzen.
@@ -760,6 +770,13 @@ export interface PayloadMigration {
 export interface ArtistsSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
+  slugLocked?: T;
+  formerSlugs?:
+    | T
+    | {
+        slug?: T;
+        id?: T;
+      };
   location?: T;
   listedAsWoman?: T;
   isNew?: T;

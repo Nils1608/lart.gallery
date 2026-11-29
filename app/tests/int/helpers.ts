@@ -17,7 +17,8 @@ export async function resetDb(payload: Payload) {
   const db = (payload.db as any).drizzle
   const res = await db.execute(sql`SELECT tablename FROM pg_tables WHERE schemaname = 'public'`)
   const tables = (res.rows ?? res).map((r: { tablename: string }) => `"${r.tablename}"`)
-  if (tables.length) await db.execute(sql.raw(`TRUNCATE ${tables.join(', ')} RESTART IDENTITY CASCADE`))
+  if (tables.length)
+    await db.execute(sql.raw(`TRUNCATE ${tables.join(', ')} RESTART IDENTITY CASCADE`))
 }
 
 /** Fängt verschickte Mails ab, statt sie zu senden. */

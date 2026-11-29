@@ -8,14 +8,32 @@ import { resetDb, testPayload } from './helpers'
 let payload: Payload
 const fixture = (f: string) => path.resolve(process.cwd(), 'tests/fixtures', f)
 
-type Ids = { artistA: number; artistB: number; kuenstlerA: any; kuenstlerB: any; redaktion: any; admin: any; interessent: any }
+type Ids = {
+  artistA: number
+  artistB: number
+  kuenstlerA: any
+  kuenstlerB: any
+  redaktion: any
+  admin: any
+  interessent: any
+}
 let ids: Ids
 
 async function seed(): Promise<Ids> {
-  const artistA = await payload.create({ collection: 'artists', data: { name: 'Künstlerin A', _status: 'published' } })
-  const artistB = await payload.create({ collection: 'artists', data: { name: 'Künstler B', _status: 'published' } })
+  const artistA = await payload.create({
+    collection: 'artists',
+    data: { name: 'Künstlerin A', _status: 'published' },
+  })
+  const artistB = await payload.create({
+    collection: 'artists',
+    data: { name: 'Künstler B', _status: 'published' },
+  })
   const mk = (email: string, role: string, extra: object = {}) =>
-    payload.create({ collection: 'users', overrideAccess: true, data: { email, role, name: email, ...extra } as never })
+    payload.create({
+      collection: 'users',
+      overrideAccess: true,
+      data: { email, role, name: email, ...extra } as never,
+    })
   return {
     artistA: artistA.id,
     artistB: artistB.id,
@@ -69,7 +87,10 @@ describe('Datenmodell und Rollen', () => {
     expect(pano.aspectRatio).toBe(4)
     expect(pano.meetsMinimum).toBe(true)
     // Größen behalten das Seitenverhältnis
-    const s = pano.sizes as Record<string, { width?: number | null; height?: number | null; mimeType?: string | null }>
+    const s = pano.sizes as Record<
+      string,
+      { width?: number | null; height?: number | null; mimeType?: string | null }
+    >
     expect(s.w960.width! / s.w960.height!).toBeCloseTo(4, 1)
     expect(s.w960.mimeType).toBe('image/webp')
     expect(s.w960avif.mimeType).toBe('image/avif')
@@ -87,7 +108,13 @@ describe('Datenmodell und Rollen', () => {
     const walls = Array.from({ length: 8 }, () => ({ blockType: 'detail', image: img.id }))
     const w = await payload.create({
       collection: 'works',
-      data: { artist: ids.artistA, title: 'Installation', altText: 'x', installation: true, walls } as never,
+      data: {
+        artist: ids.artistA,
+        title: 'Installation',
+        altText: 'x',
+        installation: true,
+        walls,
+      } as never,
     })
     expect(w.walls).toHaveLength(8)
     expect(w.slug).toBe('installation')
@@ -97,13 +124,28 @@ describe('Datenmodell und Rollen', () => {
     const w = await work(ids.artistA)
     const anon = await payload.findByID({ collection: 'works', id: w.id, overrideAccess: false })
     expect(anon.price).toBeUndefined()
-    const asInteressent = await payload.findByID({ collection: 'works', id: w.id, overrideAccess: false, user: ids.interessent })
+    const asInteressent = await payload.findByID({
+      collection: 'works',
+      id: w.id,
+      overrideAccess: false,
+      user: ids.interessent,
+    })
     expect(asInteressent.price).toBe(1200)
 
     await payload.update({ collection: 'works', id: w.id, data: { availability: 'verkauft' } })
-    const sold = await payload.findByID({ collection: 'works', id: w.id, overrideAccess: false, user: ids.interessent })
+    const sold = await payload.findByID({
+      collection: 'works',
+      id: w.id,
+      overrideAccess: false,
+      user: ids.interessent,
+    })
     expect(sold.price).toBeUndefined()
-    const asOwner = await payload.findByID({ collection: 'works', id: w.id, overrideAccess: false, user: ids.kuenstlerA })
+    const asOwner = await payload.findByID({
+      collection: 'works',
+      id: w.id,
+      overrideAccess: false,
+      user: ids.kuenstlerA,
+    })
     expect(asOwner.price).toBe(1200)
   })
 
@@ -111,14 +153,24 @@ describe('Datenmodell und Rollen', () => {
     const w = await work(ids.artistA, { hidden: true })
     const pub = await payload.find({ collection: 'works', overrideAccess: false })
     expect(pub.docs.map((d) => d.id)).not.toContain(w.id)
-    const own = await payload.find({ collection: 'works', overrideAccess: false, user: ids.kuenstlerA })
+    const own = await payload.find({
+      collection: 'works',
+      overrideAccess: false,
+      user: ids.kuenstlerA,
+    })
     expect(own.docs.map((d) => d.id)).toContain(w.id)
   })
 
   it('Künstler*in bearbeitet nur eigene Werke und legt nur für sich an', async () => {
     const wB = await work(ids.artistB)
     await expect(
-      payload.update({ collection: 'works', id: wB.id, data: { title: 'fremd' }, overrideAccess: false, user: ids.kuenstlerA }),
+      payload.update({
+        collection: 'works',
+        id: wB.id,
+        data: { title: 'fremd' },
+        overrideAccess: false,
+        user: ids.kuenstlerA,
+      }),
     ).rejects.toThrow()
 
     const img = await image('hoch-900x1600.jpg')
@@ -126,7 +178,12 @@ describe('Datenmodell und Rollen', () => {
       collection: 'works',
       overrideAccess: false,
       user: ids.kuenstlerA,
-      data: { artist: ids.artistB, title: 'Versuch', altText: 'x', walls: [{ blockType: 'einzelwerk', image: img.id }] } as never,
+      data: {
+        artist: ids.artistB,
+        title: 'Versuch',
+        altText: 'x',
+        walls: [{ blockType: 'einzelwerk', image: img.id }],
+      } as never,
     })
     const artistOf = typeof created.artist === 'object' ? created.artist.id : created.artist
     expect(artistOf).toBe(ids.artistA)
@@ -134,8 +191,17 @@ describe('Datenmodell und Rollen', () => {
 
   it('Künstler*in kann Werke nicht löschen (verbergen statt löschen), Redaktion auch nicht, Admin schon', async () => {
     const w = await work(ids.artistA)
-    await expect(payload.delete({ collection: 'works', id: w.id, overrideAccess: false, user: ids.kuenstlerA })).rejects.toThrow()
-    await expect(payload.delete({ collection: 'works', id: w.id, overrideAccess: false, user: ids.redaktion })).rejects.toThrow()
+    await expect(
+      payload.delete({
+        collection: 'works',
+        id: w.id,
+        overrideAccess: false,
+        user: ids.kuenstlerA,
+      }),
+    ).rejects.toThrow()
+    await expect(
+      payload.delete({ collection: 'works', id: w.id, overrideAccess: false, user: ids.redaktion }),
+    ).rejects.toThrow()
     await payload.delete({ collection: 'works', id: w.id, overrideAccess: false, user: ids.admin })
   })
 
@@ -150,11 +216,18 @@ describe('Datenmodell und Rollen', () => {
 
   it('Anfragen: Künstler*in sieht nur die eigenen, ohne Spam; setzt nur „beantwortet"', async () => {
     const mk = (artist: number, status = 'weitergeleitet') =>
-      payload.create({ collection: 'inquiries', data: { artist, message: 'Hallo', status } as never })
+      payload.create({
+        collection: 'inquiries',
+        data: { artist, message: 'Hallo', status } as never,
+      })
     const own = await mk(ids.artistA)
     await mk(ids.artistA, 'spam')
     await mk(ids.artistB)
-    const seen = await payload.find({ collection: 'inquiries', overrideAccess: false, user: ids.kuenstlerA })
+    const seen = await payload.find({
+      collection: 'inquiries',
+      overrideAccess: false,
+      user: ids.kuenstlerA,
+    })
     expect(seen.docs.map((d) => d.id)).toEqual([own.id])
 
     const updated = await payload.update({
@@ -170,34 +243,65 @@ describe('Datenmodell und Rollen', () => {
   })
 
   it('Interessent*in sieht keine Anfragen, nur das eigene Profil, und kann es löschen', async () => {
-    await payload.create({ collection: 'inquiries', data: { artist: ids.artistA, message: 'x' } as never })
-    await expect(payload.find({ collection: 'inquiries', overrideAccess: false, user: ids.interessent })).rejects.toThrow()
-    const users = await payload.find({ collection: 'users', overrideAccess: false, user: ids.interessent })
+    await payload.create({
+      collection: 'inquiries',
+      data: { artist: ids.artistA, message: 'x' } as never,
+    })
+    await expect(
+      payload.find({ collection: 'inquiries', overrideAccess: false, user: ids.interessent }),
+    ).rejects.toThrow()
+    const users = await payload.find({
+      collection: 'users',
+      overrideAccess: false,
+      user: ids.interessent,
+    })
     expect(users.docs.map((u) => u.id)).toEqual([ids.interessent.id])
-    await payload.delete({ collection: 'users', id: ids.interessent.id, overrideAccess: false, user: ids.interessent })
+    await payload.delete({
+      collection: 'users',
+      id: ids.interessent.id,
+      overrideAccess: false,
+      user: ids.interessent,
+    })
   })
 
   it('Rolle ändern: Redaktion kann niemanden zum Team machen, Interessent*in sich selbst nicht', async () => {
     await expect(
-      payload.update({ collection: 'users', id: ids.kuenstlerA.id, data: { role: 'admin' }, overrideAccess: false, user: ids.redaktion }),
+      payload.update({
+        collection: 'users',
+        id: ids.kuenstlerA.id,
+        data: { role: 'admin' },
+        overrideAccess: false,
+        user: ids.redaktion,
+      }),
     ).rejects.toThrow()
-    const self = await payload.update({
-      collection: 'users',
-      id: ids.interessent.id,
-      data: { role: 'admin', name: 'Neu' } as never,
-      overrideAccess: false,
-      user: ids.interessent,
-    }).catch(() => null)
+    const self = await payload
+      .update({
+        collection: 'users',
+        id: ids.interessent.id,
+        data: { role: 'admin', name: 'Neu' } as never,
+        overrideAccess: false,
+        user: ids.interessent,
+      })
+      .catch(() => null)
     const after = await payload.findByID({ collection: 'users', id: ids.interessent.id })
     expect(after.role).toBe('interessent')
     expect(self === null || self.role === 'interessent').toBe(true)
   })
 
   it('Bewerbungen und Einstellungen sind nicht öffentlich', async () => {
-    await payload.create({ collection: 'applications', data: { name: 'X', email: 'x@example.org' } as never })
-    await expect(payload.find({ collection: 'applications', overrideAccess: false })).rejects.toThrow()
-    await expect(payload.find({ collection: 'applications', overrideAccess: false, user: ids.kuenstlerA })).rejects.toThrow()
-    await expect(payload.findGlobal({ slug: 'settings', overrideAccess: false, user: ids.redaktion })).rejects.toThrow()
+    await payload.create({
+      collection: 'applications',
+      data: { name: 'X', email: 'x@example.org' } as never,
+    })
+    await expect(
+      payload.find({ collection: 'applications', overrideAccess: false }),
+    ).rejects.toThrow()
+    await expect(
+      payload.find({ collection: 'applications', overrideAccess: false, user: ids.kuenstlerA }),
+    ).rejects.toThrow()
+    await expect(
+      payload.findGlobal({ slug: 'settings', overrideAccess: false, user: ids.redaktion }),
+    ).rejects.toThrow()
   })
 
   it('Raum als Folge aus Werken und Texttafeln, Entwurf bis zum Veröffentlichen', async () => {
@@ -215,9 +319,16 @@ describe('Datenmodell und Rollen', () => {
     })
     expect(updated.room).toHaveLength(2)
     // Öffentlich ist der Entwurf noch nicht sichtbar
-    const pub = await payload.findByID({ collection: 'artists', id: ids.artistA, overrideAccess: false })
+    const pub = await payload.findByID({
+      collection: 'artists',
+      id: ids.artistA,
+      overrideAccess: false,
+    })
     expect(pub.room ?? []).toHaveLength(0)
-    const versions = await payload.findVersions({ collection: 'artists', where: { parent: { equals: ids.artistA } } })
+    const versions = await payload.findVersions({
+      collection: 'artists',
+      where: { parent: { equals: ids.artistA } },
+    })
     expect(versions.totalDocs).toBeGreaterThanOrEqual(2)
   })
 })
