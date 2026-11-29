@@ -7,7 +7,7 @@ import type { Artist, Event, Exhibition, Home, Media, Series, Work } from '@/pay
 import { firstImage, leadWork } from './data.shared'
 import { labelParts } from './labels'
 import { type Img, toImg } from './media'
-import type { ArtistIn, EventIn, ExhibitionIn, HomeIn, SiteIn, WorkIn } from './viewData'
+import type { ArtistIn, EventIn, ExhibitionIn, HomeIn, RoomInfo, SiteIn, WorkIn } from './viewData'
 
 /** Wie aus einem Bild die Bilddaten werden. Die Demo setzt hier eingebettete Dateien ein. */
 export type ImgFn = (m: Media | number | null | undefined, alt?: string | null) => Img | null
@@ -29,6 +29,41 @@ export function workIn(w: Work, img: ImgFn = defaultImg): WorkIn {
   }
 }
 
+/**
+ * Wände, Video, Ton, Gruppe, Installation eines Raums. Zählt wie roomCore
+ * (verborgene und unveröffentlichte Werke zählen nicht).
+ */
+export function roomInfo(a: Artist): RoomInfo | undefined {
+  if (!a.room?.length) return undefined
+  const info: RoomInfo = { walls: 0, video: false, sound: false, group: false, installation: false }
+  for (const entry of a.room) {
+    if (entry.blockType === 'texttafel') {
+      info.walls++
+      continue
+    }
+    const w = entry.work
+    if (!w || typeof w !== 'object' || w.hidden || w._status !== 'published') continue
+    if (w.installation) info.installation = true
+    for (const wall of w.walls ?? []) {
+      if (wall.blockType === 'einzelwerk' || wall.blockType === 'detail') {
+        if (typeof wall.image === 'object') info.walls++
+      } else if (wall.blockType === 'gruppe') {
+        if ((wall.images ?? []).some((m) => typeof m === 'object')) {
+          info.walls++
+          info.group = true
+        }
+      } else if (wall.blockType === 'text') {
+        info.walls++
+      } else if (wall.blockType === 'medien') {
+        info.walls++
+        if (wall.kind === 'video') info.video = true
+        if (wall.kind === 'audio' || wall.withSound !== false) info.sound = true
+      }
+    }
+  }
+  return info.walls ? info : undefined
+}
+
 type ArtistCtx = { works?: Work[]; series?: Series[] }
 
 export function artistIn(a: Artist, ctx: ArtistCtx = {}, img: ImgFn = defaultImg): ArtistIn {
@@ -46,6 +81,7 @@ export function artistIn(a: Artist, ctx: ArtistCtx = {}, img: ImgFn = defaultImg
     awards: a.awards ?? undefined,
     cvUrl: typeof a.cv === 'object' && a.cv?.url ? a.cv.url : undefined,
     thresholdTitle: a.threshold?.title ?? undefined,
+    room: roomInfo(a),
     lead: lead ? workIn(lead, img) : null,
     works: (ctx.works ?? []).map((w) => workIn(w, img)),
     series: (ctx.series ?? []).map((s) => ({

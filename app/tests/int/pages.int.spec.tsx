@@ -37,6 +37,7 @@ const site: SiteIn = {
       isNew: true,
       listedAsWoman: true,
       thresholdTitle: 'Schwelle',
+      room: { walls: 8, video: true, sound: false, group: true, installation: false },
       lead: work,
       works: [work],
       series: [],
@@ -55,6 +56,30 @@ describe('gemeinsame Seiten-Bausteine (Seite und Demo)', () => {
     expect(html).toContain('/de/artists/a/works')
     expect(html).toContain('Eröffnung')
     expect(html).toContain('Über uns')
+  })
+  it('Start: Hauptraum zeigt Wände und Badges aus den Raumdaten, nichts Erfundenes', () => {
+    const html = renderToStaticMarkup(<HomePage locale="de" site={site} now={now} />)
+    expect(html).toContain('8 Wände')
+    expect(html).toContain('Video')
+    expect(html).toContain('Gruppe')
+    expect(html).not.toContain('Ton<')
+    expect(html).not.toContain('Min.')
+  })
+  it('Start: weitere Räume ohne den Hauptraum, Fokus-Karte bleibt', () => {
+    const b = {
+      ...site.artists[0],
+      slug: 'b',
+      name: 'Künstler B',
+      room: { walls: 2, video: false, sound: true, group: false, installation: true },
+    }
+    const s = { ...site, artists: [...site.artists, b], home: { ...site.home, newArtists: ['a', 'b'] } }
+    const html = renderToStaticMarkup(<HomePage locale="de" site={s} now={now} />)
+    expect(html).toContain('Weitere Räume')
+    expect(html).toContain('/de/artists/b')
+    expect(html).not.toContain('href="/de/artists/a"')
+    expect(html).toContain('Künstlerinnen im Fokus')
+    expect(html).toContain('Ton')
+    expect(html).toContain('Installation')
   })
   it('Start: ohne laufende Ausstellung gilt das Spotlight', () => {
     const s = { ...site, exhibitions: [] }

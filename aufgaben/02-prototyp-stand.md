@@ -4,7 +4,7 @@ Teile von Schritt 2 (öffentliche Seite) sind vorgezogen, damit das Konzept grei
 
 ## Was geht
 
-- **Seiten:** Startseite (große Wand mit fester Reihenfolge Ausstellung → Eröffnung in 4 Wochen → Spotlight, Mosaik, „Künstlerinnen im Fokus", Termine, About), Künstler*innen mit Filter „Künstlerinnen", Profil (Werk zuerst, Sprungleiste, Werkreihen, Über, Termine mit .ics), Ausstellungen mit Kalender, Über und Rechtsseiten, Merkliste auf dem Gerät.
+- **Seiten:** Startseite „Hängung“ (große Wand mit fester Reihenfolge Ausstellung → Eröffnung in 4 Wochen → Spotlight, Weitere Räume auf einer Linie mit Badges, „Künstlerinnen im Fokus" als Karte am Ende, Termine mit Datumsblock, About), Künstler*innen mit Filter „Künstlerinnen", Profil (Werk zuerst, Sprungleiste, Werkreihen, Über, Termine mit .ics), Ausstellungen mit Kalender, Über und Rechtsseiten, Merkliste auf dem Gerät.
 - **Raum:** Schwelle (Titel, Satz, Werkzahl und Dauer automatisch, Ton-Hinweis, „Eintreten →"), Fortschrittsbalken mit Abschnitt für Installationen, „Installation k/m", alle fünf Wandtypen, skalierende Wand mit Mini-Karte (Tippen oder Ziehen springt), Gruppen wachsen horizontal, Zoom mit X immer oben rechts, Werkschild immer sichtbar, Pfeile und Miniaturen am Computer, Wischen am Handy, Tastatur.
 - **Blatt:** Preis in genau einem von drei Fällen, Anmeldung per Link direkt im Blatt (führt zurück zum Werk mit offenem Blatt), Anfrage mit Spam-Schutz, „Für Kurator*innen" bei Installationen, Merken, Vergrößern.
 - **Anfrage:** geht an die Künstler*in (Status „Weitergeleitet"); Galerist*innen und Spam landen „Zur Prüfung" bzw. „Spam".

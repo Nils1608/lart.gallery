@@ -21,6 +21,15 @@ export type WorkIn = {
   series?: number | null
 }
 
+/** Kurzangaben zum Raum (für Badges auf der Startseite), aus den Raumdaten abgeleitet, nicht gepflegt. */
+export type RoomInfo = {
+  walls: number
+  video: boolean
+  sound: boolean
+  group: boolean
+  installation: boolean
+}
+
 export type ArtistIn = {
   slug: string
   name: string
@@ -34,6 +43,8 @@ export type ArtistIn = {
   awards?: string
   cvUrl?: string
   thresholdTitle?: string
+  /** Nur gesetzt, wo die Raumdaten geladen sind (Startseite). */
+  room?: RoomInfo
   /** Erstes Werk im Raum: steht in Listen und auf dem Profil vorn. */
   lead: WorkIn | null
   works: WorkIn[]
