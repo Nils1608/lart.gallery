@@ -6,7 +6,7 @@ Nov 15, 2026 · @Nils
 
 lart.gallery gibt junger, akademisch ausgebildeter Kunst den digitalen Raum, den sie verdient – so präsentiert, dass Sammler\*innen, Kurator\*innen und Käufer\*innen aufmerksam werden.
 
-Anstoß ist Tonia Karn: Absolventin der Städelschule (Abschlussausstellung „bonds“, 2026), künstlerisch exzellent, aber ohne Galerie und mit einer Standard-WordPress-Seite. Sie steht für viele.
+Anstoß ist eine junge Künstlerin mit Kunsthochschul-Abschluss, künstlerisch exzellent, aber ohne Galerie und mit einer Standard-Website. Sie steht für viele.
 
 **Mission in einem Satz:** Großartiger Kunst einen digitalen Raum geben, der bei Sammler\*innen und Käufer\*innen Aufmerksamkeit erzeugt – ohne dass die Künstler\*innen dafür auf eine Galerievertretung warten müssen.
 
@@ -120,7 +120,7 @@ Jede Künstler\*in bekommt keinen Shop und keine Kachelseite, sondern einen Raum
 
 **Verkauf melden:** Die Künstler\*in kann „verkauft“ jederzeit selbst setzen. Zusätzlich bekommt sie zu jeder Anfrage auf ein Werk nach etwa vier Wochen eine kurze Rückfrage aus dem Redaktionsbereich: „Verkauft? Ja / Nein“, mit einem Klick in der E-Mail. So bleibt die Verfügbarkeit aktuell, und die Antworten fließen ins Marktwissen.
 
-**Ordnung der Werke:** Im Profil sind die Werke nach Werkreihen oder Projekten geordnet, etwa „bonds (2026)“. Jede Reihe hat einen Satz Einführung und kann eine eigene Seite mit eigenem Text sein. Werke ohne Reihe stehen in der Gruppe „Einzelwerke“, nach Jahr geordnet, die neuesten zuerst. Entschieden: Jede Künstler\*in hat genau einen Raum, der laufend aktualisiert wird. Eine Ausstellung bei lart.gallery ist ein Zeitfenster mit Eröffnungsdatum, in dem dieser Raum hervorgehoben wird (Startseite, „Ausstellungen“, Kalender). Werkreihen ordnen die Werke im Profil, sie sind keine eigenen Räume.
+**Ordnung der Werke:** Im Profil sind die Werke nach Werkreihen oder Projekten geordnet, etwa „Titel der Reihe (2026)“. Jede Reihe hat einen Satz Einführung und kann eine eigene Seite mit eigenem Text sein. Werke ohne Reihe stehen in der Gruppe „Einzelwerke“, nach Jahr geordnet, die neuesten zuerst. Entschieden: Jede Künstler\*in hat genau einen Raum, der laufend aktualisiert wird. Eine Ausstellung bei lart.gallery ist ein Zeitfenster mit Eröffnungsdatum, in dem dieser Raum hervorgehoben wird (Startseite, „Ausstellungen“, Kalender). Werkreihen ordnen die Werke im Profil, sie sind keine eigenen Räume.
 
 **Rundgang (später):** Für Installationen und raumgreifende Arbeiten ist ein optionaler 360°-Rundgang denkbar, am Handy durch Bewegen des Geräts, am Computer durch Ziehen mit der Maus. Er ist ein Zusatzformat, kein Standard, und startet wie die Schwelle mit einem Klick (Sensorzugriff). Eine vorhandene Web-Bibliothek (WebXR) trägt ihn; ein normaler Raum bleibt der Rückfall. 360°-Material gibt es bisher nicht, deshalb kommt das Format erst nach den Standard-Räumen.
 
@@ -499,5 +499,5 @@ Diese Punkte bestimmen alles Weitere und sollten vor dem ersten Entwurf geklärt
 
 **Reichweite:** Das Team baut gemeinsam eine erste Kontaktliste auf (Sammler\*innen, Kunstvereine, Kurator\*innen, Presse), die zu jeder Eröffnung eingeladen wird.
 
-- [ ] Erste Liste mit 50–100 Kontakten aus dem Städelschul- und Weimar-Netzwerk
+- [ ] Erste Liste mit 50–100 Kontakten aus dem Netzwerk der Kunsthochschulen
 - [x] Einverständnis der Kontakte für Einladungen einholen (Newsletter, DSGVO)
