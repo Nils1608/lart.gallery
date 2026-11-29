@@ -20,11 +20,19 @@ export function fitWall(
   area: Size,
   minScale: number,
   group: boolean,
+  /**
+   * Zum Vergleich in der Demo (noch nicht entschieden): Einzelwerke werden nur verschiebbar,
+   * wenn ihr Format extrem ist (z. B. 2 = ab 2:1 bzw. 1:2). 0 = aus, es gilt nur die Mindestgröße.
+   */
+  extremeRatio = 0,
 ) {
   const gaps = Math.max(0, ratios.length - 1) * gapFrac
   const R = ratios.reduce((a, b) => a + b, 0) + gaps // Breite/Höhe der ganzen Wand
   let h = Math.min(area.h, area.w / R)
   let w = h * R
+  if (!group && extremeRatio > 0 && R < extremeRatio && R > 1 / extremeRatio) {
+    return { w, h, scroll: false }
+  }
   if (group) {
     if (h < minScale * area.h) {
       h = minScale * area.h
@@ -45,12 +53,14 @@ const GAP = 0.04 // Abstand zwischen Gruppenbildern, relativ zur Höhe
 export function WallView({
   wall,
   minScale,
+  extremeRatio = 0,
   onZoom,
   panLabel,
   onScrollable,
 }: {
   wall: Wall
   minScale: number
+  extremeRatio?: number
   onZoom: (img: Img) => void
   panLabel: string
   onScrollable: (v: boolean) => void
@@ -79,7 +89,7 @@ export function WallView({
   const imgs = wall.kind === 'image' ? [wall.img] : wall.kind === 'group' ? wall.imgs : []
   const ratios = imgs.map((i) => i.width / i.height)
   const fit =
-    area && imgs.length ? fitWall(ratios, GAP, area, minScale, wall.kind === 'group') : null
+    area && imgs.length ? fitWall(ratios, GAP, area, minScale, wall.kind === 'group', extremeRatio) : null
   const scroll = !!fit?.scroll
 
   useEffect(() => {

@@ -172,6 +172,7 @@ export function Room({ data, syncUrl = true }: { data: RoomData; syncUrl?: boole
           key={idx}
           wall={wall}
           minScale={data.minWallScale}
+          extremeRatio={data.extremeRatio ?? 0}
           onZoom={(img) => {
             setZoomFit(true)
             setZoom(img)

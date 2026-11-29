@@ -31,4 +31,12 @@ describe('Skalierende Wand', () => {
     expect(f.h).toBeLessThanOrEqual(phone.h)
     expect(f.w).toBeGreaterThan(phone.w)
   })
+  it('Vergleich „erst ab 2:1": normales Querformat bleibt ganz sichtbar, Panorama wird verschiebbar', () => {
+    expect(fitWall([1.5], 0.04, phone, 0.5, false, 2).scroll).toBe(false)
+    expect(fitWall([4.27], 0.04, phone, 0.5, false, 2).scroll).toBe(true)
+  })
+  it('Vergleich „ein Drittel": 3:2 bleibt ganz sichtbar, 4:1 wird verschiebbar', () => {
+    expect(fitWall([1.5], 0.04, phone, 1 / 3, false).scroll).toBe(false)
+    expect(fitWall([4.27], 0.04, phone, 1 / 3, false).scroll).toBe(true)
+  })
 })

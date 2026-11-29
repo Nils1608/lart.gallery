@@ -1,16 +1,27 @@
 /* Nur für die Demo-Datei */
 .demo-bar { display: none; }
+:root { --demo-h: 40px; }
+body { padding-top: var(--demo-h); }
 .demo-switch {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 90;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
+  gap: 2px 16px;
   align-items: center;
   justify-content: center;
-  padding: 6px var(--page-pad);
+  padding: 4px var(--page-pad);
   background: var(--ink);
   color: var(--white);
   font-size: 12px;
 }
 .demo-switch label { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; cursor: pointer; }
 .demo-switch input { accent-color: var(--accent); width: 16px; height: 16px; }
-.room { top: 0; }
+.demo-switch select { font: inherit; font-size: 12px; padding: 2px 4px; border-radius: 2px; border: 0; background: var(--white); color: var(--ink); }
+.room { top: var(--demo-h); }
+.zoom { top: var(--demo-h); }
+.zoom__close { top: calc(var(--demo-h) + 8px); }
+@media (min-width: 1024px) { .sheet { top: calc(51px + var(--demo-h)); } }

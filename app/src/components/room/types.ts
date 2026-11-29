@@ -41,6 +41,8 @@ export type RoomData = {
   walls: Wall[]
   works: Record<number, RoomWork>
   minWallScale: number
+  /** Nur Demo-Vergleich: verschiebbar erst ab diesem Format (0 = aus) */
+  extremeRatio?: number
   signedIn: { name: string; role?: string | null } | null
   startIndex: number
   showThreshold: boolean

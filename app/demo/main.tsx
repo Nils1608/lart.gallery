@@ -57,6 +57,26 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   return realFetch(input, init)
 }
 
+// ---------- Vergleich der Wand-Regel (noch nicht entschieden) ----------
+type Rule = 'half' | 'third' | 'extreme'
+const RULES: Record<Rule, { de: string; en: string; minScale: number; extremeRatio: number }> = {
+  half: { de: 'Hälfte (jetzt)', en: 'Half (current)', minScale: 0.5, extremeRatio: 0 },
+  third: { de: 'Ein Drittel', en: 'One third', minScale: 1 / 3, extremeRatio: 0 },
+  extreme: { de: 'Erst ab 2:1', en: 'Only from 2:1', minScale: 0.5, extremeRatio: 2 },
+}
+const WallRule = createContext<{ rule: Rule; set: (r: Rule) => void }>({
+  rule: 'half',
+  set: () => {},
+})
+const readRule = (): Rule => {
+  try {
+    const v = localStorage.getItem('lart-demo-rule')
+    return v === 'third' || v === 'extreme' ? v : 'half'
+  } catch {
+    return 'half'
+  }
+}
+
 // ---------- Demo-Anmeldung ----------
 const SignIn = createContext<{ on: boolean; set: (v: boolean) => void }>({
   on: false,
@@ -81,6 +101,13 @@ const href = (p: string) => `#${p}`
 
 function App() {
   const [signedIn, setSignedIn] = useState(false)
+  const [rule, setRule] = useState<Rule>(readRule)
+  const changeRule = (r: Rule) => {
+    setRule(r)
+    try {
+      localStorage.setItem('lart-demo-rule', r)
+    } catch {}
+  }
   useEffect(() => {
     const on = () => setSignedIn(true)
     window.addEventListener('demo-signin', on)
@@ -108,26 +135,49 @@ function App() {
 
   return (
     <SignIn.Provider value={{ on: signedIn, set: setSignedIn }}>
-      <DemoBar locale={locale} />
-      {page}
+      <WallRule.Provider value={{ rule, set: changeRule }}>
+        <DemoBar locale={locale} />
+        {page}
+      </WallRule.Provider>
     </SignIn.Provider>
   )
 }
 
 function DemoBar({ locale }: { locale: Locale }) {
   const s = useContext(SignIn)
+  const r = useContext(WallRule)
+  const ref = React.useRef<HTMLDivElement>(null)
+  // Leiste bleibt auch im Raum sichtbar: Höhe als CSS-Variable für Abstände
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const upd = () => document.documentElement.style.setProperty('--demo-h', `${el.offsetHeight}px`)
+    upd()
+    const ro = new ResizeObserver(upd)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const de = locale === 'de'
   return (
-    <div className="demo-switch">
+    <div className="demo-switch" ref={ref}>
       <span>
-        {locale === 'de'
-          ? 'Demo · Platzhalter-Werke · nichts wird verschickt'
-          : 'Demo · placeholder works · nothing is sent'}
+        {de
+          ? 'Demo · Platzhalter · nichts wird verschickt'
+          : 'Demo · placeholders · nothing is sent'}
       </span>
       <label>
         <input type="checkbox" checked={s.on} onChange={(e) => s.set(e.target.checked)} />{' '}
-        {locale === 'de'
-          ? 'Als angemeldet ansehen (Preise, Anfrage)'
-          : 'View as signed in (prices, inquiry)'}
+        {de ? 'Angemeldet (Preise)' : 'Signed in (prices)'}
+      </label>
+      <label>
+        {de ? 'Wand verschiebbar:' : 'Movable wall:'}
+        <select value={r.rule} onChange={(e) => r.set(e.target.value as Rule)}>
+          {(Object.keys(RULES) as Rule[]).map((k) => (
+            <option key={k} value={k}>
+              {RULES[k][locale]}
+            </option>
+          ))}
+        </select>
       </label>
     </div>
   )
@@ -497,6 +547,7 @@ function RoomPage({
   work?: string
 }) {
   const s = useContext(SignIn)
+  const { rule } = useContext(WallRule)
   const base = L.rooms[slug]
   const data = useMemo(() => {
     if (!base) return null
@@ -512,8 +563,10 @@ function RoomPage({
       startIndex,
       showThreshold: !work,
       signedIn: s.on ? { name: 'Demo-Sammlerin', role: 'sammler' } : null,
+      minWallScale: RULES[rule].minScale,
+      extremeRatio: RULES[rule].extremeRatio,
     }
-  }, [base, work, locale, s.on])
+  }, [base, work, locale, s.on, rule])
   if (!data) return <Home L={L} locale={locale} />
   return <Room key={`${slug}-${work ?? ''}`} data={data} syncUrl={false} />
 }
