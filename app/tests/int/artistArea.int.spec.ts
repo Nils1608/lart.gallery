@@ -3,7 +3,7 @@ import path from 'node:path'
 import type { Payload } from 'payload'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { createOwnWork } from '@/collections/artistArea'
+import { createOwnWork, updateOwnWork } from '@/collections/artistArea'
 import { validateWorkInput, ALT_MAX, TITLE_MAX } from '@/lib/artistWork'
 import { isArtistUser } from '@/lib/artistUser'
 
@@ -178,5 +178,64 @@ describe('Werk anlegen (Künstlerbereich)', () => {
       draft: true,
     })
     expect(mine.docs.map((w) => w.title).sort()).toEqual(['Eigenes', 'Entwurf'])
+  })
+})
+
+const patch = (user: unknown, id: number, body: unknown) =>
+  (updateOwnWork.handler as (req: unknown) => Promise<Response>)({
+    payload,
+    user,
+    routeParams: { id: String(id) },
+    headers: new Headers({ 'content-type': 'application/json' }),
+    json: async () => body,
+  })
+
+describe('Werk bearbeiten (Künstlerbereich, Schritt 2)', () => {
+  const makeWork = async (artist: number, user: unknown) => {
+    const img = await upload(artist)
+    const res = await post(user, { title: 'Alt', year: 2025, altText: 'Alt', media: img.id })
+    return (await res.json()).id as number
+  }
+
+  it('ändert Titel, Jahr und Bildbeschreibung des eigenen Werks sofort', async () => {
+    const id = await makeWork(evaArtist, eva)
+    const res = await patch(eva, id, { title: 'Neu', year: 2026, altText: 'Neue Beschreibung' })
+    expect(res.status).toBe(200)
+    const w = await payload.findByID({ collection: 'works', id, depth: 0, overrideAccess: true })
+    expect(w).toMatchObject({
+      title: 'Neu',
+      year: 2026,
+      altText: 'Neue Beschreibung',
+      _status: 'published',
+    })
+    expect(w.artist).toBe(evaArtist)
+  })
+
+  it('fremde Werke ändert die Künstlerin nicht; die Antwort ist 404', async () => {
+    const id = await makeWork(otherArtist, other)
+    const res = await patch(eva, id, { title: 'Gestohlen', year: 2026, altText: 'x' })
+    expect(res.status).toBe(404)
+    const w = await payload.findByID({ collection: 'works', id, depth: 0, overrideAccess: true })
+    expect(w.title).toBe('Alt')
+  })
+
+  it('ohne Anmeldung: 401; ungültige Eingaben: 400 ohne Änderung', async () => {
+    const id = await makeWork(evaArtist, eva)
+    expect((await patch(null, id, { title: 'x', year: 2026, altText: 'x' })).status).toBe(401)
+    const res = await patch(eva, id, { title: 'x', year: 2026, altText: '' })
+    expect(res.status).toBe(400)
+    const w = await payload.findByID({ collection: 'works', id, depth: 0, overrideAccess: true })
+    expect(w.title).toBe('Alt')
+  })
+
+  it('jede Änderung landet im Versionsverlauf', async () => {
+    const id = await makeWork(evaArtist, eva)
+    await patch(eva, id, { title: 'Zwei', year: 2026, altText: 'x' })
+    const versions = await payload.findVersions({
+      collection: 'works',
+      where: { parent: { equals: id } },
+      overrideAccess: true,
+    })
+    expect(versions.totalDocs).toBeGreaterThanOrEqual(2)
   })
 })

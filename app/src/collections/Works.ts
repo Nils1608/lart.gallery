@@ -1,4 +1,4 @@
-import { createOwnWork } from './artistArea'
+import { createOwnWork, updateOwnWork } from './artistArea'
 import type { CollectionConfig, FieldAccess } from 'payload'
 
 import {
@@ -25,7 +25,7 @@ export const Works: CollectionConfig = {
     group: 'Künstler*innen',
   },
   versions: { drafts: true, maxPerDoc: 50 },
-  endpoints: [createOwnWork],
+  endpoints: [createOwnWork, updateOwnWork],
   access: {
     read: ownedByArtist('artist', {
       publicWhere: {
