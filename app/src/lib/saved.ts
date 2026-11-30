@@ -21,3 +21,12 @@ export function toggleSaved(id: number): boolean {
   window.dispatchEvent(new Event(SAVED_EVENT))
   return on
 }
+
+/** Entfernt mehrere Nummern auf einmal (z. B. Werke, die nicht mehr sichtbar sind). */
+export function removeSaved(ids: number[]) {
+  const next = readSaved().filter((x) => !ids.includes(x))
+  try {
+    localStorage.setItem(KEY, JSON.stringify(next))
+  } catch {}
+  window.dispatchEvent(new Event(SAVED_EVENT))
+}

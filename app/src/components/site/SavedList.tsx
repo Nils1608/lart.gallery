@@ -1,41 +1,50 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
-import { SavedGrid, type SavedItem } from '@/components/pages/SavedGrid'
-import type { Locale } from '@/lib/i18n'
-import { readSaved, SAVED_EVENT, toggleSaved } from '@/lib/saved'
+import { SavedGrid } from '@/components/pages/SavedGrid'
+import { type Locale, t } from '@/lib/i18n'
+import { readSaved, removeSaved, SAVED_EVENT, toggleSaved } from '@/lib/saved'
+import { fetchSaved, type SavedResult } from '@/lib/savedLoad'
 
 export function SavedList({ locale }: { locale: Locale }) {
-  const [items, setItems] = useState<SavedItem[] | null>(null)
-  useEffect(() => {
-    const load = async () => {
-      const ids = readSaved()
-      if (!ids.length) return setItems([])
-      const qs = ids.map((id, i) => `where[id][in][${i}]=${id}`).join('&')
-      const res = await fetch(`/api/works?${qs}&depth=2&limit=100&locale=${locale}`, {
-        credentials: 'include',
-      })
-      const json = await res.json()
-      setItems(
-        (json.docs ?? []).map((w: Record<string, any>) => {
-          const wall = (w.walls ?? []).find((x: any) => x.image || x.images || x.poster)
-          const m = wall?.image ?? wall?.images?.[0] ?? wall?.poster
-          return {
-            id: w.id,
-            title: w.title,
-            year: w.year,
-            slug: w.slug,
-            artist: { name: w.artist?.name, slug: w.artist?.slug },
-            thumb: m?.sizes?.w480?.url ?? m?.url,
-            alt: w.altText,
-          }
-        }),
-      )
+  const d = t(locale)
+  const [data, setData] = useState<SavedResult | 'error' | null>(null)
+
+  const load = useCallback(async () => {
+    try {
+      setData(await fetchSaved(readSaved(), locale))
+    } catch {
+      setData('error')
     }
+  }, [locale])
+
+  useEffect(() => {
     load()
     window.addEventListener(SAVED_EVENT, load)
-    return () => window.removeEventListener(SAVED_EVENT, load)
-  }, [locale])
-  if (items === null) return null
-  return <SavedGrid locale={locale} items={items} onRemove={toggleSaved} />
+    window.addEventListener('storage', load) // Merkliste in einem anderen Tab geändert
+    return () => {
+      window.removeEventListener(SAVED_EVENT, load)
+      window.removeEventListener('storage', load)
+    }
+  }, [load])
+
+  if (data === null) return null
+  if (data === 'error')
+    return (
+      <p role="alert">
+        {d.savedError}{' '}
+        <button type="button" className="text-button" onClick={load}>
+          {d.retry}
+        </button>
+      </p>
+    )
+  return (
+    <SavedGrid
+      locale={locale}
+      items={data.items}
+      onRemove={toggleSaved}
+      gone={data.missing.length}
+      onRemoveGone={() => removeSaved(data.missing)}
+    />
+  )
 }

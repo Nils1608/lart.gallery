@@ -77,7 +77,8 @@ const de = {
   error: 'Das hat nicht geklappt. Bitte noch einmal.',
   tooMany: 'Zu viele Versuche. Bitte später noch einmal.',
   checking: 'Kurze Sicherheitsprüfung läuft …',
-  captchaFail: 'Die Sicherheitsprüfung hat nicht geklappt. Bitte die Seite neu laden und noch einmal versuchen.',
+  captchaFail:
+    'Die Sicherheitsprüfung hat nicht geklappt. Bitte die Seite neu laden und noch einmal versuchen.',
   save: 'Merken',
   savedOne: 'Gemerkt',
   zoom: 'Vergrößern',
@@ -98,6 +99,13 @@ const de = {
   placeholderNote: 'Prototyp · Platzhalter-Werke und -Texte',
   savedEmpty: 'Noch nichts gemerkt. Werke merken Sie im Raum über „Merken".',
   remove: 'Entfernen',
+  savedError: 'Die Merkliste konnte nicht geladen werden.',
+  retry: 'Noch einmal versuchen',
+  savedGone: (n: number) =>
+    n === 1
+      ? 'Ein gemerktes Werk ist zurzeit nicht sichtbar.'
+      : `${n} gemerkte Werke sind zurzeit nicht sichtbar.`,
+  removeGone: 'Aus der Merkliste entfernen',
   calendar: 'Kalender',
   noEvents: 'Zurzeit keine Termine.',
   langName: 'Deutsch',
@@ -214,6 +222,13 @@ const en: typeof de = {
   placeholderNote: 'Prototype · placeholder works and texts',
   savedEmpty: 'Nothing saved yet. Save works in the room with “Save”.',
   remove: 'Remove',
+  savedError: 'The saved list could not be loaded.',
+  retry: 'Try again',
+  savedGone: (n: number) =>
+    n === 1
+      ? 'One saved work is not visible right now.'
+      : `${n} saved works are not visible right now.`,
+  removeGone: 'Remove from saved list',
   calendar: 'Calendar',
   noEvents: 'No dates at the moment.',
   langName: 'English',

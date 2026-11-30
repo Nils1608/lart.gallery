@@ -64,3 +64,11 @@ Bibliotheken: `@phosphor-icons/react` (Icons), `server-only`, `qrcode` (QR-Codes
 - Grenzen: Die Aufgabe (bis 100.000 Versuche, am Handy etwa 1 bis 3 Sekunden) bremst einfache Bots und teure Massenversuche, hält aber keinen gezielten Angreifer auf. Dafür bleiben die Limits pro Adresse und Netzwerk.
 - Anmeldung im Werkschild nur noch mit E-Mail-Adresse. Name und Rolle folgen bei der ersten Anfrage im Blatt (`needsProfile`); der Server antwortet für bekannte und unbekannte Adressen gleich. Der Redaktions-Login legt nie Konten an.
 - Offen: Konten ohne bestätigten Link bleiben in der Datenbank liegen; ein Aufräum-Job (z. B. nach 30 Tagen) ist noch nicht gebaut.
+
+## Prüfung in der Tiefe: Merkliste (30.11.2026)
+- **Zahl und Liste stimmten nicht überein:** Der Zähler im Kopf zählt die gemerkten Nummern auf dem Gerät, die Liste zeigte nur sichtbare Werke. Jetzt steht über der Liste „n gemerkte Werke sind zurzeit nicht sichtbar" mit Knopf „Aus der Merkliste entfernen". Nichts wird stillschweigend gelöscht, denn ein verborgenes Werk kann wiederkommen.
+- **Netz- oder Serverfehler:** Die Seite blieb leer. Jetzt Meldung mit „Noch einmal versuchen".
+- **Tastatur:** Nach „Entfernen" sprang der Fokus an den Seitenanfang; jetzt bleibt er in der Liste (beim letzten Werk auf dem Hinweis). Die Knöpfe nennen das Werk („Entfernen: Titel").
+- **Verkauft:** Ein verkauftes Werk trägt in der Merkliste den Zusatz „verkauft".
+- **Mehrere Tabs:** Änderungen in einem anderen Tab aktualisieren die Liste.
+- **Offen (Rückfrage an Nils Dorn):** Auf dem iPhone kann Safari lokal gespeicherte Daten einer Seite löschen, wenn sie länger nicht besucht wurde. Die Merkliste kann dann verschwinden. Vorschlag: Angemeldete Interessent*innen behalten die Merkliste im Konto (Konzept nennt „Profil und Merkliste"), ohne Konto bleibt sie auf dem Gerät.
