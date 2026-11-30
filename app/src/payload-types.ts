@@ -136,6 +136,7 @@ export interface Config {
       'sofort-mail-pruefung': TaskSofortMailPruefung;
       'ueberfaellig-mail': TaskUeberfaelligMail;
       'erinnerung-kuenstler': TaskErinnerungKuenstler;
+      verkaufsabfrage: TaskVerkaufsabfrage;
       inline: {
         input: unknown;
         output: unknown;
@@ -525,6 +526,7 @@ export interface Inquiry {
   answeredAt?: string | null;
   followUpSentAt?: string | null;
   saleCheckSentAt?: string | null;
+  saleQuerySentAt?: string | null;
   reviewReason?: string | null;
   internalNotes?: string | null;
   updatedAt: string;
@@ -746,7 +748,13 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'tages-mail' | 'sofort-mail-pruefung' | 'ueberfaellig-mail' | 'erinnerung-kuenstler';
+        taskSlug:
+          | 'inline'
+          | 'tages-mail'
+          | 'sofort-mail-pruefung'
+          | 'ueberfaellig-mail'
+          | 'erinnerung-kuenstler'
+          | 'verkaufsabfrage';
         taskID: string;
         input?:
           | {
@@ -779,7 +787,16 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'tages-mail' | 'sofort-mail-pruefung' | 'ueberfaellig-mail' | 'erinnerung-kuenstler') | null;
+  taskSlug?:
+    | (
+        | 'inline'
+        | 'tages-mail'
+        | 'sofort-mail-pruefung'
+        | 'ueberfaellig-mail'
+        | 'erinnerung-kuenstler'
+        | 'verkaufsabfrage'
+      )
+    | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -1132,6 +1149,7 @@ export interface InquiriesSelect<T extends boolean = true> {
   answeredAt?: T;
   followUpSentAt?: T;
   saleCheckSentAt?: T;
+  saleQuerySentAt?: T;
   reviewReason?: T;
   internalNotes?: T;
   updatedAt?: T;
@@ -1611,6 +1629,14 @@ export interface TaskUeberfaelligMail {
  * via the `definition` "TaskErinnerung-kuenstler".
  */
 export interface TaskErinnerungKuenstler {
+  input?: unknown;
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskVerkaufsabfrage".
+ */
+export interface TaskVerkaufsabfrage {
   input?: unknown;
   output?: unknown;
 }

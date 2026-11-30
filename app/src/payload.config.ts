@@ -26,7 +26,7 @@ import { Works } from './collections/Works'
 import { email } from './email'
 import { sendDailyMail } from './lib/dailyMail'
 import { notifyOverdue, notifyReview } from './lib/instantMail'
-import { sendArtistReminders } from './lib/inquiryMail'
+import { sendArtistReminders, sendSaleQueries } from './lib/inquiryMail'
 import { Home } from './globals/Home'
 import { Settings } from './globals/Settings'
 import { migrations } from './migrations'
@@ -96,6 +96,16 @@ export default buildConfig({
         handler: async ({ req }) => {
           const r = await sendArtistReminders(req.payload)
           return { output: { sent: r.sent } }
+        },
+      },
+      {
+        slug: 'verkaufsabfrage',
+        label: 'Verkaufsabfrage nach etwa vier Wochen',
+        // Stündlich von 8 bis 20 Uhr, keine Mails in der Nacht
+        schedule: [{ cron: '0 0 8-20 * * *', queue: 'tagesgeschaeft' }],
+        handler: async ({ req }) => {
+          const r = await sendSaleQueries(req.payload)
+          return { output: { sent: r.sent, items: r.items } }
         },
       },
     ],
