@@ -8,6 +8,7 @@ import * as migration_20261130_080724_protokoll from './20261130_080724_protokol
 import * as migration_20261130_081849_merkliste_im_konto from './20261130_081849_merkliste_im_konto';
 import * as migration_20261130_084717_warteschlange from './20261130_084717_warteschlange';
 import * as migration_20261130_085508_sofort_mail from './20261130_085508_sofort_mail';
+import * as migration_20261130_091641_erinnerung from './20261130_091641_erinnerung';
 
 export const migrations = [
   {
@@ -58,6 +59,11 @@ export const migrations = [
   {
     up: migration_20261130_085508_sofort_mail.up,
     down: migration_20261130_085508_sofort_mail.down,
-    name: '20261130_085508_sofort_mail'
+    name: '20261130_085508_sofort_mail',
+  },
+  {
+    up: migration_20261130_091641_erinnerung.up,
+    down: migration_20261130_091641_erinnerung.down,
+    name: '20261130_091641_erinnerung'
   },
 ];

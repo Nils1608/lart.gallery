@@ -4,6 +4,7 @@ import { adminOnly, isArtist, isTeam, ownArtistId, teamOnly, teamOnlyField } fro
 
 import { logStatusChange } from '@/lib/activity'
 
+import { inquiryAnswered } from './inquiryAnswered'
 import { inquirySubmit } from './inquirySubmit'
 
 export const INQUIRY_STATUS = [
@@ -54,7 +55,7 @@ export const Inquiries: CollectionConfig = {
     group: 'Anfragen',
   },
   access: { read: readInquiries, create: teamOnly, update: updateInquiries, delete: adminOnly },
-  endpoints: [inquirySubmit],
+  endpoints: [inquirySubmit, ...inquiryAnswered],
   hooks: {
     afterChange: [
       async ({ doc, previousDoc, operation, req }) => {

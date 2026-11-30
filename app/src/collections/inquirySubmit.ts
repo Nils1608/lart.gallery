@@ -1,5 +1,7 @@
 import type { Endpoint } from 'payload'
 
+import { answeredLink, inquiryMailToArtist } from '@/lib/inquiryMail'
+
 /**
  * Anfrage aus dem Blatt eines Werks. Nur für Angemeldete (Konzept: Profil vor der ersten Anfrage).
  * Spam-Schutz ohne Fremddienst: Honigtopf, Mindest-Ausfüllzeit, höchstens 5 Anfragen pro Stunde.
@@ -122,9 +124,15 @@ export const inquirySubmit: Endpoint = {
         await payload.sendEmail({
           to,
           replyTo: user.email,
-          subject: `Anfrage zu „${work.title}" über L'ART`,
-          // PLATZHALTER-Text, Wortlaut noch nicht entschieden
-          text: `${user.name || user.email} (${roleLabel || 'Rolle nicht angegeben'}, nicht geprüft) fragt an: ${interestType}\n\n${message}\n\nAntworten Sie direkt auf diese E-Mail.\n\nlart.gallery fragt nie nach Zahlungsdaten oder Passwörtern.`,
+          ...inquiryMailToArtist({
+            artistName: owner.docs[0]?.name,
+            workTitle: work.title,
+            fromName: user.name || user.email,
+            roleLabel,
+            interestType,
+            message,
+            answeredLink: answeredLink(doc.id),
+          }),
         })
       } else {
         payload.logger.info(

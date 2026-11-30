@@ -105,3 +105,11 @@ Bibliotheken: `@phosphor-icons/react` (Icons), `server-only`, `qrcode` (QR-Codes
 - **Migration** `sofort_mail` (neue Aufgabennamen in der Warteschlange). Tests: 9 neue, darunter die Flut mit 25 Fällen.
 - **Spannung zu „Verdacht darf länger liegen":** Die Mail kommt sofort, die Ansicht macht den Fall aber nicht dringend. Das passt zusammen (Bescheid sofort, Entscheidung in Ruhe), sollte aber bewusst so bleiben.
 - **Offen:** Mailtexte sind Platzhalter. Das Nachfassen bei der Künstler*in nach 48 Stunden (Konzept: geht automatisch an die Künstler*in bzw. Vertretung) ist ein eigener Schritt und noch nicht gebaut; die Mail an das Team hier ist nur der Hinweis „überfällig".
+
+## Knopf „Beantwortet" und Erinnerung an Künstler*innen (30.11.2026)
+- **Mail an die Künstler*in** jetzt in Du-Form (Nils Dorn, 30.11.2026), mit Anfrageart, Hinweis „Antworte einfach auf diese E-Mail" und dem Knopf „Beantwortet →". Wortlaut ist weiter Platzhalter.
+- **Knopf:** Link mit Merker nur für diese Anfrage (`/api/inquiries/answered`), ohne Anmeldung und ohne Ablauf. Das Öffnen ändert nichts; erst der Klick auf der Zwischenseite (POST) setzt „beantwortet". Wirkt nur bei „weitergeleitet"; bei verkauft, Spam oder „Zur Prüfung" bleibt alles. Im Protokoll steht die Handlung als „Künstler*in".
+- **Erinnerung:** Aufgabe `erinnerung-kuenstler`, stündlich 8 bis 20 Uhr: 48 Stunden nach der Weiterleitung, wenn nicht „beantwortet", eine Mail (einmal; Vermerk im Feld „Nachfassen gesendet am"). Ohne Adresse der Künstler*in nichts; die Anfrage wird im Redaktionsbereich überfällig und das Team bekommt seine Sofort-Mail.
+- **Sicherheit:** Der Link kann nichts außer „beantwortet" setzen. Wer ihn weiterleitet, kann es für diese eine Anfrage auch. Der Merker ist aus `PAYLOAD_SECRET` abgeleitet; wird das Geheimnis gewechselt, gelten alte Links nicht mehr.
+- **Tests:** 10 neue (Du-Form, Link nicht fälschbar, zweiter Klick, Protokoll, fremder Link, andere Stände, Erinnerung einmal, ohne Adresse, Warteschlange).
+- **Offen:** Anrede der Interessent*innen (Anmelde-Mail steht auf „Sie"); Verkaufsabfrage nach etwa vier Wochen; Sammelanfragen. Wird eine Anfrage vom Team auf „weitergeleitet" zurückgesetzt, wäre die Erinnerung schon verbraucht.

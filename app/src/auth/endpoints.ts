@@ -28,7 +28,7 @@ async function readBody(req: PayloadRequest): Promise<Record<string, unknown>> {
   return {}
 }
 
-const esc = (s: string) =>
+export const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 /**
@@ -37,7 +37,7 @@ const esc = (s: string) =>
  * bevor die Person klickt. Erst der Knopf (POST) löst ein.
  * PLATZHALTER-Gestaltung; wird in Schritt 2 im Design der Seite gebaut.
  */
-function page(lang: Locale, title: string, body: string, status = 200) {
+export function page(lang: Locale, title: string, body: string, status = 200) {
   return new Response(
     `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title>
 <style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#fff;color:#26292D;font-family:system-ui,sans-serif}main{max-width:28rem;padding:2rem}h1{font-weight:400;font-size:1.6rem}button,a.btn{all:unset;cursor:pointer;font-size:1.1rem;min-height:44px;display:inline-flex;align-items:center;border-bottom:2px solid #F58220}button:focus-visible,a:focus-visible{outline:2px solid #26292D;outline-offset:4px}</style></head><body><main>${body}</main></body></html>`,

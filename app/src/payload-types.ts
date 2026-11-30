@@ -135,6 +135,7 @@ export interface Config {
       'tages-mail': TaskTagesMail;
       'sofort-mail-pruefung': TaskSofortMailPruefung;
       'ueberfaellig-mail': TaskUeberfaelligMail;
+      'erinnerung-kuenstler': TaskErinnerungKuenstler;
       inline: {
         input: unknown;
         output: unknown;
@@ -745,7 +746,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'tages-mail' | 'sofort-mail-pruefung' | 'ueberfaellig-mail';
+        taskSlug: 'inline' | 'tages-mail' | 'sofort-mail-pruefung' | 'ueberfaellig-mail' | 'erinnerung-kuenstler';
         taskID: string;
         input?:
           | {
@@ -778,7 +779,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'tages-mail' | 'sofort-mail-pruefung' | 'ueberfaellig-mail') | null;
+  taskSlug?: ('inline' | 'tages-mail' | 'sofort-mail-pruefung' | 'ueberfaellig-mail' | 'erinnerung-kuenstler') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -1602,6 +1603,14 @@ export interface TaskSofortMailPruefung {
  * via the `definition` "TaskUeberfaellig-mail".
  */
 export interface TaskUeberfaelligMail {
+  input?: unknown;
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskErinnerung-kuenstler".
+ */
+export interface TaskErinnerungKuenstler {
   input?: unknown;
   output?: unknown;
 }

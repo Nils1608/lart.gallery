@@ -44,7 +44,15 @@ export async function logStatusChange(
   req: PayloadRequest,
   entry: { area: LogArea; docId: string | number; title: string; from?: string; to: string },
 ) {
-  const actor = isTeam(req.user) ? 'team' : isArtist(req.user) ? 'kuenstler' : 'auto'
+  // Der Endpunkt „Beantwortet" läuft ohne Anmeldung und sagt über den Kontext, wer handelt
+  const actor =
+    req.context?.actor === 'kuenstler'
+      ? 'kuenstler'
+      : isTeam(req.user)
+        ? 'team'
+        : isArtist(req.user)
+          ? 'kuenstler'
+          : 'auto'
   try {
     await req.payload.create({
       collection: 'activity-log',
