@@ -60,3 +60,48 @@ export const createOwnWork: Endpoint = {
     )
   },
 }
+
+/**
+ * Künstlerbereich, Schritt 2 (erste Scheibe): Titel, Jahr und Bildbeschreibung eines eigenen Werks
+ * ändern. Sofort live; jede Änderung landet im Versionsverlauf (Entwürfe und Versionen sind an
+ * der Sammlung Werke eingeschaltet). Fremde Werke sind für die Künstler*in nicht auffindbar: 404.
+ */
+export const updateOwnWork: Endpoint = {
+  path: '/kuenstler/werk/:id',
+  method: 'post',
+  handler: async (req) => {
+    const user = req.user
+    const artistId = ownArtistId(user)
+    if (!user || !isArtist(user) || artistId === undefined)
+      return Response.json({ ok: false, error: 'sign-in' }, { status: 401 })
+    if (!(req.headers.get('content-type') || '').includes('application/json'))
+      return Response.json({ ok: false, error: 'invalid' }, { status: 400 })
+    const id = Number(req.routeParams?.id)
+    if (!Number.isInteger(id) || id < 1)
+      return Response.json({ ok: false, error: 'not-found' }, { status: 404 })
+    const body = (await req.json?.().catch(() => null)) as Record<string, unknown> | null
+    const v = validateWorkInput(body ?? {})
+    if (!v.ok) return Response.json({ ok: false, error: v.error }, { status: 400 })
+
+    // Nur das eigene Werk: die Zugriffsregel der Sammlung entscheidet, nicht nur dieser Code
+    const current = await req.payload
+      .findByID({ collection: 'works', id, depth: 0, overrideAccess: false, user })
+      .catch(() => null)
+    if (!current || Number(current.artist) !== Number(artistId))
+      return Response.json({ ok: false, error: 'not-found' }, { status: 404 })
+
+    await req.payload.update({
+      collection: 'works',
+      id,
+      user,
+      overrideAccess: false,
+      data: {
+        title: v.value.title,
+        year: v.value.year,
+        altText: v.value.altText,
+        _status: 'published',
+      } as never,
+    })
+    return Response.json({ ok: true, id }, { headers: { 'cache-control': 'no-store' } })
+  },
+}

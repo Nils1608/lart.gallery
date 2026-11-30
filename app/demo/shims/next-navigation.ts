@@ -16,3 +16,9 @@ export function usePathname() {
 export const notFound = () => {
   throw new Error('not found')
 }
+
+/** Ersatz für useRouter: in der Demo gibt es keine Seite zum Neuladen. */
+export const useRouter = () => ({
+  refresh: () => {},
+  push: (p: string) => (location.hash = `#${p}`),
+})

@@ -67,6 +67,9 @@ export default async function ArtistArea({ params }: P) {
               {works.docs.map((w) => (
                 <li key={w.id}>
                   <strong>{w.title}</strong> <span>{w.year}</span>
+                  <a href={`/${locale}/kuenstler/werk/${w.id}`} className="link">
+                    <span>{d.edit}</span>
+                  </a>
                 </li>
               ))}
             </ul>

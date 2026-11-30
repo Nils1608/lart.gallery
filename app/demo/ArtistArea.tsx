@@ -5,6 +5,7 @@
 import React, { useState } from 'react'
 
 import { ArtistSignIn } from '@/components/artist/ArtistSignIn'
+import { EditWorkForm } from '@/components/artist/EditWorkForm'
 import { validateWorkInput, type WorkInputError } from '@/lib/artistWork'
 import type { Locale } from '@/lib/i18n'
 import { t } from '@/lib/i18n'
@@ -49,6 +50,9 @@ export function DemoArtistArea({
                 {works.map((w) => (
                   <li key={w.id}>
                     <strong>{w.title}</strong> <span>{w.year}</span>
+                    <a href={`#/${locale}/kuenstler/werk/${w.id}`} className="link">
+                      <span>{d.edit}</span>
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -142,5 +146,46 @@ function DemoWorkForm({
         {message}
       </p>
     </form>
+  )
+}
+
+/** Bearbeiten in der Demo: dasselbe Formular wie auf der echten Seite, Speichern nur simuliert. */
+export function DemoEditWork({
+  L,
+  locale,
+  id,
+  signedIn,
+}: {
+  L: DLocale
+  locale: Locale
+  id: number
+  signedIn: boolean
+}) {
+  const d = t(locale).artistArea
+  const work = L.artists[0]?.works.find((w) => w.id === id)
+  if (!signedIn || !work)
+    return (
+      <main className="wrap artist-area">
+        <h1 className="page-title">{d.editTitle}</h1>
+        <p>{signedIn ? d.noSuchWork : d.notArtist}</p>
+        <p>
+          <a href={`#/${locale}/kuenstler`}>{d.backToWorks}</a>
+        </p>
+      </main>
+    )
+  return (
+    <main className="wrap artist-area">
+      <h1 className="page-title">{d.editTitle}</h1>
+      <p className="small muted">{d.editHint}</p>
+      <EditWorkForm
+        d={d}
+        workId={work.id}
+        initial={{ title: work.title, year: work.year ?? null, altText: work.img?.alt ?? '' }}
+        image={{ src: work.img?.thumb ?? '', alt: work.img?.alt ?? '' }}
+      />
+      <p>
+        <a href={`#/${locale}/kuenstler`}>{d.backToWorks}</a>
+      </p>
+    </main>
   )
 }
