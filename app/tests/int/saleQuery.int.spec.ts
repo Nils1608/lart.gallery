@@ -103,7 +103,7 @@ describe('Verkaufsabfrage: wer und wann', () => {
     expect(await sendSaleQueries(payload, later(27))).toEqual({ sent: 0, items: 0 })
     expect(await sendSaleQueries(payload, later(29))).toEqual({ sent: 1, items: 1 })
     expect(sent[0].to).toBe('eva@example.org')
-    expect(sent[0].subject).toBe('Verkauft? Anfrage zu „Blau"')
+    expect(sent[0].subject).toBe('Wie ist es bei „Blau" ausgegangen?')
     expect(sent[0].text).toContain('Hallo Eva Maler,')
     expect(sent[0].text).toContain(saleLink(q.id, 'sold'))
     expect(sent[0].text).toContain(saleLink(q.id, 'unsold'))
@@ -117,7 +117,7 @@ describe('Verkaufsabfrage: wer und wann', () => {
     const sent = captureMail(payload)
     expect(await sendSaleQueries(payload, later(30))).toEqual({ sent: 1, items: 2 })
     expect(sent).toHaveLength(1)
-    expect(sent[0].subject).toBe('Verkauft? 2 Anfragen')
+    expect(sent[0].subject).toBe('Wie ist es bei 2 Anfragen ausgegangen?')
   })
 
   it('nicht bei Anfragen ohne Kaufabsicht, verkauften Werken, geschlossenen oder zurückgehaltenen Anfragen', async () => {
@@ -161,7 +161,7 @@ describe('Verkaufsabfrage: wer und wann', () => {
     const sent = captureMail(payload)
     await payload.jobs.queue({ task: 'verkaufsabfrage', input: {}, queue: 'tagesgeschaeft' })
     await payload.jobs.run({ queue: 'tagesgeschaeft' })
-    expect(sent.filter((m) => m.subject.startsWith('Verkauft?'))).toHaveLength(1)
+    expect(sent.filter((m) => m.subject.startsWith('Wie ist es'))).toHaveLength(1)
   })
 })
 

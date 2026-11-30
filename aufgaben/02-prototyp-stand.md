@@ -122,3 +122,10 @@ Bibliotheken: `@phosphor-icons/react` (Icons), `server-only`, `qrcode` (QR-Codes
 - **Risiko:** Wer den „Verkauft"-Link weiterleitet, kann ein Werk auf verkauft setzen. Das Team oder die Künstler*in kann es zurückstellen. Gleiche Abwägung wie beim Knopf „Beantwortet".
 - **Offen:** Mehrere Anfragen zum selben Werk: Wird eines verkauft, bleiben die anderen Anfragen im alten Stand, das Team sieht sie dann im Redaktionsbereich. „Verkaufsabfragen" als eigene Zeile in „Heute zu tun" ist noch nicht gebaut. Mailtext ist Platzhalter. Anrede im Künstlerbereich: Du (bestätigt).
 - **Tests:** 10 neue (Zeitpunkt, einmal, Bündelung, Ausschlüsse, Warteschlange, Link-Bindung, beide Knöpfe, unverkäuflich, falscher Link).
+
+## Mailtexte überarbeitet (30.11.2026)
+- Anmelde-Mail: Hinweis ergänzt, was bei abgelaufenem Link zu tun ist.
+- Anfrage an Künstler*innen: „(Angabe: Sammler*in)" statt „nicht geprüft"; Anfrageart als Satz („möchte das Werk kaufen" usw.); Knopf „Ich habe geantwortet →".
+- Erinnerung: „vor etwa zwei Tagen".
+- Verkaufsabfrage: Betreff „Wie ist es bei „Titel" ausgegangen?"; „Wenn ihr noch im Gespräch seid" und „trägst du das ein".
+- Offen: Die Mails an Künstler*innen zeigen die Rolle der Interessent*innen als Selbstangabe. Das bleibt so, bis entschieden ist, ob das in der Mail stehen darf.

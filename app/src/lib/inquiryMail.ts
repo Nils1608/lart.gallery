@@ -47,6 +47,14 @@ export const saleLink = (id: number | string, a: SaleAnswer) =>
 export const answeredLink = (id: number | string) =>
   `${base()}/api/inquiries/answered?i=${encodeURIComponent(String(id))}&t=${answeredToken(id)}`
 
+const SENTENCE: Record<string, string> = {
+  kauf: 'möchte das Werk kaufen',
+  leihgabe: 'fragt nach einer Leihgabe',
+  ausstellung: 'fragt wegen einer Ausstellung',
+  presse: 'fragt für die Presse an',
+  sonstiges: 'hat eine Frage',
+}
+
 const hello = (name?: string | null) => (name ? `Hallo ${name},` : 'Hallo,')
 
 export function inquiryMailToArtist(a: {
@@ -63,13 +71,13 @@ export function inquiryMailToArtist(a: {
     text: [
       hello(a.artistName),
       '',
-      `${a.fromName} (${a.roleLabel || 'Rolle nicht angegeben'}, nicht geprüft) fragt zu „${a.workTitle}" an: ${TYPES[a.interestType] ?? a.interestType}.`,
+      `${a.fromName}${a.roleLabel ? ` (Angabe: ${a.roleLabel})` : ''} ${SENTENCE[a.interestType] ?? 'hat eine Frage'} zu „${a.workTitle}".`,
       '',
       a.message,
       '',
       'Antworte einfach auf diese E-Mail, sie geht direkt an die Person.',
       'Wenn du geantwortet hast, sag uns kurz Bescheid:',
-      `Beantwortet → ${a.answeredLink}`,
+      `Ich habe geantwortet → ${a.answeredLink}`,
       '',
       "L'ART fragt nie nach Zahlungsdaten oder Passwörtern.",
     ].join('\n'),
@@ -87,7 +95,7 @@ export function reminderMailToArtist(a: {
     text: [
       hello(a.artistName),
       '',
-      `vor zwei Tagen hat dir ${a.fromName} über L'ART zu „${a.workTitle}" geschrieben. Wir sehen nicht, ob du schon geantwortet hast, denn du antwortest aus deinem eigenen Postfach.`,
+      `vor etwa zwei Tagen hat dir ${a.fromName} über L'ART zu „${a.workTitle}" geschrieben. Wir sehen nicht, ob du schon geantwortet hast, denn du antwortest aus deinem eigenen Postfach.`,
       '',
       `Ich habe geantwortet → ${a.answeredLink}`,
       '',
@@ -176,13 +184,13 @@ export function saleQueryMailToArtist(a: {
   const one = a.items.length === 1
   return {
     subject: one
-      ? `Verkauft? Anfrage zu „${a.items[0].workTitle}"`
-      : `Verkauft? ${a.items.length} Anfragen`,
+      ? `Wie ist es bei „${a.items[0].workTitle}" ausgegangen?`
+      : `Wie ist es bei ${a.items.length} Anfragen ausgegangen?`,
     text: [
       hello(a.artistName),
       '',
       one
-        ? "vor etwa vier Wochen hat dir eine Person über L'ART zu einem Werk geschrieben. Ist daraus ein Verkauf geworden? Mit einem Klick hältst du es fest; ein verkauftes Werk steht auf der Seite als verkauft."
+        ? "vor etwa vier Wochen hat dir eine Person über L'ART zu einem Werk geschrieben. Ist daraus ein Verkauf geworden? Mit einem Klick trägst du das ein; ein verkauftes Werk steht auf der Seite als verkauft."
         : "vor etwa vier Wochen haben dir Personen über L'ART zu deinen Werken geschrieben. Ist daraus ein Verkauf geworden? Mit einem Klick hältst du es fest; ein verkauftes Werk steht auf der Seite als verkauft.",
       '',
       ...a.items.flatMap((it) => [
@@ -191,7 +199,7 @@ export function saleQueryMailToArtist(a: {
         `  Nicht verkauft → ${it.unsold}`,
         '',
       ]),
-      'Falls du noch mitten im Gespräch bist, musst du nichts tun. Wir fragen nur dieses eine Mal.',
+      'Wenn ihr noch im Gespräch seid, musst du nichts tun. Wir fragen nur dieses eine Mal.',
       '',
       "Viele Grüße\nL'ART",
     ].join('\n'),

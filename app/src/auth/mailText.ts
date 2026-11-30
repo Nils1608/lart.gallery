@@ -20,7 +20,7 @@ export function loginMail(locale: Locale, link: string, minutes: number) {
     }
   }
   const subject = "Dein Anmeldelink für L'ART"
-  const text = `Mit diesem Link meldest du dich bei L'ART an:\n\n${link}\n\nDer Link gilt einmal und ${minutes} Minuten lang.\nWenn du ihn nicht angefordert hast, kannst du diese E-Mail ignorieren.\n\nlart.gallery fragt nie nach Passwörtern oder Zahlungsdaten.`
+  const text = `Mit diesem Link meldest du dich bei L'ART an:\n\n${link}\n\nDer Link gilt einmal und ${minutes} Minuten lang.\nIst er abgelaufen, fordere einfach einen neuen an.\nWenn du ihn nicht angefordert hast, kannst du diese E-Mail ignorieren.\n\nlart.gallery fragt nie nach Passwörtern oder Zahlungsdaten.`
   return {
     subject,
     text,
