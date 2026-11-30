@@ -167,3 +167,57 @@ export const reorderOwnRoom: Endpoint = {
     return Response.json({ ok: true }, { headers: { 'cache-control': 'no-store' } })
   },
 }
+
+/**
+ * Künstlerbereich: eine frühere Fassung eines eigenen Werks wiederherstellen. Die Wiederherstellung
+ * legt selbst wieder eine neue Fassung an, der Verlauf bleibt also vollständig. Das Werk bleibt live.
+ */
+export const restoreOwnWorkVersion: Endpoint = {
+  path: '/kuenstler/werk/:id/fassung/:versionId',
+  method: 'post',
+  handler: async (req) => {
+    const user = req.user
+    const artistId = ownArtistId(user)
+    if (!user || !isArtist(user) || artistId === undefined)
+      return Response.json({ ok: false, error: 'sign-in' }, { status: 401 })
+    const id = Number(req.routeParams?.id)
+    const versionId = Number(req.routeParams?.versionId)
+    if (!Number.isInteger(id) || id < 1 || !Number.isInteger(versionId) || versionId < 1)
+      return Response.json({ ok: false, error: 'not-found' }, { status: 404 })
+
+    // Das Werk muss der Künstlerin gehören, und die Fassung muss zu genau diesem Werk gehören
+    const work = await req.payload
+      .findByID({ collection: 'works', id, depth: 0, overrideAccess: false, user })
+      .catch(() => null)
+    if (!work || Number(work.artist) !== Number(artistId))
+      return Response.json({ ok: false, error: 'not-found' }, { status: 404 })
+    const version = await req.payload
+      .findVersions({
+        collection: 'works',
+        where: { and: [{ parent: { equals: id } }, { id: { equals: versionId } }] },
+        limit: 1,
+        depth: 0,
+        overrideAccess: false,
+        user,
+      })
+      .then((r) => r.docs[0] ?? null)
+      .catch(() => null)
+    if (!version) return Response.json({ ok: false, error: 'not-found' }, { status: 404 })
+
+    await req.payload.restoreVersion({
+      collection: 'works',
+      id: String(versionId),
+      user,
+      overrideAccess: false,
+    })
+    // Eine alte Fassung kann noch als Entwurf gespeichert sein: das Werk soll live bleiben
+    await req.payload.update({
+      collection: 'works',
+      id,
+      user,
+      overrideAccess: false,
+      data: { _status: 'published' } as never,
+    })
+    return Response.json({ ok: true, id }, { headers: { 'cache-control': 'no-store' } })
+  },
+}

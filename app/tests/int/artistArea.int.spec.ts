@@ -3,7 +3,12 @@ import path from 'node:path'
 import type { Payload } from 'payload'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { createOwnWork, reorderOwnRoom, updateOwnWork } from '@/collections/artistArea'
+import {
+  createOwnWork,
+  reorderOwnRoom,
+  restoreOwnWorkVersion,
+  updateOwnWork,
+} from '@/collections/artistArea'
 import { validateWorkInput, ALT_MAX, TITLE_MAX } from '@/lib/artistWork'
 import { isArtistUser } from '@/lib/artistUser'
 
@@ -499,5 +504,65 @@ describe('Englische Bildbeschreibung (Künstlerbereich)', () => {
       altTextEn: 'y'.repeat(ALT_MAX + 1),
     })
     expect(await res.json()).toEqual({ ok: false, error: 'altTextEn' })
+  })
+})
+
+describe('Frühere Fassung wiederherstellen', () => {
+  const restore = (user: unknown, id: number, versionId: number) =>
+    (restoreOwnWorkVersion.handler as (req: unknown) => Promise<Response>)({
+      payload,
+      user,
+      routeParams: { id: String(id), versionId: String(versionId) },
+      headers: new Headers(),
+    })
+  const update = (id: number, title: string) =>
+    (updateOwnWork.handler as (req: unknown) => Promise<Response>)({
+      payload,
+      user: eva,
+      routeParams: { id: String(id) },
+      headers: new Headers({ 'content-type': 'application/json' }),
+      json: async () => ({ title, year: 2025, altText: 'x' }),
+    })
+
+  it('stellt eine frühere Fassung wieder her; das Werk bleibt live und der Verlauf bleibt', async () => {
+    const img = await upload(evaArtist)
+    const created = await post(eva, { title: 'Erste', year: 2025, altText: 'x', media: img.id })
+    const id = (await created.json()).id as number
+    await update(id, 'Zweite')
+    const versions = await payload.findVersions({
+      collection: 'works',
+      where: { parent: { equals: id } },
+      sort: 'updatedAt',
+      depth: 0,
+      overrideAccess: true,
+    })
+    const first = versions.docs.find((v) => v.version.title === 'Erste')!
+    const res = await restore(eva, id, Number(first.id))
+    expect(res.status).toBe(200)
+    const w = await payload.findByID({ collection: 'works', id, depth: 0, overrideAccess: true })
+    expect(w).toMatchObject({ title: 'Erste', _status: 'published' })
+    const after = await payload.findVersions({
+      collection: 'works',
+      where: { parent: { equals: id } },
+      depth: 0,
+      overrideAccess: true,
+    })
+    expect(after.totalDocs).toBeGreaterThan(versions.totalDocs)
+  })
+
+  it('eine Fassung eines fremden Werks oder fremde Künstlerin: 404, nichts ändert sich', async () => {
+    const img = await upload(otherArtist)
+    const created = await post(other, { title: 'Otto', year: 2025, altText: 'x', media: img.id })
+    const id = (await created.json()).id as number
+    const v = await payload.findVersions({
+      collection: 'works',
+      where: { parent: { equals: id } },
+      depth: 0,
+      overrideAccess: true,
+    })
+    expect((await restore(eva, id, Number(v.docs[0].id))).status).toBe(404)
+    expect((await restore(null, id, Number(v.docs[0].id))).status).toBe(401)
+    const w = await payload.findByID({ collection: 'works', id, depth: 0, overrideAccess: true })
+    expect(w.title).toBe('Otto')
   })
 })
