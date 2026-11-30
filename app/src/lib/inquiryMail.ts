@@ -48,11 +48,11 @@ export const answeredLink = (id: number | string) =>
   `${base()}/api/inquiries/answered?i=${encodeURIComponent(String(id))}&t=${answeredToken(id)}`
 
 const SENTENCE: Record<string, string> = {
-  kauf: 'möchte das Werk kaufen',
-  leihgabe: 'fragt nach einer Leihgabe',
-  ausstellung: 'fragt wegen einer Ausstellung',
-  presse: 'fragt für die Presse an',
-  sonstiges: 'hat eine Frage',
+  kauf: 'möchte kaufen',
+  leihgabe: 'fragt nach einer Leihgabe zu',
+  ausstellung: 'fragt wegen einer Ausstellung zu',
+  presse: 'fragt für die Presse zu',
+  sonstiges: 'hat eine Frage zu',
 }
 
 const hello = (name?: string | null) => (name ? `Hallo ${name},` : 'Hallo,')
@@ -71,7 +71,7 @@ export function inquiryMailToArtist(a: {
     text: [
       hello(a.artistName),
       '',
-      `${a.fromName}${a.roleLabel ? ` (Angabe: ${a.roleLabel})` : ''} ${SENTENCE[a.interestType] ?? 'hat eine Frage'} zu „${a.workTitle}".`,
+      `${a.fromName}${a.roleLabel ? ` (Angabe: ${a.roleLabel})` : ''} ${SENTENCE[a.interestType] ?? 'hat eine Frage zu'} „${a.workTitle}".`,
       '',
       a.message,
       '',
