@@ -1,0 +1,62 @@
+import type { Endpoint } from 'payload'
+
+import { isArtist, ownArtistId } from '@/access/roles'
+import { singleWall, validateWorkInput } from '@/lib/artistWork'
+
+/**
+ * Künstlerbereich, Schritt 1: ein neues Werk mit Bild anlegen. Nur für angemeldete Künstler*innen.
+ * Das Bild kommt über die normale Medien-Schnittstelle (POST /api/media, Zuordnung erzwingt
+ * forceOwnArtist); dieser Endpunkt legt das Werk an und hängt das Bild als Einzelwerk ein.
+ * Sofort live (Konzept: Änderungen sind sofort sichtbar und haben einen Verlauf).
+ */
+export const createOwnWork: Endpoint = {
+  path: '/kuenstler/werk',
+  method: 'post',
+  handler: async (req) => {
+    const user = req.user
+    const artistId = ownArtistId(user)
+    if (!user || !isArtist(user) || artistId === undefined)
+      return Response.json({ ok: false, error: 'sign-in' }, { status: 401 })
+    if (!(req.headers.get('content-type') || '').includes('application/json'))
+      return Response.json({ ok: false, error: 'invalid' }, { status: 400 })
+    const body = (await req.json?.().catch(() => null)) as Record<string, unknown> | null
+    const v = validateWorkInput(body ?? {})
+    if (!v.ok) return Response.json({ ok: false, error: v.error }, { status: 400 })
+    const mediaId = Number(body?.media)
+    if (!Number.isInteger(mediaId) || mediaId < 1)
+      return Response.json({ ok: false, error: 'media' }, { status: 400 })
+
+    // Das Bild muss der Künstlerin gehören, sonst könnte man fremde Bilder einhängen
+    const media = await req.payload
+      .findByID({ collection: 'media', id: mediaId, depth: 0, overrideAccess: true })
+      .catch(() => null)
+    const mediaArtist = media
+      ? typeof media.artist === 'object'
+        ? media.artist?.id
+        : media.artist
+      : null
+    if (!media || Number(mediaArtist) !== Number(artistId))
+      return Response.json({ ok: false, error: 'media' }, { status: 400 })
+    if (media.meetsMinimum === false)
+      return Response.json({ ok: false, error: 'too-small' }, { status: 400 })
+
+    const work = await req.payload.create({
+      collection: 'works',
+      user,
+      overrideAccess: false,
+      data: {
+        artist: artistId,
+        title: v.value.title,
+        year: v.value.year,
+        altText: v.value.altText,
+        availability: 'verfuegbar',
+        walls: singleWall(mediaId),
+        _status: 'published',
+      } as never,
+    })
+    return Response.json(
+      { ok: true, id: work.id, slug: work.slug },
+      { headers: { 'cache-control': 'no-store' } },
+    )
+  },
+}
