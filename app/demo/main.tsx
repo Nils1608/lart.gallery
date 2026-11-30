@@ -19,6 +19,7 @@ import { type Locale, t } from '@/lib/i18n'
 import { readSaved, SAVED_EVENT, toggleSaved } from '@/lib/saved'
 import { artistBy } from '@/lib/viewData'
 
+import { DemoArtistArea } from './ArtistArea'
 import { hashPath, hashQuery } from './shims/next-navigation'
 import type { DemoData, DLocale } from './types'
 
@@ -168,6 +169,8 @@ function App() {
   else if (a === 'exhibitions')
     page = chrome('exhibitions', <ExhibitionsPage locale={locale} site={L} now={now} />)
   else if (a === 'saved') page = chrome('saved', <SavedPage L={L} locale={locale} />)
+  else if (a === 'kuenstler')
+    page = chrome(undefined, <DemoArtistArea L={L} locale={locale} signedIn={signedIn} />)
   else if (a && L.pages[a])
     page = chrome(
       a === 'about' ? 'about' : undefined,
@@ -238,6 +241,7 @@ function Footer({ locale }: { locale: Locale }) {
         <a href={href(`/${locale}/imprint`)}>{d.imprint}</a>
         <a href={href(`/${locale}/privacy`)}>{d.privacy}</a>
         <a href={href(`/${locale}/saved`)}>{d.saved}</a>
+        <a href={href(`/${locale}/kuenstler`)}>{d.artistArea.title}</a>
       </span>
       <span>© L’ART</span>
     </footer>
