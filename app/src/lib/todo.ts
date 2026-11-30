@@ -14,6 +14,8 @@ export type TodoItem = {
   action: string
   since: string
   overdue: boolean
+  /** Verdacht auf Spam: darf länger liegen, steht deshalb nach allem anderen und wird nie überfällig. */
+  suspect?: boolean
   href: string
 }
 
@@ -98,6 +100,7 @@ export async function loadTodo(payload: Payload, now: Date = new Date()): Promis
         action: 'Verdacht prüfen: freigeben oder Spam',
         since: q.createdAt,
         overdue: false,
+        suspect: true,
         href,
       })
     } else {
@@ -134,8 +137,13 @@ export async function loadTodo(payload: Payload, now: Date = new Date()): Promis
     })
   }
 
-  // Überfälliges zuerst, dann das Älteste zuerst.
-  todo.sort((x, y) => Number(y.overdue) - Number(x.overdue) || x.since.localeCompare(y.since))
+  // Überfälliges zuerst, dann das Älteste; Verdachtsfälle zuletzt.
+  todo.sort(
+    (x, y) =>
+      Number(!!x.suspect) - Number(!!y.suspect) ||
+      Number(y.overdue) - Number(x.overdue) ||
+      x.since.localeCompare(y.since),
+  )
 
   const done: DoneItem[] = []
   let autoCount = 0

@@ -138,6 +138,15 @@ describe('Heute zu tun / Erledigt', () => {
     expect(v.todo.slice(1).every((t) => !t.overdue)).toBe(true)
   })
 
+  it('Verdacht steht zuletzt und wird nie überfällig, auch wenn er alt ist', async () => {
+    const now = new Date()
+    await inquiry('zur-pruefung')
+    await inquiry('neu')
+    const v = await loadTodo(payload, new Date(now.getTime() + 30 * 24 * HOUR))
+    expect(v.todo.map((t) => t.action.startsWith('Verdacht'))).toEqual([false, true])
+    expect(v.todo.every((t) => !t.overdue)).toBe(true)
+  })
+
   it('Erledigt: nur Team-Handlungen, Automatik als Zählung', async () => {
     const a = await inquiry('weitergeleitet')
     const b = await inquiry('weitergeleitet')
