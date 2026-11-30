@@ -130,14 +130,18 @@ Bibliotheken: `@phosphor-icons/react` (Icons), `server-only`, `qrcode` (QR-Codes
 - Verkaufsabfrage: Betreff „Wie ist es bei „Titel" ausgegangen?"; „Wenn ihr noch im Gespräch seid" und „trägst du das ein".
 - Offen: Die Mails an Künstler*innen zeigen die Rolle der Interessent*innen als Selbstangabe. Das bleibt so, bis entschieden ist, ob das in der Mail stehen darf.
 
-## Künstlerbereich, Schritt 1 (30.11.2026)
-- **Was geht jetzt:** Unter `/de/kuenstler` bzw. `/en/kuenstler` sehen angemeldete Künstler*innen ihre eigenen Werke (auch Entwürfe und verborgene) und legen ein neues an: Bild, Titel, Jahr, Bildbeschreibung (Pflicht). Das Bild geht über die Medien-Schnittstelle, das Werk legt der Endpunkt `/api/works/kuenstler/werk` an und hängt das Bild als Einzelwerk ein. Sofort live.
-- **Regeln:** Nur Künstler*innen; Bild muss der eigenen Künstler*in gehören; lange Seite mindestens 3000 Pixel (sonst „zu klein"); Titel höchstens 200, Bildbeschreibung höchstens 1000 Zeichen. Die Regeln stehen einmal in `lib/artistWork.ts`.
-- **Tests:** 8 neue (Prüfregeln, Rollen, Anlegen, 401, fremdes Bild, zu kleines Bild, fehlende Beschreibung, eigene Werke inklusive Entwürfe).
+## Künstlerbereich, Schritte 1 und 2 (30.11.2026)
+- **Anmeldung:** Auf `/de/kuenstler` gibt es ein Anmeldeformular (E-Mail-Link, ALTCHA, Honeypot) für nicht angemeldete Besucher*innen. Nur bestehende Künstler*innen-Konten bekommen einen Link (kein `register`). Entschieden am 30.11.2026, im Konzept vermerkt.
+- **Schritt 1 (Werke sehen, anlegen):** Liste eigener Werke (auch Entwürfe und verborgene), Formular für ein neues Werk. Das Bild geht über die Medien-Schnittstelle; `/api/works/kuenstler/werk` legt das Werk als Einzelwerk an. Regeln in `lib/artistWork.ts`.
+- **Schritt 2, erste Scheibe (Bearbeiten):** Titel, Jahr, Bildbeschreibung, Preis (ganze Euro oder „Preis auf Anfrage") und Status (verfügbar, verkauft, unverkäuflich) eines eigenen Werks ändern, mit Live-Vorschau in Handygröße. Speichern sofort live über `/api/works/kuenstler/werk/:id`. Fremde Werke: 404.
+- **Schritt 2, zweite Scheibe:** Wandfolge des eigenen Raums ordnen (`/kuenstler/raum`, „nach oben/unten" statt Ziehen, Endpunkt `/api/artists/kuenstler/raum/reihenfolge`). Verlauf der Werke als Liste früherer Fassungen (nur lesen).
+- **Demo:** Anmeldung, Werkliste, Anlegen (simuliert), Bearbeiten mit Vorschau und die Wandfolge sind in der Demo nur für Anmeldung, Werkliste, Anlegen und Bearbeiten gezeigt; die Wandfolge fehlt in der Demo.
+- **Tests:** Künstlerbereich 18 Tests in `tests/int/artistArea.int.spec.ts` (Anlegen, Bearbeiten, Preis und Status, Wandfolge, Verlauf); gesamte Suite grün.
 - **Offen:**
-  - Bearbeiten mit Live-Vorschau und Verlauf (Konzept „Bearbeiten im Künstlerbereich"): noch nicht gebaut.
-  - Wandtypen Gruppe, Detail, Text, Medien im Formular: noch nicht gebaut; Schritt 1 legt nur Einzelwerke an.
-  - Englische Bildbeschreibung: Das Formular füllt nur die deutsche Fassung; die englische Fassung fehlt, bis die Bearbeitung kommt.
-  - Anmeldung: Die Seite verweist auf die Anmeldung per E-Mail-Link, aber auf der öffentlichen Seite gibt es keinen eigenen Anmeldepunkt für Künstler*innen (wie im Konzept). Wie Künstler*innen sich dort anmelden, muss vor dem Start geklärt werden.
-  - Die Oberfläche ist nur über Tests und den Aufbau geprüft, noch nicht im Browser mit echtem Upload.
-  - Das Konzept verlangt Ton, Video, Preise und Status im Künstlerbereich; davon ist in Schritt 1 nur der Status „verfügbar" gesetzt.
+  - Ton und Video im Bearbeiten-Formular.
+  - Wandtypen Gruppe, Detail, Text, Medien im Formular (bisher nur Einzelwerk).
+  - Englische Bildbeschreibung im Formular (bisher nur deutsche Fassung).
+  - Wiederherstellen früherer Fassungen (bisher nur Ansicht).
+  - Übersetzung über DeepL: zurückgestellt, braucht vor der Umsetzung eine ausdrückliche Freigabe (Konzept 30.11.2026).
+  - Im Browser noch nicht gegen einen laufenden Server mit echtem Upload geprüft.
+
