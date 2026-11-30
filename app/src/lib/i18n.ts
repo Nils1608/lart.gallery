@@ -76,6 +76,7 @@ const de = {
   sentText: 'Sie geht direkt an die Künstler*in. Die Antwort kommt aus ihrem Postfach.',
   error: 'Das hat nicht geklappt. Bitte noch einmal.',
   tooMany: 'Zu viele Versuche. Bitte später noch einmal.',
+  sessionExpired: 'Ihre Anmeldung ist abgelaufen. Bitte laden Sie die Seite neu und melden Sie sich erneut an. Ihre Nachricht bleibt hier stehen.',
   checking: 'Kurze Sicherheitsprüfung läuft …',
   captchaFail:
     'Die Sicherheitsprüfung hat nicht geklappt. Bitte die Seite neu laden und noch einmal versuchen.',
@@ -200,6 +201,7 @@ const en: typeof de = {
   sentText: 'It goes straight to the artist. The reply comes from their own inbox.',
   error: 'That did not work. Please try again.',
   tooMany: 'Too many attempts. Please try later.',
+  sessionExpired: 'Your sign-in has expired. Please reload the page and sign in again. Your message stays here.',
   checking: 'Running a quick security check …',
   captchaFail: 'The security check did not work. Please reload the page and try again.',
   save: 'Save',

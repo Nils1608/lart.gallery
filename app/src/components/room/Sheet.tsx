@@ -228,7 +228,9 @@ function SignInForm({
 
 function InquiryForm({ work, data, d }: { work: RoomWork; data: RoomData; d: Dict }) {
   const startedAt = useRef(Date.now())
-  const [state, setState] = useState<'idle' | 'busy' | 'sent' | 'error' | 'limit'>('idle')
+  const [state, setState] = useState<'idle' | 'busy' | 'sent' | 'error' | 'limit' | 'expired'>(
+    'idle',
+  )
   if (state === 'sent')
     return (
       <div className="note">
@@ -260,7 +262,9 @@ function InquiryForm({ work, data, d }: { work: RoomWork; data: RoomData; d: Dic
               startedAt: startedAt.current,
             }),
           })
-          setState(res.status === 429 ? 'limit' : res.ok ? 'sent' : 'error')
+          setState(
+            res.status === 429 ? 'limit' : res.status === 401 ? 'expired' : res.ok ? 'sent' : 'error',
+          )
         } catch {
           setState('error')
         }
@@ -306,6 +310,11 @@ function InquiryForm({ work, data, d }: { work: RoomWork; data: RoomData; d: Dic
       </div>
       {state === 'error' && <p className="small">{d.error}</p>}
       {state === 'limit' && <p className="small">{d.tooMany}</p>}
+      {state === 'expired' && (
+        <p className="small" role="alert">
+          {d.sessionExpired}
+        </p>
+      )}
     </form>
   )
 }
