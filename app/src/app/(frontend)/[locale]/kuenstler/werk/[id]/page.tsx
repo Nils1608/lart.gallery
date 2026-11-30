@@ -83,7 +83,14 @@ export default async function EditWork({ params }: P) {
         <EditWorkForm
           d={d}
           workId={work.id}
-          initial={{ title: work.title, year: work.year ?? null, altText: work.altText }}
+          initial={{
+            title: work.title,
+            year: work.year ?? null,
+            altText: work.altText,
+            availability: work.availability,
+            priceOnRequest: !!work.priceOnRequest,
+            price: work.price ?? null,
+          }}
           image={{ src, alt: work.altText }}
         />
         <section aria-labelledby="history-h">

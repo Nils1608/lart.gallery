@@ -661,6 +661,9 @@ body {
   margin: 0;
   font-size: var(--fs-small);
 }
+.artist-form__fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
+.artist-form__fieldset legend { font-size: var(--fs-label); color: var(--ink-muted); padding: 0; margin-bottom: var(--space-1); }
+.artist-form__check { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap); }
 .artist-history { margin: 0; padding-left: 1.25em; display: grid; gap: var(--space-2); font-size: var(--fs-small); }
 .room-order { display: grid; gap: var(--space-4); }
 .room-order__list { margin: 0; padding: 0; list-style: none; }

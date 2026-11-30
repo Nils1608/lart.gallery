@@ -32,3 +32,43 @@ export function validateWorkInput(v: {
 export const singleWall = (mediaId: number) => [
   { blockType: 'einzelwerk' as const, image: mediaId },
 ]
+
+export const AVAILABILITY = ['verfuegbar', 'verkauft', 'unverkaeuflich'] as const
+export type Availability = (typeof AVAILABILITY)[number]
+export type WorkStatusError = 'price' | 'availability'
+
+/**
+ * Preis und Status (Konzept: Künstler*in pflegt Preise und Status selbst). Ganze Euro, mindestens 0.
+ * Bei „Preis auf Anfrage" wird der Betrag nicht geprüft und nicht gespeichert.
+ */
+export function validateWorkStatus(v: {
+  priceOnRequest?: unknown
+  price?: unknown
+  availability?: unknown
+}):
+  | {
+      ok: true
+      value: { priceOnRequest: boolean; price: number | null; availability: Availability }
+    }
+  | { ok: false; error: WorkStatusError } {
+  if (
+    typeof v.availability !== 'string' ||
+    !(AVAILABILITY as readonly string[]).includes(v.availability)
+  )
+    return { ok: false, error: 'availability' }
+  const priceOnRequest = v.priceOnRequest === true
+  if (priceOnRequest)
+    return {
+      ok: true,
+      value: { priceOnRequest, price: null, availability: v.availability as Availability },
+    }
+  const raw = typeof v.price === 'string' ? v.price.trim() : v.price
+  const price =
+    typeof raw === 'number' ? raw : typeof raw === 'string' && raw !== '' ? Number(raw) : NaN
+  if (!Number.isInteger(price) || price < 0 || price > 10_000_000)
+    return { ok: false, error: 'price' }
+  return {
+    ok: true,
+    value: { priceOnRequest, price, availability: v.availability as Availability },
+  }
+}
