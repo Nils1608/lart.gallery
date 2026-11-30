@@ -37,6 +37,6 @@ Auf dem Server: Caddy (HTTPS), restic (Sicherung). Images liegen in der GitHub C
 5. **Wer legt Konten an:** Team-Konten nur der Admin; die Redaktion darf Künstler*innen und Interessent*innen anlegen. Passt das?
 6. **Standardsprache** im Redaktionsbereich und als Rückfall ist Deutsch. Richtig?
 7. **Hochaufgelöste Bilder:** Original und Zoom-Variante sind derzeit über ihre Datei-Adresse abrufbar. „Nur im Raum, nicht als freie Datei" wird in Schritt 2 gelöst (z. B. Originale privat, Zoom nur in Kacheln oder mit zeitlich begrenzter Adresse). Vorschlag dazu folgt mit Schritt 2.
-8. **Text der Anmelde-Mail** und Anrede (du oder Sie) sind Platzhalter.
+8. **Text der Anmelde-Mail** ist Platzhalter. Anrede entschieden am 30.11.2026: Interessent*innen Sie, Künstler*innen du.
 9. **Node.js:** Payload verlangt inzwischen mindestens 22.23.5 (Konzept nennt 22.23.4).
 10. Bildverarbeitung läuft beim Upload direkt, noch nicht über die Warteschlange. Aufräumen alter Links und nie bestätigter Konten kommt mit der Warteschlange.

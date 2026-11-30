@@ -1,7 +1,7 @@
 import type { Locale } from './magicLink'
 
 /**
- * Texte der Anmelde-Mail. PLATZHALTER: Wortlaut und Anrede (du/Sie) sind noch nicht entschieden.
+ * Texte der Anmelde-Mail. Anrede "Sie" ist entschieden (Nils Dorn, 30.11.2026); der Wortlaut ist noch Platzhalter.
  */
 export function loginMail(locale: Locale, link: string, minutes: number) {
   if (locale === 'en') {
