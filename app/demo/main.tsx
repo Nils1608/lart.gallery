@@ -273,7 +273,7 @@ function RoomPage({
       locale,
       startIndex,
       showThreshold: !work,
-      signedIn: s.on ? { name: 'Demo-Sammlerin', role: 'sammler' } : null,
+      signedIn: s.on ? { name: 'Demo-Sammlerin', role: 'sammler', needsProfile: true } : null,
       minWallScale: RULES[rule].minScale,
       extremeRatio: RULES[rule].extremeRatio,
     }

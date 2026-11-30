@@ -43,7 +43,8 @@ export type RoomData = {
   minWallScale: number
   /** Nur Demo-Vergleich: verschiebbar erst ab diesem Format (0 = aus) */
   extremeRatio?: number
-  signedIn: { name: string; role?: string | null } | null
+  /** needsProfile: Interessent*in ohne Name oder Rolle (Pflichtprofil folgt bei der ersten Anfrage) */
+  signedIn: { name: string; role?: string | null; needsProfile?: boolean } | null
   startIndex: number
   showThreshold: boolean
 }

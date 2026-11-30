@@ -18,6 +18,12 @@ export async function buildRoom(
   return roomCore(locale, a, {
     startWorkSlug,
     minWallScale,
-    signedIn: user ? { name: user.name || user.email, role: user.interestRole ?? user.role } : null,
+    signedIn: user
+      ? {
+          name: user.name || user.email,
+          role: user.interestRole ?? user.role,
+          needsProfile: user.role === 'interessent' && (!user.name || !user.interestRole),
+        }
+      : null,
   })
 }

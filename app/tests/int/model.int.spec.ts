@@ -3,6 +3,8 @@ import path from 'node:path'
 import type { Payload } from 'payload'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
+import { inquirySubmit } from '@/collections/inquirySubmit'
+
 import { resetDb, testPayload } from './helpers'
 
 let payload: Payload
@@ -330,5 +332,46 @@ describe('Datenmodell und Rollen', () => {
       where: { parent: { equals: ids.artistA } },
     })
     expect(versions.totalDocs).toBeGreaterThanOrEqual(2)
+  })
+
+  it('Anfrage: Interessent*in ohne Profil gibt Name und Rolle einmalig an', async () => {
+    const w = await work(ids.artistA)
+    const user = (await payload.create({
+      collection: 'users',
+      overrideAccess: true,
+      data: { email: 'neu@example.org', role: 'interessent' } as never,
+    })) as { id: number; email: string; role: string; name?: string; interestRole?: string }
+    const send = async (body: Record<string, unknown>) =>
+      (await inquirySubmit.handler({
+        payload,
+        user: { ...user },
+        json: async () => ({
+          work: w.id,
+          message: 'Hallo',
+          startedAt: Date.now() - 10_000,
+          ...body,
+        }),
+      } as never)) as Response
+
+    // ohne Name und Rolle: abgewiesen, nichts gespeichert
+    expect((await send({})).status).toBe(400)
+    expect((await send({ name: 'Eva', interestRole: 'quatsch' })).status).toBe(400)
+    expect((await payload.count({ collection: 'inquiries' })).totalDocs).toBe(0)
+
+    // mit Profil: Anfrage kommt an, Profil ist gespeichert
+    expect((await send({ name: 'Eva Test', interestRole: 'kurator' })).status).toBe(200)
+    const saved = await payload.findByID({ collection: 'users', id: user.id, overrideAccess: true })
+    expect(saved.name).toBe('Eva Test')
+    expect(saved.interestRole).toBe('kurator')
+    expect((await payload.count({ collection: 'inquiries' })).totalDocs).toBe(1)
+
+    // beim nächsten Mal (Konto hat jetzt ein Profil) genügt die Nachricht
+    const again = (await inquirySubmit.handler({
+      payload,
+      user: saved,
+      json: async () => ({ work: w.id, message: 'Nochmal', startedAt: Date.now() - 10_000 }),
+    } as never)) as Response
+    expect(again.status).toBe(200)
+    expect((await payload.count({ collection: 'inquiries' })).totalDocs).toBe(2)
   })
 })

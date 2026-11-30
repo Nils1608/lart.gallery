@@ -30,6 +30,26 @@ export const inquirySubmit: Endpoint = {
       return Response.json({ ok: false, error: 'invalid' }, { status: 400 })
 
     const { payload } = req
+
+    // Pflichtprofil: Interessent*innen tragen Name und Rolle einmalig bei der ersten Anfrage ein
+    const roles = ['sammler', 'kurator', 'galerist']
+    if (user.role === 'interessent' && (!user.name || !user.interestRole)) {
+      const name = String(b.name ?? user.name ?? '')
+        .trim()
+        .slice(0, 200)
+      const role = String(b.interestRole ?? user.interestRole ?? '')
+      if (!name || !roles.includes(role))
+        return Response.json({ ok: false, error: 'profile' }, { status: 400 })
+      await payload.update({
+        collection: 'users',
+        id: user.id,
+        overrideAccess: true,
+        data: { name, interestRole: role as 'sammler' },
+      })
+      user.name = name
+      user.interestRole = role
+    }
+
     const tooFast = typeof b.startedAt !== 'number' || Date.now() - (b.startedAt as number) < 3000
     const spam = (typeof b.website === 'string' && b.website.trim() !== '') || tooFast
 

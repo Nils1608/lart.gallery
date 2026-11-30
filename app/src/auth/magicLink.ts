@@ -23,6 +23,8 @@ export type LinkRequest = {
   /** Nur bei neuer Interessent*in: Pflichtprofil Name + Rolle */
   name?: string
   interestRole?: InterestRole
+  /** Öffentliche Anmeldung im Werkschild: unbekannte Adresse legt eine Interessent*in an (Profil folgt nach dem Klick) */
+  register?: boolean
   redirect?: string
   locale?: Locale
   /** Verstecktes Feld, muss leer bleiben */
@@ -166,7 +168,7 @@ export async function requestLoginLink(
     const name = String(input.name ?? '').trim()
     const roleOk =
       input.interestRole && ['sammler', 'kurator', 'galerist'].includes(input.interestRole)
-    if (!name || !roleOk) {
+    if (!input.register && (!name || !roleOk)) {
       await log('unknown')
       return { outcome: 'unknown' }
     }
@@ -176,9 +178,9 @@ export async function requestLoginLink(
       overrideAccess: true,
       data: {
         email,
-        name: name.slice(0, 200),
+        name: name ? name.slice(0, 200) : undefined,
         role: 'interessent',
-        interestRole: input.interestRole,
+        interestRole: roleOk ? input.interestRole : undefined,
         locale: input.locale ?? 'de',
       },
     })) as unknown as U

@@ -62,4 +62,5 @@ Bibliotheken: `@phosphor-icons/react` (Icons), `server-only`, `qrcode` (QR-Codes
 - Vor jedem Versand eines Anmeldelinks löst der Browser im Hintergrund eine Rechenaufgabe (altcha-lib, Open Source, auf dem eigenen Server, keine Cookies). Gilt für die Anmeldung im Werkschild und im Redaktionsbereich. Jede Lösung gilt einmal und zehn Minuten (Replay-Schutz in `login-requests`, Migration `altcha_replay`).
 - In der Demo ohne Server entfällt die Aufgabe.
 - Grenzen: Die Aufgabe (bis 100.000 Versuche, am Handy etwa 1 bis 3 Sekunden) bremst einfache Bots und teure Massenversuche, hält aber keinen gezielten Angreifer auf. Dafür bleiben die Limits pro Adresse und Netzwerk.
-- Offen: Antwort `needsProfile` verrät, ob eine Adresse schon ein Konto hat (siehe Rückfrage an Nils Dorn).
+- Anmeldung im Werkschild nur noch mit E-Mail-Adresse. Name und Rolle folgen bei der ersten Anfrage im Blatt (`needsProfile`); der Server antwortet für bekannte und unbekannte Adressen gleich. Der Redaktions-Login legt nie Konten an.
+- Offen: Konten ohne bestätigten Link bleiben in der Datenbank liegen; ein Aufräum-Job (z. B. nach 30 Tagen) ist noch nicht gebaut.

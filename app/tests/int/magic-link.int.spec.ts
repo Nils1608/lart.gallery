@@ -109,6 +109,38 @@ describe('Login per Link', () => {
     expect(totalDocs).toBe(0)
   })
 
+  it('öffentliche Anmeldung nur mit E-Mail: Konto ohne Profil wird angelegt, Link geht raus', async () => {
+    const { outcome } = await requestLoginLink(payload, {
+      email: 'neu@example.org',
+      register: true,
+      ...human(),
+    })
+    expect(outcome).toBe('registered')
+    expect(mails).toHaveLength(1)
+    const { docs } = await payload.find({
+      collection: 'users',
+      overrideAccess: true,
+      where: { email: { equals: 'neu@example.org' } },
+    })
+    expect(docs[0].role).toBe('interessent')
+    expect(docs[0].name).toBeFalsy()
+    expect(docs[0].interestRole).toBeFalsy()
+  })
+
+  it('bekanntes Konto mit register: kein zweites Konto, Profil bleibt', async () => {
+    const { outcome } = await requestLoginLink(payload, {
+      email: 'kuenstlerin@example.org',
+      register: true,
+      ...human(),
+    })
+    expect(outcome).toBe('sent')
+    const { totalDocs } = await payload.count({
+      collection: 'users',
+      where: { email: { equals: 'kuenstlerin@example.org' } },
+    })
+    expect(totalDocs).toBe(1)
+  })
+
   it('ungültige Adresse wird abgewiesen', async () => {
     expect(
       (await requestLoginLink(payload, { email: 'kein-at-zeichen', ...human() })).outcome,

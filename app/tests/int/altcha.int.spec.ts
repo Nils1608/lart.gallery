@@ -31,7 +31,10 @@ const handler = (path: string, method: 'get' | 'post') =>
   magicLinkEndpoints.find((e) => e.path === path && e.method === method)!.handler
 
 const post = (body: Record<string, unknown>) =>
-  handler('/magic-link/request', 'post')({
+  handler(
+    '/magic-link/request',
+    'post',
+  )({
     payload,
     headers: new Headers({ 'content-type': 'application/json' }),
     url: 'http://localhost/api/users/magic-link/request',
@@ -53,7 +56,10 @@ describe('ALTCHA vor dem Link-Versand', () => {
   })
 
   it('gibt eine signierte Aufgabe aus', async () => {
-    const res = (await handler('/magic-link/challenge', 'get')({
+    const res = (await handler(
+      '/magic-link/challenge',
+      'get',
+    )({
       payload,
       headers: new Headers(),
     } as unknown as PayloadRequest)) as Response
@@ -106,5 +112,23 @@ describe('ALTCHA vor dem Link-Versand', () => {
     expect(again.status).toBe(400)
     expect((await again.json()).error).toBe('captcha')
     expect(mails).toHaveLength(1)
+  })
+
+  it('Antwort ist für bekannte und unbekannte Adressen gleich (verrät kein Konto)', async () => {
+    const known = (await post({
+      email: 'a@example.org',
+      register: true,
+      altcha: await solved(),
+      ...human(),
+    })) as Response
+    const unknown = (await post({
+      email: 'ganz-neu@example.org',
+      register: true,
+      altcha: await solved(),
+      ...human(),
+    })) as Response
+    expect(known.status).toBe(200)
+    expect(unknown.status).toBe(200)
+    expect(await known.json()).toEqual(await unknown.json())
   })
 })

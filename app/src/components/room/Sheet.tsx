@@ -186,8 +186,7 @@ function SignInForm({
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({
               email: f.get('email'),
-              name: f.get('name'),
-              interestRole: f.get('role'),
+              register: true,
               website: f.get('website'),
               altcha: solved,
               startedAt: startedAt.current,
@@ -206,15 +205,6 @@ function SignInForm({
       <p className="small muted" style={{ margin: 0 }}>
         {intro}
       </p>
-      <label htmlFor={`${idp}-name`}>{d.name}</label>
-      <input id={`${idp}-name`} name="name" autoComplete="name" required />
-      <label htmlFor={`${idp}-role`}>{d.role}</label>
-      <select id={`${idp}-role`} name="role" required defaultValue="">
-        <option value="" disabled />
-        <option value="sammler">{d.collector}</option>
-        <option value="kurator">{d.curator}</option>
-        <option value="galerist">{d.gallerist}</option>
-      </select>
       <label htmlFor={`${idp}-email`}>{d.email}</label>
       <input id={`${idp}-email`} name="email" type="email" autoComplete="email" required />
       <div className="hp" aria-hidden>
@@ -264,6 +254,8 @@ function InquiryForm({ work, data, d }: { work: RoomWork; data: RoomData; d: Dic
               work: work.id,
               interestType: f.get('type'),
               message: f.get('message'),
+              name: f.get('name') ?? undefined,
+              interestRole: f.get('role') ?? undefined,
               website: f.get('website'),
               startedAt: startedAt.current,
             }),
@@ -277,6 +269,22 @@ function InquiryForm({ work, data, d }: { work: RoomWork; data: RoomData; d: Dic
       <p className="small muted" style={{ margin: 0 }}>
         {d.signedInAs} {data.signedIn?.name}
       </p>
+      {data.signedIn?.needsProfile && (
+        <>
+          <p className="small muted" style={{ margin: 0 }}>
+            {d.profileHint}
+          </p>
+          <label htmlFor="iq-name">{d.name}</label>
+          <input id="iq-name" name="name" autoComplete="name" required maxLength={200} />
+          <label htmlFor="iq-role">{d.role}</label>
+          <select id="iq-role" name="role" required defaultValue="">
+            <option value="" disabled />
+            <option value="sammler">{d.collector}</option>
+            <option value="kurator">{d.curator}</option>
+            <option value="galerist">{d.gallerist}</option>
+          </select>
+        </>
+      )}
       <label htmlFor="iq-type">{d.inquiryType}</label>
       <select id="iq-type" name="type" defaultValue="kauf">
         {Object.entries(d.types).map(([k, v]) => (

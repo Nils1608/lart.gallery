@@ -97,6 +97,7 @@ export const magicLinkEndpoints: Endpoint[] = [
         email: String(b.email ?? ''),
         name: b.name ? String(b.name) : undefined,
         interestRole: b.interestRole as InterestRole | undefined,
+        register: b.register === true,
         redirect: b.redirect ? String(b.redirect) : undefined,
         locale: b.locale === 'en' ? 'en' : b.locale === 'de' ? 'de' : undefined,
         honeypot: b.website ? String(b.website) : undefined,
@@ -107,9 +108,9 @@ export const magicLinkEndpoints: Endpoint[] = [
         return Response.json({ ok: false, error: 'invalid-email' }, { status: 400 })
       if (outcome === 'rate-limited')
         return Response.json({ ok: false, error: 'rate-limited' }, { status: 429 })
-      // „unknown": das Formular fragt dann Name und Rolle ab (Pflichtprofil).
-      // Bewusst gleiche Antwort für bekannte Konten und Spam, damit nichts verraten wird.
-      return Response.json({ ok: true, needsProfile: outcome === 'unknown' })
+      // Bewusst immer dieselbe Antwort, ob es ein Konto gibt oder nicht (auch bei Spam),
+      // damit niemand Adressen durchprobieren kann. Name und Rolle folgen nach dem Klick im Blatt.
+      return Response.json({ ok: true })
     },
   },
   {
