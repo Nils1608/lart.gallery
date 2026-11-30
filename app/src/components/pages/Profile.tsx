@@ -185,7 +185,7 @@ export function ProfilePage({
           <h2 className="section-label">{d.contact}</h2>
           <p className="small muted" style={{ maxWidth: '32rem' }}>
             {locale === 'de'
-              ? 'Anfragen zu einem Werk stellen Sie direkt im Raum, im Blatt des Werks. Ein Kontaktformular für das Profil folgt.'
+              ? 'Anfragen zu einem Werk stellst du direkt im Raum, im Blatt des Werks. Ein Kontaktformular für das Profil folgt.'
               : 'Inquire about a work directly in the room, in the work’s sheet. A contact form for the profile will follow.'}
           </p>
           <Link className="link" href={roomHref}>

@@ -1,7 +1,7 @@
 import type { Locale } from './magicLink'
 
 /**
- * Texte der Anmelde-Mail. Anrede "Sie" ist entschieden (Nils Dorn, 30.11.2026); der Wortlaut ist noch Platzhalter.
+ * Texte der Anmelde-Mail. Anrede "du" (Nils Dorn, 30.11.2026: auch Interessent*innen werden geduzt); der Wortlaut ist noch Platzhalter.
  */
 export function loginMail(locale: Locale, link: string, minutes: number) {
   if (locale === 'en') {
@@ -19,8 +19,8 @@ export function loginMail(locale: Locale, link: string, minutes: number) {
       ),
     }
   }
-  const subject = "Ihr Anmeldelink für L'ART"
-  const text = `Mit diesem Link melden Sie sich bei L'ART an:\n\n${link}\n\nDer Link gilt einmal und ${minutes} Minuten lang.\nWenn Sie ihn nicht angefordert haben, können Sie diese E-Mail ignorieren.\n\nlart.gallery fragt nie nach Passwörtern oder Zahlungsdaten.`
+  const subject = "Dein Anmeldelink für L'ART"
+  const text = `Mit diesem Link meldest du dich bei L'ART an:\n\n${link}\n\nDer Link gilt einmal und ${minutes} Minuten lang.\nWenn du ihn nicht angefordert hast, kannst du diese E-Mail ignorieren.\n\nlart.gallery fragt nie nach Passwörtern oder Zahlungsdaten.`
   return {
     subject,
     text,
@@ -28,7 +28,7 @@ export function loginMail(locale: Locale, link: string, minutes: number) {
       'de',
       subject,
       link,
-      `Der Link gilt einmal und ${minutes} Minuten lang. Wenn Sie ihn nicht angefordert haben, können Sie diese E-Mail ignorieren.`,
+      `Der Link gilt einmal und ${minutes} Minuten lang. Wenn du ihn nicht angefordert hast, kannst du diese E-Mail ignorieren.`,
       'Anmelden →',
     ),
   }

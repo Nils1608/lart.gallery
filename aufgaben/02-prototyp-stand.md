@@ -112,5 +112,5 @@ Bibliotheken: `@phosphor-icons/react` (Icons), `server-only`, `qrcode` (QR-Codes
 - **Erinnerung:** Aufgabe `erinnerung-kuenstler`, stündlich 8 bis 20 Uhr: 48 Stunden nach der Weiterleitung, wenn nicht „beantwortet", eine Mail (einmal; Vermerk im Feld „Nachfassen gesendet am"). Ohne Adresse der Künstler*in nichts; die Anfrage wird im Redaktionsbereich überfällig und das Team bekommt seine Sofort-Mail.
 - **Sicherheit:** Der Link kann nichts außer „beantwortet" setzen. Wer ihn weiterleitet, kann es für diese eine Anfrage auch. Der Merker ist aus `PAYLOAD_SECRET` abgeleitet; wird das Geheimnis gewechselt, gelten alte Links nicht mehr.
 - **Tests:** 10 neue (Du-Form, Link nicht fälschbar, zweiter Klick, Protokoll, fremder Link, andere Stände, Erinnerung einmal, ohne Adresse, Warteschlange).
-- **Entschieden (30.11.2026):** Interessent*innen bleiben beim Sie, Künstler*innen werden geduzt.
+- **Entschieden (30.11.2026):** Alle werden geduzt, auch Interessent*innen (erst „Sie", am selben Tag zurückgenommen). Umgestellt: Anmelde-Mail, Fehlerseite des Links, Texte in Blatt, Merkliste und Profil. Auf der öffentlichen Seite stehen noch keine weiteren Sie-Texte; neue Texte gleich in Du-Form schreiben.
 - **Offen:** Verkaufsabfrage nach etwa vier Wochen; Sammelanfragen. Wird eine Anfrage vom Team auf „weitergeleitet" zurückgesetzt, wäre die Erinnerung schon verbraucht.

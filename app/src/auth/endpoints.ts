@@ -57,7 +57,7 @@ const T = {
     confirmTitle: 'Anmelden bei L’ART',
     confirmBtn: 'Jetzt anmelden →',
     failTitle: 'Der Link gilt nicht mehr',
-    failText: 'Der Link ist abgelaufen oder wurde schon benutzt. Bitte fordern Sie einen neuen an.',
+    failText: 'Der Link ist abgelaufen oder wurde schon benutzt. Bitte fordere einen neuen an.',
     back: 'Zur Startseite →',
   },
   en: {

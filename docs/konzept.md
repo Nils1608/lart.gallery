@@ -352,7 +352,7 @@ Die öffentliche Seite soll schnell und sicher ausgeliefert werden. Dahinter bra
 
 **E-Mail-Versand** (entschieden): Login-Links, Anfragen, Erinnerungen und Verkaufsabfragen laufen über das Postfach des Hostings.
 
-**Anrede in E-Mails** (entschieden am 30.11.2026): Künstler\*innen werden geduzt, Interessent\*innen gesiezt. Das gilt für alle Mails an die jeweilige Gruppe (Anmelde-Link, Anfrage, Erinnerung, Verkaufsabfrage). Auf Englisch gibt es keinen Unterschied. Die Texte an das Team (Tages-Mail, Sofort-Mails) sind sachlich ohne direkte Anrede. Offen: ob der Künstlerbereich selbst auch geduzt wird.
+**Anrede** (entschieden am 30.11.2026, nach Änderung am selben Tag): Alle werden geduzt, Künstler\*innen und Interessent\*innen, in den E-Mails und in den Texten der öffentlichen Seite, die Besucher\*innen direkt ansprechen (Anmeldung, Anfrage, Merkliste, Hinweise). Zuerst war „Sie" für Interessent\*innen vorgesehen; Nils Dorn hat das am selben Tag zurückgenommen. Auf Englisch gibt es keinen Unterschied. Die Texte an das Team (Tages-Mail, Sofort-Mails) sind sachlich ohne direkte Anrede. Offen: ob der Künstlerbereich selbst auch geduzt wird (würde dazu passen).
 
 - Der SMTP-Zugang ist eine Einstellung im Redaktionsbereich, der Anbieter lässt sich also jederzeit austauschen.
 - Vor dem Start: SPF, DKIM und DMARC für die Domain einrichten und die Zustellung testen (Spam-Test, Mails an die gängigen Anbieter).

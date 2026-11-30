@@ -81,8 +81,8 @@ export async function notifyReview(
       : `L'ART: ${fresh.length} Anfragen zur Prüfung`
   const text = [
     fresh.length === 1
-      ? 'Eine Anfrage wartet auf Ihre Prüfung. Sie ist noch nicht an die Künstler*in gegangen.'
-      : `${fresh.length} Anfragen warten auf Ihre Prüfung. Sie sind noch nicht an die Künstler*innen gegangen.`,
+      ? 'Eine Anfrage wartet auf Prüfung. Sie ist noch nicht an die Künstler*in gegangen.'
+      : `${fresh.length} Anfragen warten auf Prüfung. Sie sind noch nicht an die Künstler*innen gegangen.`,
     '',
     ...lines(rows),
     '',
