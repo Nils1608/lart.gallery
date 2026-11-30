@@ -156,6 +156,8 @@ Jede Künstler\*in bekommt keinen Shop und keine Kachelseite, sondern einen Raum
 
 **Preis im Blatt:** Im Blatt eines Werks steht immer genau einer von drei Fällen: nicht angemeldet „Sign in to see price →“ ohne Betrag; angemeldet der Preis; wenn die Künstler\*in keinen Preis zeigt, „Price on request“ für alle. Die Anmeldung passiert direkt im Blatt (einmalig Name, E-Mail und Rolle, Link per Mail), ohne den Raum zu verlassen.
 
+**Anfrage nur nach Anmeldung** (entschieden am 30.11.2026): Eine Anfrage kann nur stellen, wer angemeldet ist. Wer nicht angemeldet ist, sieht im Blatt statt des Nachrichtenfelds die Anmeldung (Registrierung und Anmeldung sind dasselbe Formular, ohne Passwort) und landet nach dem Klick auf den Link wieder bei diesem Werk mit offenem Blatt. Eine eigene Anmeldeseite gibt es dafür bewusst nicht, damit man den Raum nicht verlassen muss. Ein Konto ist nur als Interessent\*in möglich; Künstler\*innen kommen auf Einladung.
+
 **Welche Angaben die Künstler\*in** **sieht:** Pflicht sind nur Name, E-Mail-Adresse und Rolle. Alles Weitere ist optional und wird pro Anfrage freigegeben: Die Interessent\*in entscheidet jedes Mal selbst, was die Künstler\*in von ihr sieht.
 
 **Bewusst nicht:** Kein Warenkorb, keine Likes, keine Bewertungen, keine Endlos-Feeds.
@@ -349,8 +351,9 @@ Die öffentliche Seite soll schnell und sicher ausgeliefert werden. Dahinter bra
 
 - Verstecktes Honigtopf-Feld und eine Mindest-Ausfüllzeit.
 - Limits pro Adresse und pro Netzwerk.
-- Kein reCAPTCHA und kein Turnstile.
-- Kommt trotzdem Spam durch, ergänzen wir ein datenschutzfreundliches Rechenrätsel (z. B. ALTCHA, Open Source).
+- Kein reCAPTCHA und kein Turnstile (Google bzw. Cloudflare bekämen Daten der Besucher*innen und es bräuchte einen Cookie-Banner). Nils Dorn hatte am 30.11.2026 ReCaptcha gewünscht und stimmte nach der Erklärung ALTCHA zu.
+- **ALTCHA** (Open Source, läuft auf unserem Server) sitzt **vor jedem Versand eines Anmeldelinks**: Der Server gibt eine signierte Rechenaufgabe aus, der Browser löst sie im Hintergrund (am Handy etwa eine Sekunde, ohne Klick und ohne Bilderrätsel), der Server prüft nur. Jede Lösung gilt einmal und zehn Minuten. Keine Cookies, keine Daten an Dritte. Die Anfrage selbst ist durch die Anmeldung geschützt (höchstens fünf pro Stunde).
+- Wer die Prüfung nicht besteht, sieht einen Hinweis, die Seite neu zu laden. Ein Bild- oder Klick-Rätsel gibt es nicht.
 
 **Hosting** (entschieden): Website, Redaktionsbereich, Datenbank und Statistik laufen bei netcup (Deutschland, EU-Server) auf einem eigenen Root Server nur für l’ART, getrennt von anderen Projekten. Gewählt ist der RS 1000 G12.5 (4 dedizierte Kerne, 8 GB RAM, 128 GB NVMe, etwa 22 € im Monat bei 12 Monaten Laufzeit, Stand November 2026). Die Datenbank ist PostgreSQL auf demselben Server. Dedizierte Kerne, weil die Bildverarbeitung Lastspitzen erzeugt. Wir starten mit 128 GB. Ob die Originalbilder später auf einen separaten Datenserver ausgelagert werden, ist offen.
 

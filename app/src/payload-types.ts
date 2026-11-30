@@ -638,6 +638,7 @@ export interface LoginRequest {
   emailHash?: string | null;
   ipHash?: string | null;
   outcome?: string | null;
+  altchaHash?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1225,6 +1226,7 @@ export interface LoginRequestsSelect<T extends boolean = true> {
   emailHash?: T;
   ipHash?: T;
   outcome?: T;
+  altchaHash?: T;
   updatedAt?: T;
   createdAt?: T;
 }

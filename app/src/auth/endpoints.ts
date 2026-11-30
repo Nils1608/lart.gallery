@@ -1,5 +1,6 @@
 import type { Endpoint, PayloadRequest } from 'payload'
 
+import { newAltchaChallenge, verifyAltcha } from './altcha'
 import { consumeLoginToken, type InterestRole, type Locale, requestLoginLink } from './magicLink'
 
 /**
@@ -76,11 +77,23 @@ const langOf = (req: PayloadRequest): Locale => {
 
 export const magicLinkEndpoints: Endpoint[] = [
   {
+    path: '/magic-link/challenge',
+    method: 'get',
+    handler: async (req) =>
+      Response.json(await newAltchaChallenge(req.payload), {
+        headers: { 'cache-control': 'no-store' },
+      }),
+  },
+  {
     path: '/magic-link/request',
     method: 'post',
     handler: async (req) => {
       const b = await readBody(req)
+      // ALTCHA vor jedem Link-Versand (Konzept „Spam-Schutz ohne Tracker")
+      const solved = await verifyAltcha(req.payload, b.altcha)
+      if (!solved) return Response.json({ ok: false, error: 'captcha' }, { status: 400 })
       const { outcome } = await requestLoginLink(req.payload, {
+        altchaHash: solved.hash,
         email: String(b.email ?? ''),
         name: b.name ? String(b.name) : undefined,
         interestRole: b.interestRole as InterestRole | undefined,

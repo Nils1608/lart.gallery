@@ -30,6 +30,7 @@
     "@payloadcms/translations": "3.94.2",
     "@payloadcms/ui": "3.94.2",
     "@phosphor-icons/react": "^2.1.10",
+    "altcha-lib": "^2.10.0",
     "graphql": "^16.15.0",
     "next": "16.4.6",
     "nodemailer": "^10.6.1",

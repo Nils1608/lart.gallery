@@ -30,6 +30,8 @@ export type LinkRequest = {
   /** Zeitpunkt, an dem das Formular angezeigt wurde (ms seit 1970) */
   startedAt?: number
   ip?: string
+  /** Hash der gelösten ALTCHA-Aufgabe (vom Endpunkt geprüft); wird mit protokolliert */
+  altchaHash?: string
 }
 
 export type LinkOutcome =
@@ -124,7 +126,7 @@ export async function requestLoginLink(
     payload.create({
       collection: 'login-requests',
       overrideAccess: true,
-      data: { emailHash, ipHash, outcome },
+      data: { emailHash, ipHash, outcome, altchaHash: input.altchaHash },
     })
 
   // Spam-Schutz: Honigtopf und Mindest-Ausfüllzeit

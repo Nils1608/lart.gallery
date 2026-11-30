@@ -56,3 +56,10 @@ Bibliotheken: `@phosphor-icons/react` (Icons), `server-only`, `qrcode` (QR-Codes
 - **Balken am Computer:** Tippfläche 34 × 44 px statt 28 × 18; Kontrast der Balken zum Grund jetzt über 3:1 (vorher fast unsichtbar).
 - **Geprüft ohne Befund:** leere Wände in vier Größen (320 und 402 Hochformat, 874 × 402 Querformat, 1280), Werkschild und Anmeldung im Blatt (scrollt), Fokus nach Zoom und Werkschild, axe über alle Wände.
 - **Noch nicht geprüft:** echte Touch-Gesten auf einem Gerät (Mini-Karte ziehen, Pinch), Vorladen des nächsten Bildes auf dem echten Server.
+
+
+## ALTCHA statt reCAPTCHA (30.11.2026)
+- Vor jedem Versand eines Anmeldelinks löst der Browser im Hintergrund eine Rechenaufgabe (altcha-lib, Open Source, auf dem eigenen Server, keine Cookies). Gilt für die Anmeldung im Werkschild und im Redaktionsbereich. Jede Lösung gilt einmal und zehn Minuten (Replay-Schutz in `login-requests`, Migration `altcha_replay`).
+- In der Demo ohne Server entfällt die Aufgabe.
+- Grenzen: Die Aufgabe (bis 100.000 Versuche, am Handy etwa 1 bis 3 Sekunden) bremst einfache Bots und teure Massenversuche, hält aber keinen gezielten Angreifer auf. Dafür bleiben die Limits pro Adresse und Netzwerk.
+- Offen: Antwort `needsProfile` verrät, ob eine Adresse schon ein Konto hat (siehe Rückfrage an Nils Dorn).

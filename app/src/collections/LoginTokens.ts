@@ -29,5 +29,7 @@ export const LoginRequests: CollectionConfig = {
     { name: 'emailHash', type: 'text', index: true },
     { name: 'ipHash', type: 'text', index: true },
     { name: 'outcome', type: 'text' },
+    // Hash der gelösten ALTCHA-Aufgabe: jede Lösung gilt nur einmal
+    { name: 'altchaHash', type: 'text', index: true },
   ],
 }

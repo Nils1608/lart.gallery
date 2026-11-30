@@ -2,6 +2,7 @@
 import { BookmarkSimple, MagnifyingGlassPlus, X } from '@phosphor-icons/react/dist/ssr'
 import { useEffect, useRef, useState } from 'react'
 
+import { useAltcha } from '@/lib/altchaClient'
 import { type Dict, fmtPrice } from '@/lib/i18n'
 import { readSaved, toggleSaved } from '@/lib/saved'
 
@@ -160,16 +161,26 @@ function SignInForm({
   idp: string
 }) {
   const startedAt = useRef(Date.now())
-  const [state, setState] = useState<'idle' | 'busy' | 'sent' | 'error' | 'limit'>('idle')
+  const altcha = useAltcha()
+  const [state, setState] = useState<'idle' | 'busy' | 'sent' | 'error' | 'limit' | 'captcha'>(
+    'idle',
+  )
   if (state === 'sent') return <p className="small">{d.linkSent}</p>
   return (
     <form
       className="form"
+      onFocusCapture={altcha.touch}
       onSubmit={async (e) => {
         e.preventDefault()
         const f = new FormData(e.currentTarget)
         setState('busy')
         try {
+          const solved = await altcha.token()
+          if (!solved) {
+            altcha.reset()
+            setState('captcha')
+            return
+          }
           const res = await fetch('/api/users/magic-link/request', {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
@@ -178,13 +189,16 @@ function SignInForm({
               name: f.get('name'),
               interestRole: f.get('role'),
               website: f.get('website'),
+              altcha: solved,
               startedAt: startedAt.current,
               redirect: back(),
               locale: data.locale,
             }),
           })
+          if (!res.ok) altcha.reset()
           setState(res.status === 429 ? 'limit' : res.ok ? 'sent' : 'error')
         } catch {
+          altcha.reset()
           setState('error')
         }
       }}
@@ -212,8 +226,12 @@ function SignInForm({
           <span>{d.sendLink}</span>
         </button>
       </div>
+      <p className="small muted" role="status" style={{ margin: 0 }}>
+        {state === 'busy' && altcha.state === 'working' ? d.checking : ''}
+      </p>
       {state === 'error' && <p className="small">{d.error}</p>}
       {state === 'limit' && <p className="small">{d.tooMany}</p>}
+      {state === 'captcha' && <p className="small">{d.captchaFail}</p>}
     </form>
   )
 }
