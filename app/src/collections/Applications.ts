@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { adminOnly, teamOnly } from '@/access/roles'
+import { logStatusChange } from '@/lib/activity'
 
 /**
  * Bewerbungen sind nie öffentlich. Zugriff vorerst nur fürs Team.
@@ -15,6 +16,22 @@ export const Applications: CollectionConfig = {
     group: 'Künstler*innen',
   },
   access: { read: teamOnly, create: teamOnly, update: teamOnly, delete: adminOnly },
+  hooks: {
+    afterChange: [
+      async ({ doc, previousDoc, operation, req }) => {
+        // Protokoll: jede Änderung des Stands (nicht das Anlegen)
+        if (operation !== 'update' || doc.status === previousDoc?.status) return doc
+        await logStatusChange(req, {
+          area: 'bewerbung',
+          docId: doc.id,
+          title: doc.name,
+          from: previousDoc?.status,
+          to: doc.status,
+        })
+        return doc
+      },
+    ],
+  },
   fields: [
     { name: 'name', type: 'text', required: true, label: 'Name' },
     { name: 'email', type: 'email', required: true, label: 'E-Mail' },

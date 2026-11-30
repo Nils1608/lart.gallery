@@ -2,6 +2,8 @@ import type { Access, CollectionConfig, FieldAccess, Where } from 'payload'
 
 import { adminOnly, isArtist, isTeam, ownArtistId, teamOnly, teamOnlyField } from '@/access/roles'
 
+import { logStatusChange } from '@/lib/activity'
+
 import { inquirySubmit } from './inquirySubmit'
 
 export const INQUIRY_STATUS = [
@@ -54,6 +56,22 @@ export const Inquiries: CollectionConfig = {
   access: { read: readInquiries, create: teamOnly, update: updateInquiries, delete: adminOnly },
   endpoints: [inquirySubmit],
   hooks: {
+    afterChange: [
+      async ({ doc, previousDoc, operation, req }) => {
+        // Protokoll: Statuswechsel (beim Anlegen nur „weitergeleitet“, also was von selbst läuft)
+        const from = operation === 'update' ? previousDoc?.status : undefined
+        if (doc.status === from) return doc
+        if (operation === 'create' && doc.status !== 'weitergeleitet') return doc
+        await logStatusChange(req, {
+          area: 'anfrage',
+          docId: doc.id,
+          title: doc.subject || `Anfrage ${doc.id}`,
+          from,
+          to: doc.status,
+        })
+        return doc
+      },
+    ],
     beforeChange: [
       ({ data, originalDoc }) => {
         if (!data) return data

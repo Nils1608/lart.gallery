@@ -73,6 +73,7 @@ export interface Config {
     exhibitions: Exhibition;
     events: Event;
     inquiries: Inquiry;
+    'activity-log': ActivityLog;
     applications: Application;
     pages: Page;
     tags: Tag;
@@ -94,6 +95,7 @@ export interface Config {
     exhibitions: ExhibitionsSelect<false> | ExhibitionsSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
     inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
+    'activity-log': ActivityLogSelect<false> | ActivityLogSelect<true>;
     applications: ApplicationsSelect<false> | ApplicationsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
@@ -558,6 +560,25 @@ export interface User {
   collection: 'users';
 }
 /**
+ * Wer hat wann was entschieden. Wird automatisch geschrieben.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activity-log".
+ */
+export interface ActivityLog {
+  id: number;
+  area: 'anfrage' | 'bewerbung';
+  docId: string;
+  title: string;
+  from?: string | null;
+  to: string;
+  outcome: string;
+  actor: 'team' | 'kuenstler' | 'auto';
+  user?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "applications".
  */
@@ -689,6 +710,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'inquiries';
         value: number | Inquiry;
+      } | null)
+    | ({
+        relationTo: 'activity-log';
+        value: number | ActivityLog;
       } | null)
     | ({
         relationTo: 'applications';
@@ -994,6 +1019,22 @@ export interface InquiriesSelect<T extends boolean = true> {
   saleCheckSentAt?: T;
   reviewReason?: T;
   internalNotes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activity-log_select".
+ */
+export interface ActivityLogSelect<T extends boolean = true> {
+  area?: T;
+  docId?: T;
+  title?: T;
+  from?: T;
+  to?: T;
+  outcome?: T;
+  actor?: T;
+  user?: T;
   updatedAt?: T;
   createdAt?: T;
 }

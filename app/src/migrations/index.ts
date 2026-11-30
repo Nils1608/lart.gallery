@@ -4,6 +4,7 @@ import * as migration_20261129_142430_share_sound from './20261129_142430_share_
 import * as migration_20261129_155547_slug_lock from './20261129_155547_slug_lock';
 import * as migration_20261129_190737_wall_default_third from './20261129_190737_wall_default_third';
 import * as migration_20261130_050553_altcha_replay from './20261130_050553_altcha_replay';
+import * as migration_20261130_080724_protokoll from './20261130_080724_protokoll';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261130_050553_altcha_replay.up,
     down: migration_20261130_050553_altcha_replay.down,
-    name: '20261130_050553_altcha_replay'
+    name: '20261130_050553_altcha_replay',
+  },
+  {
+    up: migration_20261130_080724_protokoll.up,
+    down: migration_20261130_080724_protokoll.down,
+    name: '20261130_080724_protokoll'
   },
 ];

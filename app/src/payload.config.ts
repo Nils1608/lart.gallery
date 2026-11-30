@@ -14,6 +14,7 @@ import { Artists } from './collections/Artists'
 import { Documents } from './collections/Documents'
 import { Events } from './collections/Events'
 import { Exhibitions } from './collections/Exhibitions'
+import { ActivityLog } from './collections/ActivityLog'
 import { Inquiries } from './collections/Inquiries'
 import { LoginRequests, LoginTokens } from './collections/LoginTokens'
 import { Media } from './collections/Media'
@@ -48,6 +49,7 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(dirname) },
     components: {
       beforeLogin: ['@/components/MagicLinkLogin'],
+      beforeDashboard: ['@/components/admin/Today'],
       graphics: { Logo: '@/components/admin/Logo', Icon: '@/components/admin/Icon' },
     },
     meta: {
@@ -75,6 +77,7 @@ export default buildConfig({
     Exhibitions,
     Events,
     Inquiries,
+    ActivityLog,
     Applications,
     Pages,
     Tags,
