@@ -539,6 +539,7 @@ export interface User {
   website?: string | null;
   program?: string | null;
   roleVerified?: boolean | null;
+  savedWorks?: (number | Work)[] | null;
   locale?: ('de' | 'en') | null;
   notes?: string | null;
   updatedAt: string;
@@ -1228,6 +1229,7 @@ export interface UsersSelect<T extends boolean = true> {
   website?: T;
   program?: T;
   roleVerified?: T;
+  savedWorks?: T;
   locale?: T;
   notes?: T;
   updatedAt?: T;

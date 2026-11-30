@@ -6,8 +6,13 @@ import { APIError } from 'payload'
 import { isAdmin, isTeam, ROLES, teamOnlyField } from '@/access/roles'
 import { magicLinkEndpoints } from '@/auth/endpoints'
 
+import { savedEndpoints } from './savedWorks'
+
 /** 30 Tage Sitzung laut Konzept „Login per E-Mail-Link". */
 export const SESSION_SECONDS = 60 * 60 * 24 * 30
+
+/** Nur die Person selbst, auch das Team sieht fremde Merklisten nicht. */
+const selfOnly: FieldAccess = ({ req, id }) => !!req.user && req.user.id === id
 
 const selfOrTeam: FieldAccess = ({ req, id }) =>
   isTeam(req.user) || (!!req.user && req.user.id === id)
@@ -58,7 +63,7 @@ export const Users: CollectionConfig = {
       return false
     },
   },
-  endpoints: magicLinkEndpoints,
+  endpoints: [...magicLinkEndpoints, ...savedEndpoints],
   hooks: {
     beforeOperation: [
       ({ operation }) => {
@@ -172,6 +177,15 @@ export const Users: CollectionConfig = {
           access: { update: teamOnlyField },
         },
       ],
+    },
+    {
+      name: 'savedWorks',
+      type: 'relationship',
+      relationTo: 'works',
+      hasMany: true,
+      label: 'Merkliste',
+      admin: { hidden: true },
+      access: { read: selfOnly, update: selfOnly },
     },
     { name: 'locale', type: 'select', label: 'Sprache', options: ['de', 'en'], defaultValue: 'de' },
     {

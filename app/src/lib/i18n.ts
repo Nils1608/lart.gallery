@@ -76,7 +76,8 @@ const de = {
   sentText: 'Sie geht direkt an die Künstler*in. Die Antwort kommt aus ihrem Postfach.',
   error: 'Das hat nicht geklappt. Bitte noch einmal.',
   tooMany: 'Zu viele Versuche. Bitte später noch einmal.',
-  sessionExpired: 'Ihre Anmeldung ist abgelaufen. Bitte laden Sie die Seite neu und melden Sie sich erneut an. Ihre Nachricht bleibt hier stehen.',
+  sessionExpired:
+    'Ihre Anmeldung ist abgelaufen. Bitte laden Sie die Seite neu und melden Sie sich erneut an. Ihre Nachricht bleibt hier stehen.',
   checking: 'Kurze Sicherheitsprüfung läuft …',
   captchaFail:
     'Die Sicherheitsprüfung hat nicht geklappt. Bitte die Seite neu laden und noch einmal versuchen.',
@@ -107,6 +108,8 @@ const de = {
       ? 'Ein gemerktes Werk ist zurzeit nicht sichtbar.'
       : `${n} gemerkte Werke sind zurzeit nicht sichtbar.`,
   removeGone: 'Aus der Merkliste entfernen',
+  savedLocalHint:
+    'Ihre Merkliste liegt nur auf diesem Gerät. Wenn Sie sich bei einer Anfrage anmelden, bleibt sie auf jedem Gerät erhalten.',
   calendar: 'Kalender',
   noEvents: 'Zurzeit keine Termine.',
   langName: 'Deutsch',
@@ -201,7 +204,8 @@ const en: typeof de = {
   sentText: 'It goes straight to the artist. The reply comes from their own inbox.',
   error: 'That did not work. Please try again.',
   tooMany: 'Too many attempts. Please try later.',
-  sessionExpired: 'Your sign-in has expired. Please reload the page and sign in again. Your message stays here.',
+  sessionExpired:
+    'Your sign-in has expired. Please reload the page and sign in again. Your message stays here.',
   checking: 'Running a quick security check …',
   captchaFail: 'The security check did not work. Please reload the page and try again.',
   save: 'Save',
@@ -231,6 +235,8 @@ const en: typeof de = {
       ? 'One saved work is not visible right now.'
       : `${n} saved works are not visible right now.`,
   removeGone: 'Remove from saved list',
+  savedLocalHint:
+    'Your saved list is only on this device. If you sign in when you send an inquiry, it stays available on every device.',
   calendar: 'Calendar',
   noEvents: 'No dates at the moment.',
   langName: 'English',

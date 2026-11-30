@@ -6,7 +6,7 @@ import { type Locale, t } from '@/lib/i18n'
 import { readSaved, removeSaved, SAVED_EVENT, toggleSaved } from '@/lib/saved'
 import { fetchSaved, type SavedResult } from '@/lib/savedLoad'
 
-export function SavedList({ locale }: { locale: Locale }) {
+export function SavedList({ locale, signedIn = false }: { locale: Locale; signedIn?: boolean }) {
   const d = t(locale)
   const [data, setData] = useState<SavedResult | 'error' | null>(null)
 
@@ -39,12 +39,15 @@ export function SavedList({ locale }: { locale: Locale }) {
       </p>
     )
   return (
-    <SavedGrid
-      locale={locale}
-      items={data.items}
-      onRemove={toggleSaved}
-      gone={data.missing.length}
-      onRemoveGone={() => removeSaved(data.missing)}
-    />
+    <>
+      {!signedIn && data.items.length > 0 && <p className="muted small">{d.savedLocalHint}</p>}
+      <SavedGrid
+        locale={locale}
+        items={data.items}
+        onRemove={toggleSaved}
+        gone={data.missing.length}
+        onRemoveGone={() => removeSaved(data.missing)}
+      />
+    </>
   )
 }

@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next'
 import { notFound } from 'next/navigation'
 import React from 'react'
 
+import { SavedSync } from '@/components/site/SavedSync'
+import { currentUser } from '@/lib/data'
 import { isLocale } from '@/lib/i18n'
 
 import './base.css'
@@ -34,9 +36,13 @@ export default async function RootLayout({
 }) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
+  const user = await currentUser()
   return (
     <html lang={locale}>
-      <body>{children}</body>
+      <body>
+        <SavedSync userId={user?.id ?? null} />
+        {children}
+      </body>
     </html>
   )
 }

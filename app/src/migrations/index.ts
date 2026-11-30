@@ -5,6 +5,7 @@ import * as migration_20261129_155547_slug_lock from './20261129_155547_slug_loc
 import * as migration_20261129_190737_wall_default_third from './20261129_190737_wall_default_third';
 import * as migration_20261130_050553_altcha_replay from './20261130_050553_altcha_replay';
 import * as migration_20261130_080724_protokoll from './20261130_080724_protokoll';
+import * as migration_20261130_081849_merkliste_im_konto from './20261130_081849_merkliste_im_konto';
 
 export const migrations = [
   {
@@ -40,6 +41,11 @@ export const migrations = [
   {
     up: migration_20261130_080724_protokoll.up,
     down: migration_20261130_080724_protokoll.down,
-    name: '20261130_080724_protokoll'
+    name: '20261130_080724_protokoll',
+  },
+  {
+    up: migration_20261130_081849_merkliste_im_konto.up,
+    down: migration_20261130_081849_merkliste_im_konto.down,
+    name: '20261130_081849_merkliste_im_konto'
   },
 ];
