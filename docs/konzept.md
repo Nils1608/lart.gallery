@@ -431,6 +431,16 @@ Dazu kommen: Nutzer\*innen (Interessent\*innen und Künstler\*innen) verwalten, 
 - **Seite:** Startseite, Über, Rechtsseiten
 - **Nutzer\*innen und Einstellungen**
 
+**„Heute zu tun“ und „Erledigt“ gegenübergestellt** (entschieden am 30.11.2026, noch nicht gebaut):
+
+- Am Rechner zwei Spalten nebeneinander: links **Zu tun** (nach Dringlichkeit, Überfälliges oben mit Frist), rechts **Erledigt** (letzte 7 Tage), jeweils mit Zahl. Am Handy zwei Reiter „Zu tun | Erledigt“ mit Zähler auf beiden, Standard ist „Zu tun“.
+- Jede Zeile ist in beiden Spalten gleich aufgebaut: Bereich (Anfrage, Bewerbung, Text, Verkaufsabfrage), Kurzbeschreibung, Wann, Direktlink. So sieht man dasselbe Ding von links nach rechts wandern.
+- **„Erledigt“ zeigt nur, was das Team selbst entschieden hat.** Was die Automatik erledigt (z. B. Anfragen, die sofort an die Künstler\*in gehen), erscheint als eine einzige Zählzeile („12 Anfragen automatisch weitergeleitet“).
+- **Protokoll:** Jede Entscheidung des Teams (Status einer Anfrage, Prüfung, Bewerbung, Text) wird mit Wer, Wann und Von→Nach gespeichert. Daraus entsteht „Erledigt“. Es dient auch der Nachvollziehbarkeit und später den Beirats-Stimmen.
+- **Anfangs arbeitet nur Nils Dorn im Redaktionsbereich:** „Wer“, Zuweisung von Anfragen und der Filter „Meine“ entfallen vorerst und kommen, wenn das Team wächst.
+- Die **Tages-Mail** zeigt dieselbe Gegenüberstellung („Zu tun“ heute, „Erledigt“ gestern).
+- Gestaltung: Der Admin behält sein Standarddesign; die Ansicht ist ein Block oben auf der Startseite des Admins mit Payload-eigenen Elementen.
+
 **Anfragen und Status** (entschieden): Eine Anfrage durchläuft **Neu → Weitergeleitet → Beantwortet → Verkauft** oder **Abgeschlossen** (kein Kauf). Dazu gibt es **Zur Prüfung** und **Spam**.
 
 - Normale Anfragen gehen sofort automatisch per E-Mail an die Künstler\*in.
