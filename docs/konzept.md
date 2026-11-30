@@ -188,7 +188,17 @@ lart.gallery verkauft nicht selbst, sondern vermittelt: Eine Anfrage geht direkt
 - Freiwilliger Beitrag der Künstler\*in nach einem Verkauf (z. B. 5 %, ausdrücklich freiwillig)
 - Förder\*innen und Freundeskreis
 - Stiftungen und Kulturförderung – setzt in der Regel eine gemeinnützige Rechtsform voraus
-- Editionen: kleine, signierte Auflagen, deren Erlös teilweise die Plattform trägt
+- Editionen und Kunstdrucke (Richtung vom 30.11.2026, Details offen, siehe unten): kleine, hochwertige Drucke von Künstler\*innen, deren Erlös teilweise die Plattform trägt
+
+**Editionen und Kunstdrucke (Richtung, von Nils Dorn am 30.11.2026; noch nicht entschieden, nichts wird dafür gebaut):**
+
+- **Kein Merch.** Keine T-Shirts, Poster oder Ähnliches. Gemeint sind kleinere, hochwertige Kunstdrucke und Editionen, die die Künstler\*in freigibt.
+- **Lizenz statt Verkauf durch die Künstler\*in:** Die Künstler\*in bekommt einen Prozentanteil für die Lizenz und trägt kein Risiko für nicht verkaufte Ware. Der Shopumsatz gehört lart.gallery bzw. dem Rechtsträger des Shops. Dafür hält sich lart.gallery aus den Erlösen des Werkverkaufs heraus (Vereinbarung Punkt 3 bleibt unverändert; die Edition ist eine eigene, freiwillige Zusatzvereinbarung).
+- **Saubere Trennung (wichtig):** Die Galerie verkauft nichts. Räume und Werkschilder bekommen keinen Kaufen-Knopf; Originale gehen weiter nur über die Anfrage. Der Shop läuft getrennt (eigene Adresse, eigene Datenschutzerklärung, eigener Rechtsträger, falls die Gemeinnützigkeit es verlangt) und die Einnahmen werden getrennt geführt.
+- **Kannibalisierung vermeiden:** Eine Edition ist deutlich abgesetzt vom Original (anderes Format, anderer Preisbereich, nummerierte und begrenzte Auflage). Welche Werke als Edition erscheinen dürfen, entscheidet die Künstler\*in pro Motiv. Für noch verfügbare Originale gilt eine Wartezeit oder eine ausdrückliche Zustimmung (Länge offen).
+- **Technik, wenn es so weit ist:** Shopware mit API-Anbindung (zuerst im Demo-Shop testen). Für Kunstdrucke braucht es einen Druckpartner für Fine-Art-Qualität; der Textil-Dienst Spreadconnect passt dafür nicht von vornherein und ist nur ein Beispiel für die Shopware-Anbindung. Der Druckdienst bekommt Bestelldaten und die Druckdatei der Künstler\*in, nie das Raumbild. Das Datenschutz-Thema nur im Shop lösen (Rückfrage vor Einsatz eines Dienstes).
+- **Zeitpunkt:** erst, wenn die Seite etabliert ist und messbar Besuche hat. Der Auslöser (Besuche und Anfragen pro Monat) wird noch festgelegt.
+- **Offen:** Rechtsträger (gemeinnützig oder gewerblich, Steuerberatung vor der Gründung), Lizenzbasis (Prozent vom Gewinn nach Herstellung, Versand, Gebühren und Steuer; Abrechnung quartalsweise), signiert oder unsigniert, Auflagenhöhe, Druckpartner, Markenrecherche für „L'ART", ob das Werkschild auf die Edition verlinken darf (Cross-Selling gegen Trennung).
 
 **Risiko:** Ohne Provision fehlt ein Messwert, ob die Plattform verkauft. Deshalb jede Anfrage und jeden gemeldeten Verkauf zählen.
 
@@ -504,6 +514,7 @@ Diese Punkte bestimmen alles Weitere und sollten vor dem ersten Entwurf geklärt
 - [x] Beirat: Wer sind die drei Personen?
 - [x] Erste 3–5 Positionen für den Start: Wer kommt infrage?
 - [ ] Freiwilliger Beitrag nach Verkauf: wird mit der Monetarisierung in einer späteren Phase ausgearbeitet.
+- [ ] Editionen und Kunstdrucke (Richtung 30.11.2026): Rechtsträger, Lizenzbasis, Auflage, Druckpartner, Auslöser, Marke, Trennung von der Galerie.
 - [ ] Französisch: zurückgestellt.
 - [x] Domain lart.gallery: registriert, auf Nils Dorn.
 - [ ] Eröffnungsdatum der ersten Ausstellung: noch weit entfernt, wird später festgelegt.
