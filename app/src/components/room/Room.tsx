@@ -249,7 +249,9 @@ export function Room({ data, syncUrl = true }: { data: RoomData; syncUrl?: boole
                 {wall.kind === 'image' && wall.detail ? ` · ${d.detail}` : ''}
               </span>
               <span>
-                <span className="label__status">
+                <span
+                  className={`label__status${work.availability === 'verkauft' ? ' label__status--sold' : ''}`}
+                >
                   {work.availability === 'verkauft'
                     ? d.sold
                     : work.availability === 'unverkaeuflich'

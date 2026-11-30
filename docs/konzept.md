@@ -118,6 +118,8 @@ Jede Künstler\*in bekommt keinen Shop und keine Kachelseite, sondern einen Raum
 
 **Verfügbarkeit:** Ein Werk hat genau einen von drei Zuständen: verfügbar, verkauft oder unverkäuflich. Ein Werk ist verfügbar, bis es verkauft ist; Reservierungen gibt es nicht. Verkaufte Werke bleiben sichtbar, als Beleg der Nachfrage und weil ihre Seiten bestehen bleiben; ihr Preis wird nicht mehr gezeigt, nur „verkauft“. Unverkäuflich gilt für Leihgaben oder Werke, die die Künstler\*in behalten will. Bei Auflagen (Fotografie, Druck, Video) steht die Edition im Werkschild, etwa „Edition 5 + 2 AP“; das Werk bleibt verfügbar, bis das letzte Exemplar verkauft ist.
 
+**Kennzeichnung „Verkauft“** (entschieden am 30.11.2026): Verkaufte Werke bleiben im Raum sichtbar und tragen am Werkschild einen kleinen orangen Punkt mit dem Wort VERKAUFT (wie der rote Punkt in Galerien). Das Bild selbst bleibt unverändert. Dasselbe gilt in Merkliste und Profil.
+
 **Anfrage bei verkauften Werken** (entschieden am 30.11.2026): Die Art „Kauf“ gibt es nur bei verfügbaren Werken. Bei verkauften und unverkäuflichen Werken bleiben Leihgabe, Ausstellung, Presse und Sonstiges.
 
 **Verkauf melden:** Die Künstler\*in kann „verkauft“ jederzeit selbst setzen. Zusätzlich bekommt sie zu jeder Anfrage auf ein Werk nach etwa vier Wochen eine kurze Rückfrage aus dem Redaktionsbereich: „Verkauft? Ja / Nein“, mit einem Klick in der E-Mail. So bleibt die Verfügbarkeit aktuell, und die Antworten fließen ins Marktwissen.

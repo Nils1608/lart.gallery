@@ -65,7 +65,7 @@ describe('Merkliste', () => {
         onRemoveGone={() => {}}
       />,
     )
-    expect(html).toContain('· verkauft')
+    expect(html).toContain('label__status label__status--sold">verkauft</span>')
     expect(html).toContain('Ein gemerktes Werk ist zurzeit nicht sichtbar.')
     expect(html).toContain('aria-label="Entfernen: Werk 1"')
   })

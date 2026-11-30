@@ -78,7 +78,12 @@ export function SavedGrid({
             <span className="label">
               <span className="label__title">{w.title}</span>
               {w.year ? `, ${w.year}` : ''} · {w.artist.name}
-              {w.availability === 'verkauft' && ` · ${d.sold}`}
+              {w.availability === 'verkauft' && (
+                <>
+                  {' · '}
+                  <span className="label__status label__status--sold">{d.sold}</span>
+                </>
+              )}
             </span>
             <button
               type="button"

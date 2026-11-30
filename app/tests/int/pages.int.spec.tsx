@@ -157,4 +157,26 @@ describe('gemeinsame Seiten-Bausteine (Seite und Demo)', () => {
     expect(html).toContain('aria-label="Zwei, 2 / 2"')
     expect(html).toContain('aria-current="true"')
   })
+  it('Raum: verkauftes Werk trägt die Kennzeichnung VERKAUFT (Punkt plus Wort), verfügbares nicht', () => {
+    const wall = (i: number): RoomData['walls'][number] => ({ kind: 'image', work: i, img })
+    const mk = (availability: 'verkauft' | 'verfuegbar'): RoomData => ({
+      locale: 'de',
+      artist: { name: 'Künstlerin A', slug: 'a' },
+      title: 'Erdung',
+      hasSound: false,
+      walls: [wall(1)],
+      works: {
+        1: { id: 1, slug: 'w1', title: 'Eins', rest: '', availability, priceOnRequest: false, price: null, installation: false },
+      },
+      minWallScale: 0.33,
+      signedIn: null,
+      startIndex: 0,
+      showThreshold: false,
+    })
+    const sold = renderToStaticMarkup(<Room data={mk('verkauft')} syncUrl={false} />)
+    expect(sold).toContain('label__status label__status--sold')
+    expect(sold).toContain('verkauft')
+    const free = renderToStaticMarkup(<Room data={mk('verfuegbar')} syncUrl={false} />)
+    expect(free).not.toContain('label__status--sold')
+  })
 })

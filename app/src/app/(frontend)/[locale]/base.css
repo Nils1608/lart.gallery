@@ -237,6 +237,9 @@ em, i, cite { font-style: normal; }
   font-weight: 500;
 }
 .label__status { color: var(--ink); }
+/* Verkauft: Galerie-Punkt in der Akzentfarbe (Fläche, nie Text) plus das Wort in Großbuchstaben */
+.label__status--sold { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85em; white-space: nowrap; }
+.label__status--sold::before { content: ""; display: inline-block; width: 0.6em; height: 0.6em; margin-right: 0.45em; border-radius: 50%; background: var(--accent); }
 
 /* --------------------------------------------------------------------------
    8. Werk auf der Wand – unbeschnitten auf weißem Grund, nie randlos

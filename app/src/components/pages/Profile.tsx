@@ -63,7 +63,11 @@ export function ProfilePage({
               <p className="label" style={{ marginTop: 'var(--space-2)' }}>
                 <span className="label__title">{a.lead.title}</span>, {a.lead.rest}
                 <br />
-                <span className="label__status">{availabilityText(a.lead, d)}</span>
+                <span
+                  className={`label__status${a.lead.availability === 'verkauft' ? ' label__status--sold' : ''}`}
+                >
+                  {availabilityText(a.lead, d)}
+                </span>
               </p>
             )}
           </div>
