@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 
+import { ArtistSignIn } from '@/components/artist/ArtistSignIn'
 import { WorkForm } from '@/components/artist/WorkForm'
 import { Footer } from '@/components/site/Footer'
 import { Header } from '@/components/site/Header'
@@ -31,6 +32,7 @@ export default async function ArtistArea({ params }: P) {
         <main className="wrap artist-area">
           <h1 className="page-title">{d.title}</h1>
           <p>{d.notArtist}</p>
+          {!user && <ArtistSignIn d={d} locale={locale} />}
           <p>
             <a href={`/${locale}`}>{d.back}</a>
           </p>
