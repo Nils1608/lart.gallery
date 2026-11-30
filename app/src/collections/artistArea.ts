@@ -105,3 +105,47 @@ export const updateOwnWork: Endpoint = {
     return Response.json({ ok: true, id }, { headers: { 'cache-control': 'no-store' } })
   },
 }
+
+/**
+ * Künstlerbereich, Schritt 2 (zweite Scheibe): die Wandfolge des eigenen Raums ordnen.
+ * Der Body nennt alle Blöcke des Raums in der neuen Reihenfolge (Block-IDs). Inhalte bleiben
+ * unverändert; geprüft wird, dass es genau dieselben Blöcke sind.
+ */
+export const reorderOwnRoom: Endpoint = {
+  path: '/kuenstler/raum/reihenfolge',
+  method: 'post',
+  handler: async (req) => {
+    const user = req.user
+    const artistId = ownArtistId(user)
+    if (!user || !isArtist(user) || artistId === undefined)
+      return Response.json({ ok: false, error: 'sign-in' }, { status: 401 })
+    if (!(req.headers.get('content-type') || '').includes('application/json'))
+      return Response.json({ ok: false, error: 'invalid' }, { status: 400 })
+    const body = (await req.json?.().catch(() => null)) as { order?: unknown } | null
+    const order = Array.isArray(body?.order) ? (body!.order as unknown[]) : null
+    if (!order || !order.every((x) => typeof x === 'string'))
+      return Response.json({ ok: false, error: 'invalid' }, { status: 400 })
+
+    const artist = await req.payload
+      .findByID({ collection: 'artists', id: artistId, depth: 0, overrideAccess: false, user })
+      .catch(() => null)
+    if (!artist) return Response.json({ ok: false, error: 'not-found' }, { status: 404 })
+    const room = (artist.room ?? []) as { id?: string | null }[]
+    const ids = room.map((b) => b.id)
+    const same =
+      order.length === ids.length &&
+      new Set(order).size === order.length &&
+      order.every((x) => ids.includes(x as string))
+    if (!same) return Response.json({ ok: false, error: 'invalid' }, { status: 400 })
+
+    const newRoom = (order as string[]).map((id) => room.find((b) => b.id === id))
+    await req.payload.update({
+      collection: 'artists',
+      id: artistId,
+      user,
+      overrideAccess: false,
+      data: { room: newRoom } as never,
+    })
+    return Response.json({ ok: true }, { headers: { 'cache-control': 'no-store' } })
+  },
+}

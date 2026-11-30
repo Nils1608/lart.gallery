@@ -3,7 +3,7 @@ import path from 'node:path'
 import type { Payload } from 'payload'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { createOwnWork, updateOwnWork } from '@/collections/artistArea'
+import { createOwnWork, reorderOwnRoom, updateOwnWork } from '@/collections/artistArea'
 import { validateWorkInput, ALT_MAX, TITLE_MAX } from '@/lib/artistWork'
 import { isArtistUser } from '@/lib/artistUser'
 
@@ -237,5 +237,114 @@ describe('Werk bearbeiten (Künstlerbereich, Schritt 2)', () => {
       overrideAccess: true,
     })
     expect(versions.totalDocs).toBeGreaterThanOrEqual(2)
+  })
+})
+
+describe('Wandfolge ordnen und Verlauf (Schritt 2, zweite Scheibe)', () => {
+  const reorder = (user: unknown, order: unknown) =>
+    (reorderOwnRoom.handler as (req: unknown) => Promise<Response>)({
+      payload,
+      user,
+      headers: new Headers({ 'content-type': 'application/json' }),
+      json: async () => ({ order }),
+    })
+
+  const setRoom = (artist: number, room: unknown[]) =>
+    payload.update({
+      collection: 'artists',
+      id: artist,
+      data: { room } as never,
+      overrideAccess: true,
+    })
+
+  it('ordnet den eigenen Raum neu; die englischen Texte bleiben erhalten', async () => {
+    await setRoom(evaArtist, [
+      { blockType: 'texttafel', kind: 'saaltext', text: 'Eins' },
+      { blockType: 'texttafel', kind: 'saaltext', text: 'Zwei' },
+      { blockType: 'texttafel', kind: 'saaltext', text: 'Drei' },
+    ])
+    const start = await payload.findByID({
+      collection: 'artists',
+      id: evaArtist,
+      depth: 0,
+      overrideAccess: true,
+    })
+    const ids = (start.room as { id: string }[]).map((b) => b.id)
+    // Englische Fassung des ersten Blocks
+    await payload.update({
+      collection: 'artists',
+      id: evaArtist,
+      locale: 'en',
+      data: {
+        room: [
+          { id: ids[0], blockType: 'texttafel', kind: 'saaltext', text: 'One' },
+          { id: ids[1], blockType: 'texttafel', kind: 'saaltext', text: 'Two' },
+          { id: ids[2], blockType: 'texttafel', kind: 'saaltext', text: 'Three' },
+        ],
+      } as never,
+      overrideAccess: true,
+    })
+    const res = await reorder(eva, [ids[2], ids[0], ids[1]])
+    expect(res.status).toBe(200)
+    const de = await payload.findByID({
+      collection: 'artists',
+      id: evaArtist,
+      depth: 0,
+      locale: 'de',
+      overrideAccess: true,
+    })
+    expect((de.room as { text: string }[]).map((b) => b.text)).toEqual(['Drei', 'Eins', 'Zwei'])
+    expect((de.room as { id: string }[]).map((b) => b.id)).toEqual([ids[2], ids[0], ids[1]])
+    const en = await payload.findByID({
+      collection: 'artists',
+      id: evaArtist,
+      depth: 0,
+      locale: 'en',
+      overrideAccess: true,
+    })
+    expect((en.room as { text: string }[]).map((b) => b.text)).toEqual(['Three', 'One', 'Two'])
+  })
+
+  it('lehnt unvollständige oder fremde Reihenfolgen ab; nichts ändert sich', async () => {
+    await setRoom(evaArtist, [{ blockType: 'texttafel', kind: 'saaltext', text: 'Nur einer' }])
+    const before = await payload.findByID({
+      collection: 'artists',
+      id: evaArtist,
+      depth: 0,
+      overrideAccess: true,
+    })
+    const id = (before.room as { id: string }[])[0].id
+    expect((await reorder(eva, [])).status).toBe(400)
+    expect((await reorder(eva, ['unbekannt'])).status).toBe(400)
+    expect((await reorder(eva, [id, id])).status).toBe(400)
+    expect((await reorder(null, [id])).status).toBe(401)
+    const after = await payload.findByID({
+      collection: 'artists',
+      id: evaArtist,
+      depth: 0,
+      overrideAccess: true,
+    })
+    expect(after.room).toEqual(before.room)
+  })
+
+  it('der Verlauf eines Werks zeigt jede Änderung', async () => {
+    const img = await upload(evaArtist)
+    const created = await post(eva, { title: 'V1', year: 2025, altText: 'x', media: img.id })
+    const id = (await created.json()).id as number
+    await (updateOwnWork.handler as (req: unknown) => Promise<Response>)({
+      payload,
+      user: eva,
+      routeParams: { id: String(id) },
+      headers: new Headers({ 'content-type': 'application/json' }),
+      json: async () => ({ title: 'V2', year: 2025, altText: 'x' }),
+    })
+    const versions = await payload.findVersions({
+      collection: 'works',
+      where: { parent: { equals: id } },
+      sort: '-updatedAt',
+      overrideAccess: true,
+      depth: 0,
+    })
+    expect(versions.docs.map((v) => v.version.title)).toEqual(expect.arrayContaining(['V1', 'V2']))
   })
 })

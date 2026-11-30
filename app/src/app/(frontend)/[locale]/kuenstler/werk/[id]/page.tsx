@@ -58,6 +58,19 @@ export default async function EditWork({ params }: P) {
   )
     return body(d.noSuchWork)
 
+  const versions = await payload
+    .findVersions({
+      collection: 'works',
+      where: { parent: { equals: work.id } },
+      sort: '-updatedAt',
+      limit: 20,
+      depth: 0,
+      overrideAccess: false,
+      user,
+    })
+    .then((r) => r.docs)
+    .catch(() => [])
+
   const media = firstImage(work)
   const src = media ? (media.sizes?.w480?.url ?? media.url ?? '') : ''
 
@@ -73,6 +86,27 @@ export default async function EditWork({ params }: P) {
           initial={{ title: work.title, year: work.year ?? null, altText: work.altText }}
           image={{ src, alt: work.altText }}
         />
+        <section aria-labelledby="history-h">
+          <h2 id="history-h">{d.history}</h2>
+          {versions.length === 0 ? (
+            <p>{d.historyEmpty}</p>
+          ) : (
+            <ol className="artist-history">
+              {versions.map((v) => (
+                <li key={v.id}>
+                  {d.historyLead}{' '}
+                  {new Date(v.updatedAt).toLocaleString(locale === 'de' ? 'de-DE' : 'en-GB', {
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                    timeZone: 'Europe/Berlin',
+                  })}
+                  {' — '}
+                  {v.version?.title}
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
         <p>
           <a href={back}>{d.backToWorks}</a>
         </p>

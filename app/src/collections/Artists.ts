@@ -4,6 +4,7 @@ import { APIError } from 'payload'
 import { adminOnly, isAdmin, isTeam, ownArtistId, teamOnly, teamOnlyField } from '@/access/roles'
 import { RoomTextPanel, RoomWork } from '@/blocks/walls'
 import { slugify } from '@/lib/slug'
+import { reorderOwnRoom } from './artistArea'
 
 const readArtists: Access = ({ req }) => {
   if (isTeam(req.user)) return true
@@ -31,6 +32,7 @@ export const Artists: CollectionConfig = {
     group: 'Künstler*innen',
   },
   versions: { drafts: true, maxPerDoc: 50 },
+  endpoints: [reorderOwnRoom],
   access: {
     read: readArtists,
     create: teamOnly,

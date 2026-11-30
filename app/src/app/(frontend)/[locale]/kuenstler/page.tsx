@@ -75,6 +75,11 @@ export default async function ArtistArea({ params }: P) {
             </ul>
           )}
         </section>
+        <p>
+          <a href={`/${locale}/kuenstler/raum`} className="link">
+            <span>{d.orderLink}</span>
+          </a>
+        </p>
         <section aria-labelledby="new-h">
           <h2 id="new-h">{d.newWork}</h2>
           <p>{d.newHint}</p>
