@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import { EditWorkForm } from '@/components/artist/EditWorkForm'
+import { RestoreVersion } from '@/components/artist/RestoreVersion'
 import { Footer } from '@/components/site/Footer'
 import { Header } from '@/components/site/Header'
 import { currentUser, payloadClient } from '@/lib/data'
@@ -111,7 +112,7 @@ export default async function EditWork({ params }: P) {
             <p>{d.historyEmpty}</p>
           ) : (
             <ol className="artist-history">
-              {versions.map((v) => (
+              {versions.map((v, i) => (
                 <li key={v.id}>
                   {d.historyLead}{' '}
                   {new Date(v.updatedAt).toLocaleString(locale === 'de' ? 'de-DE' : 'en-GB', {
@@ -121,6 +122,11 @@ export default async function EditWork({ params }: P) {
                   })}
                   {' — '}
                   {v.version?.title}
+                  {i === 0 ? (
+                    <span className="small muted"> — {d.currentVersion}</span>
+                  ) : (
+                    <RestoreVersion d={d} workId={work.id} versionId={v.id} />
+                  )}
                 </li>
               ))}
             </ol>
