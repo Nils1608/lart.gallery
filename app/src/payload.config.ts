@@ -24,6 +24,7 @@ import { Tags } from './collections/Tags'
 import { Users } from './collections/Users'
 import { Works } from './collections/Works'
 import { email } from './email'
+import { sendDailyMail } from './lib/dailyMail'
 import { Home } from './globals/Home'
 import { Settings } from './globals/Settings'
 import { migrations } from './migrations'
@@ -44,6 +45,27 @@ const useS3 = !!process.env.S3_ENDPOINT
 
 export default buildConfig({
   serverURL: process.env.SERVER_URL || 'http://localhost:3000',
+  // Warteschlange (Konzept „Automatik und Benachrichtigung"): läuft im Server-Prozess.
+  // Zeiten gelten in der Zeitzone des Servers (TZ=Europe/Berlin im Container setzen).
+  jobs: {
+    tasks: [
+      {
+        slug: 'tages-mail',
+        label: 'Tages-Mail ans Team',
+        // Jeden Morgen um 7 Uhr
+        schedule: [{ cron: '0 0 7 * * *', queue: 'tagesgeschaeft' }],
+        handler: async ({ req }) => {
+          const r = await sendDailyMail(req.payload)
+          return { output: { sent: r.sent, skipped: r.skipped ?? null } }
+        },
+      },
+    ],
+    // Prüft jede Minute, ob etwas fällig ist. Abschaltbar für Tests und Befehle (JOBS_AUTORUN=false).
+    autoRun:
+      process.env.JOBS_AUTORUN === 'false'
+        ? []
+        : [{ cron: '0 * * * * *', queue: 'tagesgeschaeft', limit: 10 }],
+  },
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },

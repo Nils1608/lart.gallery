@@ -43,9 +43,16 @@ const HOUR = 3_600_000
  * Zu tun: sortiert nach Dringlichkeit, Überfälliges zuerst. Erledigt: nur, was das Team getan hat;
  * Automatik erscheint als eine Zählzeile.
  */
-export async function loadTodo(payload: Payload, now: Date = new Date()): Promise<TodoView> {
+export async function loadTodo(
+  payload: Payload,
+  now: Date = new Date(),
+  /** Zeitraum für „Erledigt"; Standard: die letzten sieben Tage bis jetzt */
+  doneRange?: { from: Date; to: Date },
+): Promise<TodoView> {
   const overdueBefore = new Date(now.getTime() - OVERDUE_HOURS * HOUR).toISOString()
-  const doneSince = new Date(now.getTime() - DONE_DAYS * 24 * HOUR).toISOString()
+  const doneSince = (
+    doneRange?.from ?? new Date(now.getTime() - DONE_DAYS * 24 * HOUR)
+  ).toISOString()
 
   const [inq, apps, log] = await Promise.all([
     payload.find({
@@ -66,7 +73,12 @@ export async function loadTodo(payload: Payload, now: Date = new Date()): Promis
     }),
     payload.find({
       collection: 'activity-log',
-      where: { createdAt: { greater_than_equal: doneSince } },
+      where: {
+        and: [
+          { createdAt: { greater_than_equal: doneSince } },
+          ...(doneRange ? [{ createdAt: { less_than: doneRange.to.toISOString() } }] : []),
+        ],
+      },
       sort: '-createdAt',
       limit: 500,
       depth: 0,

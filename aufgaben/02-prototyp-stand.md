@@ -88,3 +88,12 @@ Bibliotheken: `@phosphor-icons/react` (Icons), `server-only`, `qrcode` (QR-Codes
 - **Tests:** Server (Reihenfolge, Zusammenführen zweier Geräte, ungültige Eingaben, verborgenes Werk, Rechte, Löschen) und Browser-Abgleich (Zusammenführen, nur Änderungen, offline, anderes Konto, Abmelden).
 - **Noch nicht geprüft:** im Browser mit echter Anmeldung und zwei Geräten; Safari-Verhalten. Ein anderes Gerät sieht Änderungen erst beim nächsten Seitenaufruf (kein Live-Abgleich).
 - **Offen:** Wo sich Besucher*innen nur wegen der Merkliste anmelden können. Es gibt keinen eigenen Anmeldepunkt (Konzept); die Anmeldung steht im Werkschild und bei der Anfrage.
+
+## Tages-Mail (30.11.2026)
+- **Was geht jetzt:** Jeden Morgen um 7 Uhr (Zeitzone des Servers, im Container `TZ=Europe/Berlin`) verschickt die Payload-Warteschlange (Aufgabe `tages-mail`, Migration `warteschlange`) eine Mail an das Team: „Heute zu tun" (Überfälliges zuerst, Verdacht zuletzt) und „Gestern erledigt" (Kalendertag in Berlin, nur Team und Künstler*innen, Automatik als eine Zeile), mit Direktlinks. Der Betreff nennt die Zahl und das Überfällige.
+- **Empfänger*innen:** Admin und Redaktion. Wer als abwesend markiert ist, bekommt sie nicht; sie geht an die Vertretung (wenn diese nicht selbst abwesend ist).
+- **Höchstens einmal pro Tag** (Merker im Speicher von Payload), auch wenn der Server neu startet. Ohne Empfänger*in wird der Tag nicht als erledigt vermerkt.
+- **Kein Versand an leeren Tagen** (nichts zu tun, nichts erledigt, nichts automatisch weitergeleitet). Das habe ich so entschieden; eine „Alles ruhig"-Mail wäre ein Lebenszeichen, aber auch Rauschen.
+- **Testumgebung:** `JOBS_AUTORUN=false` in `deploy/compose.yml`, damit test.lart.gallery nie ans echte Team mailt. Auch in `.env.test` für die Tests.
+- **Tests:** Tageszeitraum über die Zeitumstellung, Vertretung, Inhalt, leer, einmal pro Tag, Lauf über die Warteschlange.
+- **Was fehlt noch:** Mailtext ist Platzhalter (reiner Text, Anrede offen). Die Sofort-Mail bei „Zur Prüfung" und bei überfälligen Fristen ist noch nicht gebaut. Nachfassen nach 48 Stunden und Verkaufsabfrage nach vier Wochen laufen noch nicht. Auf dem echten Server ungeprüft: Läuft der Zeitplan im Docker-Container (eine Instanz, `TZ` gesetzt)?

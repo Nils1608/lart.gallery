@@ -438,7 +438,7 @@ Dazu kommen: Nutzer\*innen (Interessent\*innen und Künstler\*innen) verwalten, 
 - **„Erledigt“ zeigt nur, was das Team selbst entschieden hat.** Was die Automatik erledigt (z. B. Anfragen, die sofort an die Künstler\*in gehen), erscheint als eine einzige Zählzeile („12 Anfragen automatisch weitergeleitet“).
 - **Protokoll:** Jede Entscheidung des Teams (Status einer Anfrage, Prüfung, Bewerbung, Text) wird mit Wer, Wann und Von→Nach gespeichert. Daraus entsteht „Erledigt“. Es dient auch der Nachvollziehbarkeit und später den Beirats-Stimmen.
 - **Anfangs arbeitet nur Nils Dorn im Redaktionsbereich:** „Wer“, Zuweisung von Anfragen und der Filter „Meine“ entfallen vorerst und kommen, wenn das Team wächst.
-- Die **Tages-Mail** zeigt dieselbe Gegenüberstellung („Zu tun“ heute, „Erledigt“ gestern).
+- Die **Tages-Mail** zeigt dieselbe Gegenüberstellung („Zu tun“ heute, „Erledigt“ gestern). Gebaut am 30.11.2026: jeden Morgen um 7 Uhr (Berlin) an das Team; wer abwesend ist, bekommt sie nicht, sie geht an die Vertretung; pro Tag höchstens einmal; an einem Tag ohne etwas zu tun und ohne Erledigtes wird keine Mail verschickt. Die Testumgebung verschickt keine.
 - Gestaltung: Der Admin behält sein Standarddesign; die Ansicht ist ein Block oben auf der Startseite des Admins mit Payload-eigenen Elementen.
 
 **Anfragen und Status** (entschieden): Eine Anfrage durchläuft **Neu → Weitergeleitet → Beantwortet → Verkauft** oder **Abgeschlossen** (kein Kauf). Dazu gibt es **Zur Prüfung** und **Spam**.

@@ -41,6 +41,8 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/lart_live
       SERVER_URL: https://lart.gallery
       TRUST_PROXY: '1'
+      # Zeitpläne (Tages-Mail um 7 Uhr) gelten in der Zeitzone des Servers
+      TZ: Europe/Berlin
     volumes:
       - media_live:/app/media
       - documents_live:/app/documents
@@ -55,6 +57,9 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/lart_test
       SERVER_URL: https://test.lart.gallery
       TRUST_PROXY: '1'
+      TZ: Europe/Berlin
+      # Die Testumgebung verschickt keine Tages-Mail ans echte Team
+      JOBS_AUTORUN: 'false'
     volumes:
       - media_test:/app/media
       - documents_test:/app/documents
