@@ -19,7 +19,7 @@ import { type Locale, t } from '@/lib/i18n'
 import { readSaved, SAVED_EVENT, toggleSaved } from '@/lib/saved'
 import { artistBy } from '@/lib/viewData'
 
-import { DemoArtistArea } from './ArtistArea'
+import { DemoArtistArea, DemoEditWork } from './ArtistArea'
 import { hashPath, hashQuery } from './shims/next-navigation'
 import type { DemoData, DLocale } from './types'
 
@@ -169,6 +169,11 @@ function App() {
   else if (a === 'exhibitions')
     page = chrome('exhibitions', <ExhibitionsPage locale={locale} site={L} now={now} />)
   else if (a === 'saved') page = chrome('saved', <SavedPage L={L} locale={locale} />)
+  else if (a === 'kuenstler' && slug === 'werk' && w)
+    page = chrome(
+      undefined,
+      <DemoEditWork L={L} locale={locale} id={Number(w)} signedIn={signedIn} />,
+    )
   else if (a === 'kuenstler')
     page = chrome(undefined, <DemoArtistArea L={L} locale={locale} signedIn={signedIn} />)
   else if (a && L.pages[a])
