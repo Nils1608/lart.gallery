@@ -7,6 +7,7 @@ import { t } from '@/lib/i18n'
 import type { Img } from '@/lib/media'
 
 import { Sheet } from './Sheet'
+import { Strip } from './Strip'
 import type { RoomData } from './types'
 import { WallView } from './Wall'
 
@@ -228,72 +229,41 @@ export function Room({ data, syncUrl = true }: { data: RoomData; syncUrl?: boole
         {swipeHint && <span className="swipe-hint">{d.swipeHint} ↑</span>}
       </div>
 
-      <div>
-        <div className="room-foot">
-          <button
-            type="button"
-            className="icon-button room-foot__nav"
-            onClick={() => go(-1)}
-            disabled={idx === 0}
-            aria-label={d.prev}
-          >
-            <CaretLeft aria-hidden />
-          </button>
-          <div className="room-label label">
-            {work ? (
-              <button
-                ref={labelBtn}
-                type="button"
-                onClick={() => setSheet((v) => !v)}
-                aria-expanded={sheet}
-              >
-                {inst && (
-                  <span className="kicker" style={{ margin: 0 }}>
-                    {d.installation} {inst.k}/{inst.m}
-                  </span>
-                )}
-                <span>
-                  <span className="label__title">{work.title}</span>
-                  {work.rest ? `, ${work.rest}` : ''}
-                  {wall.kind === 'image' && wall.detail ? ` · ${d.detail}` : ''}
-                </span>
-                <span>
-                  <span className="label__status">
-                    {work.availability === 'verkauft'
-                      ? d.sold
-                      : work.availability === 'unverkaeuflich'
-                        ? d.notForSale
-                        : d.available}
-                  </span>{' '}
-                  · <span className="room-label__more">{sheet ? d.close : d.more}</span>
-                </span>
-              </button>
-            ) : (
-              <span style={{ minHeight: 'var(--tap)' }} />
-            )}
-          </div>
-          <button
-            type="button"
-            className="icon-button room-foot__nav"
-            onClick={() => go(-2)}
-            disabled={idx === n - 1}
-            aria-label={d.next}
-          >
-            <CaretRight aria-hidden />
-          </button>
-        </div>
-        <nav className="thumbs" aria-label={d.works}>
-          {data.walls.map((w, i) => (
+      <div className="room-bottom">
+        <div className="room-label label">
+          {work ? (
             <button
-              key={i}
+              ref={labelBtn}
               type="button"
-              onClick={() => go(i)}
-              aria-current={i === idx ? 'true' : undefined}
-              data-text={w.kind === 'text' ? 'true' : undefined}
-              aria-label={`${i + 1} / ${n}`}
-            />
-          ))}
-        </nav>
+              onClick={() => setSheet((v) => !v)}
+              aria-expanded={sheet}
+            >
+              {inst && (
+                <span className="kicker" style={{ margin: 0 }}>
+                  {d.installation} {inst.k}/{inst.m}
+                </span>
+              )}
+              <span>
+                <span className="label__title">{work.title}</span>
+                {work.rest ? `, ${work.rest}` : ''}
+                {wall.kind === 'image' && wall.detail ? ` · ${d.detail}` : ''}
+              </span>
+              <span>
+                <span className="label__status">
+                  {work.availability === 'verkauft'
+                    ? d.sold
+                    : work.availability === 'unverkaeuflich'
+                      ? d.notForSale
+                      : d.available}
+                </span>{' '}
+                · <span className="room-label__more">{sheet ? d.close : d.more}</span>
+              </span>
+            </button>
+          ) : (
+            <span style={{ minHeight: 'var(--tap)' }} />
+          )}
+        </div>
+        <Strip walls={data.walls} works={data.works} idx={idx} onGo={go} label={d.works} />
       </div>
 
       <Sheet

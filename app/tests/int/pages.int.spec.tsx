@@ -133,7 +133,7 @@ describe('gemeinsame Seiten-Bausteine (Seite und Demo)', () => {
     const clash = [...used].filter((c) => roomClasses.has(c) && !shared.has(c))
     expect(clash).toEqual([])
   })
-  it('Raum: Vor- und Zurück-Knopf gibt es immer (am Handy reicht Wischen nicht, WCAG 2.5.1)', () => {
+  it('Raum: Werkwechsel per Miniatur: eine Schaltfläche je Wand mit Bild und Namen (Wischen allein reicht nicht, WCAG 2.5.1)', () => {
     const wall = (i: number): RoomData['walls'][number] => ({ kind: 'image', work: i, img })
     const data: RoomData = {
       locale: 'de',
@@ -151,8 +151,10 @@ describe('gemeinsame Seiten-Bausteine (Seite und Demo)', () => {
       showThreshold: false,
     }
     const html = renderToStaticMarkup(<Room data={data} syncUrl={false} />)
-    expect(html.match(/room-foot__nav/g)?.length).toBe(2)
-    expect(html).toContain('Nächstes Werk')
-    expect(html).toContain('Vorheriges Werk')
+    expect(html.match(/<nav class="thumbs"/g)?.length).toBe(1)
+    expect(html.match(/class="thumb__box"/g)?.length).toBe(2)
+    expect(html).toContain('aria-label="Eins, 1 / 2"')
+    expect(html).toContain('aria-label="Zwei, 2 / 2"')
+    expect(html).toContain('aria-current="true"')
   })
 })

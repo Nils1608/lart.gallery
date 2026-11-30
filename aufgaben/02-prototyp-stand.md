@@ -30,7 +30,7 @@ Bibliotheken: `@phosphor-icons/react` (Icons), `server-only`, `qrcode` (QR-Codes
 
 1. **Startadresse `/`:** führt zur gemerkten Sprache, sonst zu **Englisch**. Keine Erkennung über Browser oder Standort. Englisch als Standard ist meine Annahme.
 2. **Anfrage ohne Konto:** Das Konzept sagt „angemeldet genügt die Nachricht, sonst einmalig Name, E-Mail und Rolle". Im Prototyp meldet man sich zuerst per Link an und schreibt danach die Nachricht. So wird nichts von einer unbestätigten Adresse verschickt. Einverstanden?
-3. **Geste zum Werkwechsel (OFFEN):** umgesetzt wie im Entwurf: Wischen wechselt das Werk, in verschiebbaren Wänden verschiebt es das Bild. Pfeile zum Werkwechsel gibt es seit dem 29.11.2026 auch am Handy (neben dem Werkschild), vorher nur ab 1024 px; Miniaturen nur am Computer.
+3. **Geste zum Werkwechsel (OFFEN):** umgesetzt wie im Entwurf: Wischen wechselt das Werk, in verschiebbaren Wänden verschiebt es das Bild. Werkwechsel am Handy per Miniaturen (entschieden am 30.11.2026), vorher gab es dort keinen Weg aus verschiebbaren Wänden.
 4. **Video und Ton:** laufen im Prototyp als Datei vom eigenen Server (Feld „Datei, nur bis Bunny Stream eingerichtet ist"). Bunny Stream folgt.
 5. **Filter „Künstlerinnen":** braucht ein Feld pro Profil. Angelegt als „Im Filter ‚Künstlerinnen' zeigen", nur nach Absprache mit der Künstler*in zu setzen.
 6. **Kontaktformular im Profil** fehlt noch (Anfragen laufen über das Werk).
@@ -50,9 +50,9 @@ Bibliotheken: `@phosphor-icons/react` (Icons), `server-only`, `qrcode` (QR-Codes
 
 ## Prüfung in der Tiefe (29.11.2026, Raum und Zoom)
 - **Fehler von mir behoben (Startseite):** Die Klasse der neuen Startseiten-Wand hieß wie die Raumbühne (`.stage`). Dadurch waren im Raum alle Bild- und Gruppenwände leer. Umbenannt in `hero__wall`; ein Test prüft jetzt, dass die Startseite keine Klassen des Raums verwendet.
-- **Gefangen in verschiebbaren Wänden (Handy):** In jeder verschiebbaren Wand (Gruppen, Panoramen, hohe Bilder, im Querformat fast jedes Bild) gab es keinen Weg zum nächsten Werk: Wischen ist dort abgeschaltet, Pfeile und Miniaturen erschienen erst ab 1024 px. Jetzt stehen Vor- und Zurück-Pfeile (44 px) links und rechts vom Werkschild. Das war auch eine Lücke bei WCAG 2.5.1 (Wischen ist eine Pfadgeste und braucht eine Alternative mit einem Tipp).
+- **Gefangen in verschiebbaren Wänden (Handy):** In jeder verschiebbaren Wand (Gruppen, Panoramen, hohe Bilder, im Querformat fast jedes Bild) gab es keinen Weg zum nächsten Werk: Wischen ist dort abgeschaltet, Pfeile und Miniaturen erschienen erst ab 1024 px. Zuerst baute ich dafür Pfeile neben das Werkschild; am 30.11.2026 wurden sie auf Wunsch von Nils Dorn durch Miniaturen ersetzt: eine verschiebbare Reihe mit den echten Bildern unter dem Werkschild (mindestens 44 px Tippfläche, im Querformat rechts neben dem Werkschild). Die Reihe heißt je Wand „Titel, k / n“. Das war auch eine Lücke bei WCAG 2.5.1 (Wischen ist eine Pfadgeste und braucht eine Alternative mit einem Tipp).
 - **Video und Mini-Karte:** Ziehen am Zeitbalken des Videos oder an der Mini-Karte löst keinen Werkwechsel mehr aus.
 - **Tastatur:** Eine verschiebbare Wand ist jetzt per Tab erreichbar (Bereich „Bild verschieben“); dort verschieben die Pfeiltasten das Bild statt das Werk zu wechseln.
-- **Miniaturen am Computer:** Tippfläche 34 × 44 px statt 28 × 18; Kontrast der Balken zum Grund jetzt über 3:1 (vorher fast unsichtbar).
+- **Balken am Computer:** Tippfläche 34 × 44 px statt 28 × 18; Kontrast der Balken zum Grund jetzt über 3:1 (vorher fast unsichtbar).
 - **Geprüft ohne Befund:** leere Wände in vier Größen (320 und 402 Hochformat, 874 × 402 Querformat, 1280), Werkschild und Anmeldung im Blatt (scrollt), Fokus nach Zoom und Werkschild, axe über alle Wände.
 - **Noch nicht geprüft:** echte Touch-Gesten auf einem Gerät (Mini-Karte ziehen, Pinch), Vorladen des nächsten Bildes auf dem echten Server.
