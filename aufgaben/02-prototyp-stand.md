@@ -97,3 +97,11 @@ Bibliotheken: `@phosphor-icons/react` (Icons), `server-only`, `qrcode` (QR-Codes
 - **Testumgebung:** `JOBS_AUTORUN=false` in `deploy/compose.yml`, damit test.lart.gallery nie ans echte Team mailt. Auch in `.env.test` für die Tests.
 - **Tests:** Tageszeitraum über die Zeitumstellung, Vertretung, Inhalt, leer, einmal pro Tag, Lauf über die Warteschlange.
 - **Was fehlt noch:** Mailtext ist Platzhalter (reiner Text, Anrede offen). Die Sofort-Mail bei „Zur Prüfung" und bei überfälligen Fristen ist noch nicht gebaut. Nachfassen nach 48 Stunden und Verkaufsabfrage nach vier Wochen laufen noch nicht. Auf dem echten Server ungeprüft: Läuft der Zeitplan im Docker-Container (eine Instanz, `TZ` gesetzt)?
+
+## Sofort-Mails (30.11.2026)
+- **Zur Prüfung:** Landet eine Anfrage bei „Zur Prüfung" (heute nur Anfragen von Galerist*innen; Spam-Treffer gehen direkt auf „Spam" und lösen keine Mail aus), reiht die Anfrage selbst eine Aufgabe in die Warteschlange ein (`sofort-mail-pruefung`). Die Mail nennt Zahl, Grund und Direktlink, nie den Text der Anfrage. Mehrere Fälle stehen in einer Mail (bis 20 Zeilen, der Rest wird gezählt), zwischen zwei Mails liegen mindestens 15 Minuten; Fälle, die warten müssen, holt die Aufgabe später selbst nach. Jeder Fall wird einmal gemeldet.
+- **Überfällig:** Aufgabe `ueberfaellig-mail`, stündlich von 8 bis 20 Uhr. Dieselbe Definition wie im Admin (weitergeleitet, über 48 Stunden ohne Antwort). Eine Mail für alle neu überfälligen, jede Anfrage einmal. Was in der Tages-Mail schon als überfällig steht, kommt nicht noch einmal. Verdacht „Zur Prüfung" wird nie überfällig.
+- **Ohne Empfänger*in** bleibt ein Fall ungemeldet und wird später nachgeholt.
+- **Migration** `sofort_mail` (neue Aufgabennamen in der Warteschlange). Tests: 9 neue, darunter die Flut mit 25 Fällen.
+- **Spannung zu „Verdacht darf länger liegen":** Die Mail kommt sofort, die Ansicht macht den Fall aber nicht dringend. Das passt zusammen (Bescheid sofort, Entscheidung in Ruhe), sollte aber bewusst so bleiben.
+- **Offen:** Mailtexte sind Platzhalter. Das Nachfassen bei der Künstler*in nach 48 Stunden (Konzept: geht automatisch an die Künstler*in bzw. Vertretung) ist ein eigener Schritt und noch nicht gebaut; die Mail an das Team hier ist nur der Hinweis „überfällig".

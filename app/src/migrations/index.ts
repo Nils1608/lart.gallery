@@ -7,6 +7,7 @@ import * as migration_20261130_050553_altcha_replay from './20261130_050553_altc
 import * as migration_20261130_080724_protokoll from './20261130_080724_protokoll';
 import * as migration_20261130_081849_merkliste_im_konto from './20261130_081849_merkliste_im_konto';
 import * as migration_20261130_084717_warteschlange from './20261130_084717_warteschlange';
+import * as migration_20261130_085508_sofort_mail from './20261130_085508_sofort_mail';
 
 export const migrations = [
   {
@@ -52,6 +53,11 @@ export const migrations = [
   {
     up: migration_20261130_084717_warteschlange.up,
     down: migration_20261130_084717_warteschlange.down,
-    name: '20261130_084717_warteschlange'
+    name: '20261130_084717_warteschlange',
+  },
+  {
+    up: migration_20261130_085508_sofort_mail.up,
+    down: migration_20261130_085508_sofort_mail.down,
+    name: '20261130_085508_sofort_mail'
   },
 ];

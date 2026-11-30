@@ -58,9 +58,21 @@ export const Inquiries: CollectionConfig = {
   hooks: {
     afterChange: [
       async ({ doc, previousDoc, operation, req }) => {
-        // Protokoll: Statuswechsel (beim Anlegen nur „weitergeleitet“, also was von selbst läuft)
         const from = operation === 'update' ? previousDoc?.status : undefined
         if (doc.status === from) return doc
+        // Sofort-Mail ans Team, wenn eine Anfrage „Zur Prüfung" liegt (läuft über die Warteschlange)
+        if (doc.status === 'zur-pruefung') {
+          try {
+            await req.payload.jobs.queue({
+              task: 'sofort-mail-pruefung',
+              input: {},
+              queue: 'tagesgeschaeft',
+            })
+          } catch (err) {
+            req.payload.logger.error({ err }, 'Sofort-Mail konnte nicht eingereiht werden')
+          }
+        }
+        // Protokoll: Statuswechsel (beim Anlegen nur „weitergeleitet“, also was von selbst läuft)
         if (operation === 'create' && doc.status !== 'weitergeleitet') return doc
         await logStatusChange(req, {
           area: 'anfrage',

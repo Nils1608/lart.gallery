@@ -25,6 +25,7 @@ import { Users } from './collections/Users'
 import { Works } from './collections/Works'
 import { email } from './email'
 import { sendDailyMail } from './lib/dailyMail'
+import { notifyOverdue, notifyReview } from './lib/instantMail'
 import { Home } from './globals/Home'
 import { Settings } from './globals/Settings'
 import { migrations } from './migrations'
@@ -57,6 +58,33 @@ export default buildConfig({
         handler: async ({ req }) => {
           const r = await sendDailyMail(req.payload)
           return { output: { sent: r.sent, skipped: r.skipped ?? null } }
+        },
+      },
+      {
+        slug: 'sofort-mail-pruefung',
+        label: 'Sofort-Mail: Anfrage zur Prüfung',
+        // Wird von der Anfrage selbst eingereiht (siehe Inquiries), nicht nach Zeitplan
+        handler: async ({ req }) => {
+          const r = await notifyReview(req.payload)
+          // Wartende Fälle (Mindestabstand zwischen zwei Mails): später noch einmal versuchen
+          if (r.retryAt)
+            await req.payload.jobs.queue({
+              task: 'sofort-mail-pruefung',
+              input: {},
+              queue: 'tagesgeschaeft',
+              waitUntil: r.retryAt,
+            })
+          return { output: { sent: r.sent, cases: r.cases } }
+        },
+      },
+      {
+        slug: 'ueberfaellig-mail',
+        label: 'Sofort-Mail: überfällige Anfragen',
+        // Stündlich von 8 bis 20 Uhr; was nachts überfällig wird, steht in der Tages-Mail um 7 Uhr
+        schedule: [{ cron: '0 0 8-20 * * *', queue: 'tagesgeschaeft' }],
+        handler: async ({ req }) => {
+          const r = await notifyOverdue(req.payload)
+          return { output: { sent: r.sent, cases: r.cases } }
         },
       },
     ],

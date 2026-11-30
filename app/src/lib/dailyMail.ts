@@ -88,7 +88,13 @@ export async function buildDailyMail(
   payload: Payload,
   now: Date = new Date(),
   baseUrl = process.env.SERVER_URL || 'http://localhost:3000',
-): Promise<{ subject: string; text: string; todo: number; done: number } | null> {
+): Promise<{
+  subject: string
+  text: string
+  todo: number
+  done: number
+  overdueIds: string[]
+} | null> {
   const from = berlinDayStart(now, -1)
   const to = berlinDayStart(now, 0)
   const v = await loadTodo(payload, now, { from, to })
@@ -127,7 +133,13 @@ export async function buildDailyMail(
     : v.todo.length
       ? `L'ART: ${v.todo.length} zu tun`
       : "L'ART: nichts offen"
-  return { subject, text: parts.join('\n'), todo: v.todo.length, done: v.done.length }
+  return {
+    subject,
+    text: parts.join('\n'),
+    todo: v.todo.length,
+    done: v.done.length,
+    overdueIds: v.todo.filter((t) => t.overdue && t.area === 'anfrage').map((t) => t.id),
+  }
 }
 
 /**
@@ -148,6 +160,8 @@ export async function sendDailyMail(
   if (!to.length) return { sent: 0, skipped: 'no-recipients' }
 
   await payload.kv.set(key, true)
+  // Was in der Tages-Mail als überfällig steht, braucht keine zweite Mail
+  for (const id of mail.overdueIds) await payload.kv.set(`overdue-mail:${id}`, true)
   let sent = 0
   for (const address of to) {
     try {

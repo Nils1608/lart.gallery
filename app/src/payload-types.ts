@@ -133,6 +133,8 @@ export interface Config {
   jobs: {
     tasks: {
       'tages-mail': TaskTagesMail;
+      'sofort-mail-pruefung': TaskSofortMailPruefung;
+      'ueberfaellig-mail': TaskUeberfaelligMail;
       inline: {
         input: unknown;
         output: unknown;
@@ -743,7 +745,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'tages-mail';
+        taskSlug: 'inline' | 'tages-mail' | 'sofort-mail-pruefung' | 'ueberfaellig-mail';
         taskID: string;
         input?:
           | {
@@ -776,7 +778,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'tages-mail') | null;
+  taskSlug?: ('inline' | 'tages-mail' | 'sofort-mail-pruefung' | 'ueberfaellig-mail') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -1584,6 +1586,22 @@ export interface CollectionsWidget {
  * via the `definition` "TaskTages-mail".
  */
 export interface TaskTagesMail {
+  input?: unknown;
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSofort-mail-pruefung".
+ */
+export interface TaskSofortMailPruefung {
+  input?: unknown;
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskUeberfaellig-mail".
+ */
+export interface TaskUeberfaelligMail {
   input?: unknown;
   output?: unknown;
 }
