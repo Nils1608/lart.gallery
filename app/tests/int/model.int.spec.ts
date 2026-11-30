@@ -374,4 +374,22 @@ describe('Datenmodell und Rollen', () => {
     expect(again.status).toBe(200)
     expect((await payload.count({ collection: 'inquiries' })).totalDocs).toBe(2)
   })
+
+  it('Anfrage: „Kauf" nur bei verfügbaren Werken', async () => {
+    const sold = await work(ids.artistA, { availability: 'verkauft' })
+    const user = { ...ids.interessent, interestRole: 'sammler', name: 'Test' }
+    const send = async (type: string) =>
+      (await inquirySubmit.handler({
+        payload,
+        user,
+        json: async () => ({
+          work: sold.id,
+          message: 'Hallo',
+          interestType: type,
+          startedAt: Date.now() - 10_000,
+        }),
+      } as never)) as Response
+    expect((await send('kauf')).status).toBe(400)
+    expect((await send('leihgabe')).status).toBe(200)
+  })
 })

@@ -227,6 +227,8 @@ function SignInForm({
 }
 
 function InquiryForm({ work, data, d }: { work: RoomWork; data: RoomData; d: Dict }) {
+  // „Kauf" nur bei verfügbaren Werken (verkauft und unverkäuflich: Leihgabe, Ausstellung, Presse, Sonstiges)
+  const canBuy = work.availability === 'verfuegbar'
   const startedAt = useRef(Date.now())
   const [state, setState] = useState<'idle' | 'busy' | 'sent' | 'error' | 'limit' | 'expired'>(
     'idle',
@@ -263,7 +265,13 @@ function InquiryForm({ work, data, d }: { work: RoomWork; data: RoomData; d: Dic
             }),
           })
           setState(
-            res.status === 429 ? 'limit' : res.status === 401 ? 'expired' : res.ok ? 'sent' : 'error',
+            res.status === 429
+              ? 'limit'
+              : res.status === 401
+                ? 'expired'
+                : res.ok
+                  ? 'sent'
+                  : 'error',
           )
         } catch {
           setState('error')
@@ -290,12 +298,14 @@ function InquiryForm({ work, data, d }: { work: RoomWork; data: RoomData; d: Dic
         </>
       )}
       <label htmlFor="iq-type">{d.inquiryType}</label>
-      <select id="iq-type" name="type" defaultValue="kauf">
-        {Object.entries(d.types).map(([k, v]) => (
-          <option key={k} value={k}>
-            {v}
-          </option>
-        ))}
+      <select id="iq-type" name="type" defaultValue={canBuy ? 'kauf' : 'leihgabe'}>
+        {Object.entries(d.types)
+          .filter(([k]) => canBuy || k !== 'kauf')
+          .map(([k, v]) => (
+            <option key={k} value={k}>
+              {v}
+            </option>
+          ))}
       </select>
       <label htmlFor="iq-msg">{d.message}</label>
       <textarea id="iq-msg" name="message" required maxLength={4000} />

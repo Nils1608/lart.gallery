@@ -73,6 +73,9 @@ export const inquirySubmit: Endpoint = {
     if (!work || typeof work.artist !== 'object')
       return Response.json({ ok: false, error: 'invalid' }, { status: 400 })
     const artist = work.artist
+    // „Kauf" gibt es nur bei verfügbaren Werken
+    if (interestType === 'kauf' && work.availability !== 'verfuegbar')
+      return Response.json({ ok: false, error: 'invalid' }, { status: 400 })
 
     const review = spam
       ? 'Spam-Treffer'
