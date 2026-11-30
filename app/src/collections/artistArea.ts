@@ -1,7 +1,7 @@
 import type { Endpoint } from 'payload'
 
 import { isArtist, ownArtistId } from '@/access/roles'
-import { singleWall, validateWorkInput, validateWorkStatus } from '@/lib/artistWork'
+import { singleWall, validateAltEn, validateWorkInput, validateWorkStatus } from '@/lib/artistWork'
 
 /**
  * Künstlerbereich, Schritt 1: ein neues Werk mit Bild anlegen. Nur für angemeldete Künstler*innen.
@@ -82,6 +82,8 @@ export const updateOwnWork: Endpoint = {
     const body = (await req.json?.().catch(() => null)) as Record<string, unknown> | null
     const v = validateWorkInput(body ?? {})
     if (!v.ok) return Response.json({ ok: false, error: v.error }, { status: 400 })
+    const en = validateAltEn(body?.altTextEn)
+    if (!en.ok) return Response.json({ ok: false, error: en.error }, { status: 400 })
     // Preis und Status sind optional; wenn sie fehlen, bleiben sie unverändert
     const hasStatus =
       body && ('availability' in body || 'price' in body || 'priceOnRequest' in body)
@@ -108,6 +110,16 @@ export const updateOwnWork: Endpoint = {
         _status: 'published',
       } as never,
     })
+    if (en.value) {
+      await req.payload.update({
+        collection: 'works',
+        id,
+        locale: 'en',
+        user,
+        overrideAccess: false,
+        data: { altText: en.value } as never,
+      })
+    }
     return Response.json({ ok: true, id }, { headers: { 'cache-control': 'no-store' } })
   },
 }
