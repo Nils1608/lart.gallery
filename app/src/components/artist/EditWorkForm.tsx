@@ -2,13 +2,20 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
-import { validateWorkInput, type WorkInputError } from '@/lib/artistWork'
+import { validateWorkInput, validateWorkStatus, type WorkInputError } from '@/lib/artistWork'
 import type { Dict } from '@/lib/i18n'
 
 type Props = {
   d: Dict['artistArea']
   workId: number
-  initial: { title: string; year: number | null; altText: string }
+  initial: {
+    title: string
+    year: number | null
+    altText: string
+    availability: string
+    priceOnRequest: boolean
+    price: number | null
+  }
   image: { src: string; alt: string }
 }
 
@@ -20,6 +27,9 @@ export function EditWorkForm({ d, workId, initial, image }: Props) {
   const [title, setTitle] = useState(initial.title)
   const [year, setYear] = useState(initial.year ? String(initial.year) : '')
   const [altText, setAltText] = useState(initial.altText)
+  const [availability, setAvailability] = useState(initial.availability)
+  const [priceOnRequest, setPriceOnRequest] = useState(initial.priceOnRequest)
+  const [price, setPrice] = useState(initial.price === null ? '' : String(initial.price))
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle')
   const [message, setMessage] = useState('')
   const router = useRouter()
@@ -36,6 +46,11 @@ export function EditWorkForm({ d, workId, initial, image }: Props) {
       setState('error')
       return setMessage(errors[v.error])
     }
+    const st = validateWorkStatus({ availability, priceOnRequest, price })
+    if (!st.ok) {
+      setState('error')
+      return setMessage(st.error === 'price' ? d.errPrice : d.errAvailability)
+    }
     setState('sending')
     setMessage(d.sending)
     try {
@@ -43,11 +58,13 @@ export function EditWorkForm({ d, workId, initial, image }: Props) {
         method: 'POST',
         credentials: 'include',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(v.value),
+        body: JSON.stringify({ ...v.value, ...st.value }),
       })
       const json = await res.json().catch(() => null)
       if (res.status === 401) return fail(d.errSign)
       if (!res.ok) {
+        if (json?.error === 'price') return fail(d.errPrice)
+        if (json?.error === 'availability') return fail(d.errAvailability)
         if (json?.error && json.error in errors) return fail(errors[json.error as WorkInputError])
         return fail(d.errGeneric)
       }
@@ -104,6 +121,41 @@ export function EditWorkForm({ d, workId, initial, image }: Props) {
             aria-describedby="ew-alt-hint"
           />
         </div>
+        <fieldset className="artist-form__field artist-form__fieldset">
+          <legend>{d.fStatus}</legend>
+          <select
+            id="ew-status"
+            aria-label={d.fStatus}
+            value={availability}
+            onChange={(e) => setAvailability(e.target.value)}
+          >
+            <option value="verfuegbar">{d.statusAvailable}</option>
+            <option value="verkauft">{d.statusSold}</option>
+            <option value="unverkaeuflich">{d.statusUnsaleable}</option>
+          </select>
+          <label className="artist-form__check">
+            <input
+              type="checkbox"
+              checked={priceOnRequest}
+              onChange={(e) => setPriceOnRequest(e.target.checked)}
+            />{' '}
+            {d.fPriceOnRequest}
+          </label>
+          {!priceOnRequest && (
+            <>
+              <label htmlFor="ew-price">{d.fPrice}</label>
+              <input
+                id="ew-price"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                step={1}
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+              />
+            </>
+          )}
+        </fieldset>
         <button type="submit" className="artist-form__submit" disabled={state === 'sending'}>
           {d.saveEdit}
         </button>

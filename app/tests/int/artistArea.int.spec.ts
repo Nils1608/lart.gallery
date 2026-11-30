@@ -348,3 +348,93 @@ describe('Wandfolge ordnen und Verlauf (Schritt 2, zweite Scheibe)', () => {
     expect(versions.docs.map((v) => v.version.title)).toEqual(expect.arrayContaining(['V1', 'V2']))
   })
 })
+
+describe('Preis und Status (Künstlerbereich)', () => {
+  const makeWork = async () => {
+    const img = await upload(evaArtist)
+    const res = await post(eva, { title: 'Preis', year: 2025, altText: 'x', media: img.id })
+    return (await res.json()).id as number
+  }
+  const save = (id: number, body: unknown, user: unknown = eva) =>
+    (updateOwnWork.handler as (req: unknown) => Promise<Response>)({
+      payload,
+      user,
+      routeParams: { id: String(id) },
+      headers: new Headers({ 'content-type': 'application/json' }),
+      json: async () => body,
+    })
+
+  it('speichert Preis und Status; „Preis auf Anfrage" ohne Betrag', async () => {
+    const id = await makeWork()
+    const ok = await save(id, {
+      title: 'Preis',
+      year: 2025,
+      altText: 'x',
+      availability: 'verfuegbar',
+      priceOnRequest: false,
+      price: '1200',
+    })
+    expect(ok.status).toBe(200)
+    let w = await payload.findByID({ collection: 'works', id, depth: 0, overrideAccess: true })
+    expect(w).toMatchObject({ price: 1200, priceOnRequest: false, availability: 'verfuegbar' })
+
+    await save(id, {
+      title: 'Preis',
+      year: 2025,
+      altText: 'x',
+      availability: 'verkauft',
+      priceOnRequest: true,
+      price: '999',
+    })
+    w = await payload.findByID({ collection: 'works', id, depth: 0, overrideAccess: true })
+    expect(w).toMatchObject({ priceOnRequest: true, availability: 'verkauft' })
+    expect(w.price ?? null).toBeNull()
+  })
+
+  it('lehnt ungültigen Preis und unbekannten Status ab; nichts ändert sich', async () => {
+    const id = await makeWork()
+    const base = { title: 'Preis', year: 2025, altText: 'x' }
+    expect(
+      (
+        await save(id, {
+          ...base,
+          availability: 'verfuegbar',
+          priceOnRequest: false,
+          price: '12,5',
+        })
+      ).status,
+    ).toBe(400)
+    expect(
+      (await save(id, { ...base, availability: 'verfuegbar', priceOnRequest: false, price: -3 }))
+        .status,
+    ).toBe(400)
+    expect(
+      await (
+        await save(id, { ...base, availability: 'gestohlen', priceOnRequest: false, price: 10 })
+      ).json(),
+    ).toEqual({ ok: false, error: 'availability' })
+    const w = await payload.findByID({ collection: 'works', id, depth: 0, overrideAccess: true })
+    expect(w.availability).toBe('verfuegbar')
+  })
+
+  it('fremdes Werk: Preis und Status bleiben unverändert (404)', async () => {
+    const img = await upload(otherArtist)
+    const created = await post(other, { title: 'Fremd', year: 2025, altText: 'x', media: img.id })
+    const id = (await created.json()).id as number
+    const res = await save(
+      id,
+      {
+        title: 'Fremd',
+        year: 2025,
+        altText: 'x',
+        availability: 'verkauft',
+        priceOnRequest: false,
+        price: '1',
+      },
+      eva,
+    )
+    expect(res.status).toBe(404)
+    const w = await payload.findByID({ collection: 'works', id, depth: 0, overrideAccess: true })
+    expect(w.availability).toBe('verfuegbar')
+  })
+})

@@ -162,7 +162,11 @@ export function DemoEditWork({
   signedIn: boolean
 }) {
   const d = t(locale).artistArea
+  const artist = L.artists[0]
   const work = L.artists[0]?.works.find((w) => w.id === id)
+  const roomWork = artist
+    ? Object.values(L.rooms[artist.slug!]?.works ?? {}).find((w) => w.id === id)
+    : undefined
   if (!signedIn || !work)
     return (
       <main className="wrap artist-area">
@@ -180,7 +184,14 @@ export function DemoEditWork({
       <EditWorkForm
         d={d}
         workId={work.id}
-        initial={{ title: work.title, year: work.year ?? null, altText: work.img?.alt ?? '' }}
+        initial={{
+          title: work.title,
+          year: work.year ?? null,
+          altText: work.img?.alt ?? '',
+          availability: work.availability,
+          priceOnRequest: roomWork?.priceOnRequest ?? false,
+          price: roomWork?.price ?? null,
+        }}
         image={{ src: work.img?.thumb ?? '', alt: work.img?.alt ?? '' }}
       />
       <p>
