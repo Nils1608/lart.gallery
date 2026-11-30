@@ -52,7 +52,7 @@ export function WorkForm({ d, artistId }: Props) {
       if (!mediaRes.ok || !media?.doc?.id) return fail(d.errFile)
 
       // 2. Werk: legt Titel, Jahr, Beschreibung und das Bild als Einzelwerk an
-      const res = await fetch('/api/kuenstler/werk', {
+      const res = await fetch('/api/works/kuenstler/werk', {
         method: 'POST',
         credentials: 'include',
         headers: { 'content-type': 'application/json' },
