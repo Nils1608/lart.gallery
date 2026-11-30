@@ -72,3 +72,16 @@ export function validateWorkStatus(v: {
     value: { priceOnRequest, price, availability: v.availability as Availability },
   }
 }
+
+/**
+ * Englische Bildbeschreibung (optional). Leer heißt: nichts ändern. Höchstens ALT_MAX Zeichen.
+ */
+export function validateAltEn(
+  v: unknown,
+): { ok: true; value: string | null } | { ok: false; error: 'altTextEn' } {
+  if (v === undefined || v === null) return { ok: true, value: null }
+  if (typeof v !== 'string') return { ok: false, error: 'altTextEn' }
+  const t = v.trim()
+  if (t.length > ALT_MAX) return { ok: false, error: 'altTextEn' }
+  return { ok: true, value: t || null }
+}

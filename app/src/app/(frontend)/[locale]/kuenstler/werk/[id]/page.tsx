@@ -58,6 +58,17 @@ export default async function EditWork({ params }: P) {
   )
     return body(d.noSuchWork)
 
+  const workEn = await payload
+    .findByID({
+      collection: 'works',
+      id: work.id,
+      depth: 0,
+      locale: 'en',
+      overrideAccess: false,
+      user,
+    })
+    .catch(() => null)
+
   const versions = await payload
     .findVersions({
       collection: 'works',
@@ -87,6 +98,7 @@ export default async function EditWork({ params }: P) {
             title: work.title,
             year: work.year ?? null,
             altText: work.altText,
+            altTextEn: workEn?.altText ?? '',
             availability: work.availability,
             priceOnRequest: !!work.priceOnRequest,
             price: work.price ?? null,

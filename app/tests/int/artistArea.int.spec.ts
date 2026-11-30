@@ -438,3 +438,66 @@ describe('Preis und Status (Künstlerbereich)', () => {
     expect(w.availability).toBe('verfuegbar')
   })
 })
+
+describe('Englische Bildbeschreibung (Künstlerbereich)', () => {
+  const save = (id: number, body: unknown, user: unknown = eva) =>
+    (updateOwnWork.handler as (req: unknown) => Promise<Response>)({
+      payload,
+      user,
+      routeParams: { id: String(id) },
+      headers: new Headers({ 'content-type': 'application/json' }),
+      json: async () => body,
+    })
+
+  it('speichert die englische Fassung getrennt; leer lassen ändert nichts', async () => {
+    const img = await upload(evaArtist)
+    const created = await post(eva, {
+      title: 'EN',
+      year: 2025,
+      altText: 'Deutsche Beschreibung',
+      media: img.id,
+    })
+    const id = (await created.json()).id as number
+    const base = { title: 'EN', year: 2025, altText: 'Deutsche Beschreibung' }
+    expect((await save(id, { ...base, altTextEn: 'English description' })).status).toBe(200)
+    const en = await payload.findByID({
+      collection: 'works',
+      id,
+      depth: 0,
+      locale: 'en',
+      overrideAccess: true,
+    })
+    const de = await payload.findByID({
+      collection: 'works',
+      id,
+      depth: 0,
+      locale: 'de',
+      overrideAccess: true,
+    })
+    expect(en.altText).toBe('English description')
+    expect(de.altText).toBe('Deutsche Beschreibung')
+
+    expect((await save(id, { ...base, altText: 'Neue deutsche', altTextEn: '' })).status).toBe(200)
+    const en2 = await payload.findByID({
+      collection: 'works',
+      id,
+      depth: 0,
+      locale: 'en',
+      overrideAccess: true,
+    })
+    expect(en2.altText).toBe('English description')
+  })
+
+  it('zu lange englische Beschreibung: 400', async () => {
+    const img = await upload(evaArtist)
+    const created = await post(eva, { title: 'EN2', year: 2025, altText: 'x', media: img.id })
+    const id = (await created.json()).id as number
+    const res = await save(id, {
+      title: 'EN2',
+      year: 2025,
+      altText: 'x',
+      altTextEn: 'y'.repeat(ALT_MAX + 1),
+    })
+    expect(await res.json()).toEqual({ ok: false, error: 'altTextEn' })
+  })
+})

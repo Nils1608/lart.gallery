@@ -2,7 +2,12 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
-import { validateWorkInput, validateWorkStatus, type WorkInputError } from '@/lib/artistWork'
+import {
+  validateAltEn,
+  validateWorkInput,
+  validateWorkStatus,
+  type WorkInputError,
+} from '@/lib/artistWork'
 import type { Dict } from '@/lib/i18n'
 
 type Props = {
@@ -12,6 +17,7 @@ type Props = {
     title: string
     year: number | null
     altText: string
+    altTextEn: string
     availability: string
     priceOnRequest: boolean
     price: number | null
@@ -27,6 +33,7 @@ export function EditWorkForm({ d, workId, initial, image }: Props) {
   const [title, setTitle] = useState(initial.title)
   const [year, setYear] = useState(initial.year ? String(initial.year) : '')
   const [altText, setAltText] = useState(initial.altText)
+  const [altTextEn, setAltTextEn] = useState(initial.altTextEn)
   const [availability, setAvailability] = useState(initial.availability)
   const [priceOnRequest, setPriceOnRequest] = useState(initial.priceOnRequest)
   const [price, setPrice] = useState(initial.price === null ? '' : String(initial.price))
@@ -46,6 +53,11 @@ export function EditWorkForm({ d, workId, initial, image }: Props) {
       setState('error')
       return setMessage(errors[v.error])
     }
+    const en = validateAltEn(altTextEn)
+    if (!en.ok) {
+      setState('error')
+      return setMessage(d.errAltEn)
+    }
     const st = validateWorkStatus({ availability, priceOnRequest, price })
     if (!st.ok) {
       setState('error')
@@ -58,11 +70,12 @@ export function EditWorkForm({ d, workId, initial, image }: Props) {
         method: 'POST',
         credentials: 'include',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ ...v.value, ...st.value }),
+        body: JSON.stringify({ ...v.value, ...st.value, altTextEn: en.value }),
       })
       const json = await res.json().catch(() => null)
       if (res.status === 401) return fail(d.errSign)
       if (!res.ok) {
+        if (json?.error === 'altTextEn') return fail(d.errAltEn)
         if (json?.error === 'price') return fail(d.errPrice)
         if (json?.error === 'availability') return fail(d.errAvailability)
         if (json?.error && json.error in errors) return fail(errors[json.error as WorkInputError])
@@ -119,6 +132,20 @@ export function EditWorkForm({ d, workId, initial, image }: Props) {
             onChange={(e) => setAltText(e.target.value)}
             required
             aria-describedby="ew-alt-hint"
+          />
+        </div>
+        <div className="artist-form__field">
+          <label htmlFor="ew-alt-en">{d.fAltEn}</label>
+          <span className="artist-form__hint" id="ew-alt-en-hint">
+            {d.fAltEnHint}
+          </span>
+          <textarea
+            id="ew-alt-en"
+            rows={3}
+            maxLength={1000}
+            value={altTextEn}
+            onChange={(e) => setAltTextEn(e.target.value)}
+            aria-describedby="ew-alt-en-hint"
           />
         </div>
         <fieldset className="artist-form__field artist-form__fieldset">

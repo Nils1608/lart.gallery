@@ -188,6 +188,7 @@ export function DemoEditWork({
           title: work.title,
           year: work.year ?? null,
           altText: work.img?.alt ?? '',
+          altTextEn: '',
           availability: work.availability,
           priceOnRequest: roomWork?.priceOnRequest ?? false,
           price: roomWork?.price ?? null,
