@@ -85,3 +85,49 @@ export function validateAltEn(
   if (t.length > ALT_MAX) return { ok: false, error: 'altTextEn' }
   return { ok: true, value: t || null }
 }
+
+export const WALL_KINDS = ['einzelwerk', 'gruppe', 'detail', 'text'] as const
+export type WallKind = (typeof WALL_KINDS)[number]
+export const WALLS_MAX = 50
+export const WALL_TEXT_MAX = 2000
+export type WallInput = {
+  id?: string
+  kind: WallKind
+  mediaId?: number
+  mediaIds?: number[]
+  text?: string
+}
+export type WallsError = 'walls' | 'text' | 'images'
+
+/**
+ * Wände eines Werks prüfen (Form und Server gleich): 1 bis 50 Wände; Einzelwerk und Detail mit
+ * einem Bild; Gruppe mit mindestens zwei Bildern; Text 1 bis 2000 Zeichen.
+ */
+export function validateWalls(
+  input: unknown,
+): { ok: true; value: WallInput[] } | { ok: false; error: WallsError } {
+  if (!Array.isArray(input) || input.length < 1 || input.length > WALLS_MAX)
+    return { ok: false, error: 'walls' }
+  const out: WallInput[] = []
+  for (const raw of input as Record<string, unknown>[]) {
+    const kind = raw?.kind
+    if (typeof kind !== 'string' || !(WALL_KINDS as readonly string[]).includes(kind))
+      return { ok: false, error: 'walls' }
+    const id = typeof raw.id === 'string' && raw.id ? raw.id : undefined
+    if (kind === 'text') {
+      const text = typeof raw.text === 'string' ? raw.text.trim() : ''
+      if (!text || text.length > WALL_TEXT_MAX) return { ok: false, error: 'text' }
+      out.push({ id, kind, text })
+    } else if (kind === 'gruppe') {
+      const ids = Array.isArray(raw.mediaIds) ? raw.mediaIds : []
+      if (ids.length < 2 || !ids.every((x) => Number.isInteger(x) && (x as number) > 0))
+        return { ok: false, error: 'images' }
+      out.push({ id, kind, mediaIds: ids as number[] })
+    } else {
+      const mid = raw.mediaId
+      if (!Number.isInteger(mid) || (mid as number) < 1) return { ok: false, error: 'images' }
+      out.push({ id, kind: kind as 'einzelwerk' | 'detail', mediaId: mid as number })
+    }
+  }
+  return { ok: true, value: out }
+}

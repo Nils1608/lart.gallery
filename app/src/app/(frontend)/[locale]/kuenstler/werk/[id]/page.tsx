@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { EditWorkForm } from '@/components/artist/EditWorkForm'
 import { RestoreVersion } from '@/components/artist/RestoreVersion'
+import { WallsEditor, type WallItem } from '@/components/artist/WallsEditor'
 import { Footer } from '@/components/site/Footer'
 import { Header } from '@/components/site/Header'
 import { currentUser, payloadClient } from '@/lib/data'
@@ -83,6 +84,21 @@ export default async function EditWork({ params }: P) {
     .then((r) => r.docs)
     .catch(() => [])
 
+  const hasMediaWall = (work.walls ?? []).some((w) => w.blockType === 'medien')
+  const wallItems: WallItem[] = (work.walls ?? []).flatMap((w, i) => {
+    if (w.blockType === 'medien') return []
+    const mediaOf = (m: unknown) =>
+      typeof m === 'object' && m && 'id' in m ? Number((m as { id: unknown }).id) : Number(m)
+    const key = `w${i}-${w.id ?? ''}`
+    if (w.blockType === 'text')
+      return { key, id: w.id ?? undefined, kind: 'text', text: w.text ?? '' }
+    if (w.blockType === 'gruppe')
+      return { key, id: w.id ?? undefined, kind: 'gruppe', mediaIds: (w.images ?? []).map(mediaOf) }
+    if (w.blockType === 'detail')
+      return { key, id: w.id ?? undefined, kind: 'detail', mediaId: mediaOf(w.image) }
+    return { key, id: w.id ?? undefined, kind: 'einzelwerk', mediaId: mediaOf(w.image) }
+  })
+
   const media = firstImage(work)
   const src = media ? (media.sizes?.w480?.url ?? media.url ?? '') : ''
 
@@ -106,6 +122,11 @@ export default async function EditWork({ params }: P) {
           }}
           image={{ src, alt: work.altText }}
         />
+        {hasMediaWall ? (
+          <p className="small muted">{d.wallsMediaNote}</p>
+        ) : (
+          <WallsEditor d={d} workId={work.id} altText={work.altText} initial={wallItems} />
+        )}
         <section aria-labelledby="history-h">
           <h2 id="history-h">{d.history}</h2>
           {versions.length === 0 ? (
