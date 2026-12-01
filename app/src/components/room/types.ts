@@ -26,7 +26,10 @@ export type Wall =
   | {
       kind: 'media'
       work: number
+      title?: string
       media: 'video' | 'audio'
+      /** Bunny-Stream-Einbettung (nur Video); enthält keinen Schlüssel */
+      embedUrl?: string | null
       src?: string | null
       poster?: Img | null
       durationSeconds?: number | null

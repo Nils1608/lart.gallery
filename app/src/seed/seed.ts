@@ -14,6 +14,12 @@ import config from '@payload-config'
 
 import { PALETTES, renderDetail, renderJpeg } from './art'
 
+/** Bunny-Stream-Testvideos der Library 827424 (Test 1, Test 2) */
+const BUNNY_TEST_VIDEOS = [
+  '1d7bb55d-d2a8-4c7e-a442-ebb1ae8925fe',
+  '9fb6b961-18ec-46e9-a287-02bb269f9bac',
+] as const
+
 const payload: Payload = await getPayload({ config })
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lart-seed-'))
 const day = 24 * 3600 * 1000
@@ -589,14 +595,18 @@ const wC1 = await work(
     { blockType: 'einzelwerk', image: c1.id },
     { blockType: 'detail', image: c2.id },
     { blockType: 'detail', image: c3.id },
-    { blockType: 'medien', kind: 'video', durationSeconds: 6, poster: c1.id, file: video.id },
+    // Bunny-Stream-Testvideos (öffentliche Einbettung, siehe Medien-Wände)
+    { blockType: 'medien', kind: 'video', bunnyVideoId: BUNNY_TEST_VIDEOS[0], poster: c1.id },
+    { blockType: 'medien', kind: 'video', bunnyVideoId: BUNNY_TEST_VIDEOS[1], poster: c1.id },
     { blockType: 'text', text: ph('Die Skulptur wird für jeden Ort neu ausgerichtet.', '')[0] },
   ],
   [
     { blockType: 'einzelwerk', image: c1.id },
     { blockType: 'detail', image: c2.id },
     { blockType: 'detail', image: c3.id },
-    { blockType: 'medien', kind: 'video', durationSeconds: 6, poster: c1.id, file: video.id },
+    // Bunny-Stream-Testvideos (öffentliche Einbettung, siehe Medien-Wände)
+    { blockType: 'medien', kind: 'video', bunnyVideoId: BUNNY_TEST_VIDEOS[0], poster: c1.id },
+    { blockType: 'medien', kind: 'video', bunnyVideoId: BUNNY_TEST_VIDEOS[1], poster: c1.id },
     { blockType: 'text', text: ph('', 'The sculpture is aligned anew for every place.')[1] },
   ],
 )
