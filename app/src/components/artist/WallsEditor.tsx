@@ -12,6 +12,8 @@ export type WallItem = {
   mediaId?: number
   mediaIds?: number[]
   text?: string
+  mediaKind?: 'video' | 'audio'
+  bunnyVideoId?: string
 }
 
 let nextKey = 0
@@ -85,6 +87,49 @@ export function WallsEditor({
     setMessage('')
   }
 
+  const onPickMedia = async (file: File | undefined) => {
+    if (!file) return
+    if (!file.type.startsWith('video/') && !file.type.startsWith('audio/')) {
+      setState('error')
+      return setMessage(d.errMediaType)
+    }
+    const mediaKind = file.type.startsWith('audio/') ? 'audio' : 'video'
+    setState('sending')
+    setMessage(d.uploadingMedia)
+    try {
+      const res = await fetch(`/api/works/kuenstler/werk/${workId}/medien?kind=${mediaKind}`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'content-type': file.type,
+          'x-video-title': encodeURIComponent(file.name.slice(0, 200)),
+        },
+        body: file,
+      })
+      const json = await res.json().catch(() => null)
+      if (!res.ok || !json?.wall?.bunnyVideoId) {
+        setState('error')
+        return setMessage(res.status === 401 ? d.errSign : d.errMedia)
+      }
+      // Der Server hat die Wand schon angehängt; hier wird sie nur übernommen
+      setItems((x) => [
+        ...x,
+        {
+          key: newKey(),
+          id: json.wall.id ?? undefined,
+          kind: 'medien',
+          mediaKind,
+          bunnyVideoId: json.wall.bunnyVideoId,
+        },
+      ])
+      setState('done')
+      setMessage('')
+    } catch {
+      setState('error')
+      setMessage(d.errMedia)
+    }
+  }
+
   const save = async () => {
     const payload: WallInput[] = items.map((w) => ({
       id: w.id,
@@ -92,6 +137,8 @@ export function WallsEditor({
       mediaId: w.mediaId,
       mediaIds: w.mediaIds,
       text: w.text,
+      mediaKind: w.mediaKind,
+      bunnyVideoId: w.bunnyVideoId,
     }))
     const v = validateWalls(payload)
     if (!v.ok) {
@@ -124,6 +171,7 @@ export function WallsEditor({
     if (w.kind === 'einzelwerk') return d.wallSingle
     if (w.kind === 'gruppe') return `${d.wallGroup} (${w.mediaIds?.length ?? 0} ${d.imagesCount})`
     if (w.kind === 'detail') return d.wallDetail
+    if (w.kind === 'medien') return w.mediaKind === 'audio' ? d.mediaAudio : d.mediaVideo
     return `${d.wallText}: ${(w.text ?? '').slice(0, 40) || '—'}`
   }
 
@@ -212,6 +260,14 @@ export function WallsEditor({
         <button type="button" className="link link--plain" onClick={() => add('detail')}>
           <span>{d.addDetail}</span>
         </button>
+        <label className="walls-editor__file">
+          <span>{d.addMedia}</span>
+          <input
+            type="file"
+            accept="video/*,audio/*"
+            onChange={(e) => onPickMedia(e.target.files?.[0])}
+          />
+        </label>
       </div>
       <button
         type="button"

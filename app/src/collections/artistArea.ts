@@ -7,7 +7,9 @@ import {
   validateWalls,
   validateWorkInput,
   validateWorkStatus,
+  WALLS_MAX,
 } from '@/lib/artistWork'
+import { createBunnyVideo, deleteBunnyVideo, uploadBunnyVideo } from '@/lib/bunnyStream'
 
 /**
  * Künstlerbereich, Schritt 1: ein neues Werk mit Bild anlegen. Nur für angemeldete Künstler*innen.
@@ -255,11 +257,15 @@ export const updateOwnWalls: Endpoint = {
       .catch(() => null)
     if (!work || Number(work.artist) !== Number(artistId))
       return Response.json({ ok: false, error: 'not-found' }, { status: 404 })
-    // Medien-Wände (Video, Ton) sind noch nicht freigegeben; sie dürfen nicht verloren gehen
-    const hasMediaWall = ((work.walls ?? []) as { blockType?: string }[]).some(
-      (w) => w.blockType === 'medien',
+    // Medien-Wände dürfen nur mit einer bereits vorhandenen Bunny-ID stehen bleiben oder entfernt werden.
+    // Neue Video- oder Ton-Wände entstehen ausschließlich über den Upload-Endpunkt.
+    const knownVideoIds = new Set(
+      ((work.walls ?? []) as { blockType?: string; bunnyVideoId?: string | null }[])
+        .filter((w) => w.blockType === 'medien' && w.bunnyVideoId)
+        .map((w) => w.bunnyVideoId as string),
     )
-    if (hasMediaWall) return Response.json({ ok: false, error: 'media-walls' }, { status: 409 })
+    if (v.value.some((w) => w.kind === 'medien' && !knownVideoIds.has(w.bunnyVideoId ?? '')))
+      return Response.json({ ok: false, error: 'walls' }, { status: 400 })
 
     // Jedes Bild muss der Künstlerin gehören; sonst wird nichts gespeichert
     const mediaIds = v.value.flatMap((w) =>
@@ -282,6 +288,8 @@ export const updateOwnWalls: Endpoint = {
     const blocks = v.value.map((w) => {
       const base = w.id ? { id: w.id } : {}
       if (w.kind === 'text') return { ...base, blockType: 'text', text: w.text }
+      if (w.kind === 'medien')
+        return { ...base, blockType: 'medien', kind: w.mediaKind, bunnyVideoId: w.bunnyVideoId }
       if (w.kind === 'gruppe') return { ...base, blockType: 'gruppe', images: w.mediaIds }
       return { ...base, blockType: w.kind, image: w.mediaId }
     })
@@ -293,5 +301,93 @@ export const updateOwnWalls: Endpoint = {
       data: { walls: blocks, _status: 'published' } as never,
     })
     return Response.json({ ok: true, id }, { headers: { 'cache-control': 'no-store' } })
+  },
+}
+
+/** Obergrenze für eine Video- oder Tondatei in Byte. Vorschlag (1 GB), noch nicht von Nils bestätigt. */
+export const MEDIA_UPLOAD_MAX_BYTES = 1024 * 1024 * 1024
+
+function decodeTitle(raw: string | null): string {
+  try {
+    return (raw ? decodeURIComponent(raw) : '').trim().slice(0, 200)
+  } catch {
+    return ''
+  }
+}
+
+/**
+ * Künstlerbereich: Video oder Ton zu einem Werk hochladen. Der Server legt das Video bei Bunny an,
+ * streamt die Datei hinein und hängt die Medien-Wand an. Scheitert ein Schritt, wird das
+ * angelegte Bunny-Video wieder gelöscht. Der Schlüssel verlässt den Server nie.
+ * Body: rohe Datei (Content-Type video/* oder audio/*), Art per ?kind=video|audio, Titel im Header x-video-title.
+ */
+export const uploadOwnMediaWall: Endpoint = {
+  path: '/kuenstler/werk/:id/medien',
+  method: 'post',
+  handler: async (req) => {
+    const user = req.user
+    const artistId = ownArtistId(user)
+    if (!user || !isArtist(user) || artistId === undefined)
+      return Response.json({ ok: false, error: 'sign-in' }, { status: 401 })
+    const id = Number(req.routeParams?.id)
+    if (!Number.isInteger(id) || id < 1)
+      return Response.json({ ok: false, error: 'not-found' }, { status: 404 })
+
+    const url = new URL(req.url ?? '', 'http://localhost')
+    const kind = url.searchParams.get('kind')
+    if (kind !== 'video' && kind !== 'audio')
+      return Response.json({ ok: false, error: 'invalid' }, { status: 400 })
+    const type = req.headers.get('content-type') ?? ''
+    if (!type.startsWith('video/') && !type.startsWith('audio/'))
+      return Response.json({ ok: false, error: 'media-type' }, { status: 415 })
+    const length = Number(req.headers.get('content-length'))
+    if (!Number.isInteger(length) || length < 1)
+      return Response.json({ ok: false, error: 'invalid' }, { status: 400 })
+    if (length > MEDIA_UPLOAD_MAX_BYTES)
+      return Response.json({ ok: false, error: 'too-large' }, { status: 413 })
+    if (!req.body) return Response.json({ ok: false, error: 'invalid' }, { status: 400 })
+
+    const work = await req.payload
+      .findByID({ collection: 'works', id, depth: 0, overrideAccess: false, user })
+      .catch(() => null)
+    if (!work || Number(work.artist) !== Number(artistId))
+      return Response.json({ ok: false, error: 'not-found' }, { status: 404 })
+    if ((work.walls ?? []).length >= WALLS_MAX)
+      return Response.json({ ok: false, error: 'walls' }, { status: 400 })
+
+    const title = decodeTitle(req.headers.get('x-video-title')) || 'Medien'
+    let videoId: string
+    try {
+      videoId = await createBunnyVideo(title)
+    } catch {
+      return Response.json({ ok: false, error: 'bunny' }, { status: 502 })
+    }
+    try {
+      await uploadBunnyVideo(videoId, req.body)
+    } catch {
+      await deleteBunnyVideo(videoId).catch(() => undefined)
+      return Response.json({ ok: false, error: 'bunny' }, { status: 502 })
+    }
+    try {
+      const updated = await req.payload.update({
+        collection: 'works',
+        id,
+        user,
+        overrideAccess: false,
+        depth: 0,
+        data: {
+          walls: [...(work.walls ?? []), { blockType: 'medien', kind, bunnyVideoId: videoId }],
+          _status: 'published',
+        } as never,
+      })
+      const last = (updated.walls ?? []).at(-1) as { id?: string | null } | undefined
+      return Response.json(
+        { ok: true, wall: { id: last?.id ?? null, kind, bunnyVideoId: videoId } },
+        { headers: { 'cache-control': 'no-store' } },
+      )
+    } catch {
+      await deleteBunnyVideo(videoId).catch(() => undefined)
+      return Response.json({ ok: false, error: 'save' }, { status: 500 })
+    }
   },
 }
