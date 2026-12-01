@@ -1,7 +1,13 @@
 import type { Endpoint } from 'payload'
 
 import { isArtist, ownArtistId } from '@/access/roles'
-import { singleWall, validateAltEn, validateWorkInput, validateWorkStatus } from '@/lib/artistWork'
+import {
+  singleWall,
+  validateAltEn,
+  validateWalls,
+  validateWorkInput,
+  validateWorkStatus,
+} from '@/lib/artistWork'
 
 /**
  * Künstlerbereich, Schritt 1: ein neues Werk mit Bild anlegen. Nur für angemeldete Künstler*innen.
@@ -217,6 +223,74 @@ export const restoreOwnWorkVersion: Endpoint = {
       user,
       overrideAccess: false,
       data: { _status: 'published' } as never,
+    })
+    return Response.json({ ok: true, id }, { headers: { 'cache-control': 'no-store' } })
+  },
+}
+
+/**
+ * Künstlerbereich: die Wände eines eigenen Werks ordnen, hinzufügen und entfernen
+ * (Einzelwerk, Gruppe, Detail, Text). Jedes Bild muss der Künstlerin gehören (Zugriffsregel der
+ * Medien-Sammlung). Medien (Video, Ton) gehören nicht hierher: Bunny Stream ist noch nicht entschieden.
+ */
+export const updateOwnWalls: Endpoint = {
+  path: '/kuenstler/werk/:id/wande',
+  method: 'post',
+  handler: async (req) => {
+    const user = req.user
+    const artistId = ownArtistId(user)
+    if (!user || !isArtist(user) || artistId === undefined)
+      return Response.json({ ok: false, error: 'sign-in' }, { status: 401 })
+    if (!(req.headers.get('content-type') || '').includes('application/json'))
+      return Response.json({ ok: false, error: 'invalid' }, { status: 400 })
+    const id = Number(req.routeParams?.id)
+    if (!Number.isInteger(id) || id < 1)
+      return Response.json({ ok: false, error: 'not-found' }, { status: 404 })
+    const body = (await req.json?.().catch(() => null)) as { walls?: unknown } | null
+    const v = validateWalls(body?.walls)
+    if (!v.ok) return Response.json({ ok: false, error: v.error }, { status: 400 })
+
+    const work = await req.payload
+      .findByID({ collection: 'works', id, depth: 0, overrideAccess: false, user })
+      .catch(() => null)
+    if (!work || Number(work.artist) !== Number(artistId))
+      return Response.json({ ok: false, error: 'not-found' }, { status: 404 })
+    // Medien-Wände (Video, Ton) sind noch nicht freigegeben; sie dürfen nicht verloren gehen
+    const hasMediaWall = ((work.walls ?? []) as { blockType?: string }[]).some(
+      (w) => w.blockType === 'medien',
+    )
+    if (hasMediaWall) return Response.json({ ok: false, error: 'media-walls' }, { status: 409 })
+
+    // Jedes Bild muss der Künstlerin gehören; sonst wird nichts gespeichert
+    const mediaIds = v.value.flatMap((w) =>
+      w.kind === 'gruppe' ? (w.mediaIds ?? []) : w.mediaId ? [w.mediaId] : [],
+    )
+    for (const mid of [...new Set(mediaIds)]) {
+      // Medien sind öffentlich lesbar; geprüft wird deshalb die Zuordnung zur Künstlerin
+      const media = await req.payload
+        .findByID({ collection: 'media', id: mid, depth: 0, overrideAccess: true })
+        .catch(() => null)
+      const mediaArtist = media
+        ? typeof media.artist === 'object'
+          ? media.artist?.id
+          : media.artist
+        : null
+      if (!media || Number(mediaArtist) !== Number(artistId))
+        return Response.json({ ok: false, error: 'images' }, { status: 400 })
+    }
+
+    const blocks = v.value.map((w) => {
+      const base = w.id ? { id: w.id } : {}
+      if (w.kind === 'text') return { ...base, blockType: 'text', text: w.text }
+      if (w.kind === 'gruppe') return { ...base, blockType: 'gruppe', images: w.mediaIds }
+      return { ...base, blockType: w.kind, image: w.mediaId }
+    })
+    await req.payload.update({
+      collection: 'works',
+      id,
+      user,
+      overrideAccess: false,
+      data: { walls: blocks, _status: 'published' } as never,
     })
     return Response.json({ ok: true, id }, { headers: { 'cache-control': 'no-store' } })
   },

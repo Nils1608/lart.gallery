@@ -7,6 +7,7 @@ import {
   createOwnWork,
   reorderOwnRoom,
   restoreOwnWorkVersion,
+  updateOwnWalls,
   updateOwnWork,
 } from '@/collections/artistArea'
 import { validateWorkInput, ALT_MAX, TITLE_MAX } from '@/lib/artistWork'
@@ -566,3 +567,84 @@ describe('Frühere Fassung wiederherstellen', () => {
     expect(w.title).toBe('Otto')
   })
 })
+
+describe('Wände eines Werks (Gruppe, Detail, Text)', () => {
+  const saveWalls = (user: unknown, id: number, walls: unknown) =>
+    (updateOwnWalls.handler as (req: unknown) => Promise<Response>)({
+      payload,
+      user,
+      routeParams: { id: String(id) },
+      headers: new Headers({ 'content-type': 'application/json' }),
+      json: async () => ({ walls }),
+    })
+  const newWork = async () => {
+    const img = await upload(evaArtist)
+    const res = await post(eva, { title: 'Wände', year: 2025, altText: 'x', media: img.id })
+    return { id: (await res.json()).id as number, first: img.id as number }
+  }
+
+  it('speichert Einzelwerk, Text, Gruppe und Detail in der gewählten Reihenfolge', async () => {
+    const { id, first } = await newWork()
+    const a = await upload(evaArtist)
+    const b = await upload(evaArtist)
+    const c = await upload(evaArtist)
+    const res = await saveWalls(eva, id, [
+      { kind: 'text', text: 'Einleitung' },
+      { kind: 'gruppe', mediaIds: [Number(a.id), Number(b.id)] },
+      { kind: 'detail', mediaId: Number(c.id) },
+      { kind: 'einzelwerk', mediaId: first },
+    ])
+    expect(res.status).toBe(200)
+    const w = await payload.findByID({ collection: 'works', id, depth: 0, overrideAccess: true })
+    const walls = w.walls as {
+      blockType: string
+      text?: string
+      images?: unknown[]
+      image?: unknown
+    }[]
+    expect(walls.map((x) => x.blockType)).toEqual(['text', 'gruppe', 'detail', 'einzelwerk'])
+    expect(walls[0].text).toBe('Einleitung')
+    expect(walls[1].images).toHaveLength(2)
+    expect(w._status).toBe('published')
+  })
+
+  it('fremdes Bild, Gruppe mit einem Bild und leerer Text werden abgelehnt', async () => {
+    const { id } = await newWork()
+    const foreign = await upload(otherArtist)
+    expect(
+      (await saveWalls(eva, id, [{ kind: 'detail', mediaId: Number(foreign.id) }])).status,
+    ).toBe(400)
+    const own = await upload(evaArtist)
+    expect(
+      (await saveWalls(eva, id, [{ kind: 'gruppe', mediaIds: [Number(own.id)] }])).status,
+    ).toBe(400)
+    expect((await saveWalls(eva, id, [{ kind: 'text', text: '   ' }])).status).toBe(400)
+  })
+
+  it('Medien-Wände bleiben unangetastet (409), fremde Werke 404', async () => {
+    const { id, first } = await newWork()
+    await payload.update({
+      collection: 'works',
+      id,
+      data: {
+        walls: [
+          { blockType: 'medien', kind: 'video' },
+          { blockType: 'einzelwerk', image: first },
+        ],
+      } as never,
+      overrideAccess: true,
+    })
+    expect((await saveWalls(eva, id, [{ kind: 'text', text: 'x' }])).status).toBe(409)
+    const w = await payload.findByID({ collection: 'works', id, depth: 0, overrideAccess: true })
+    expect((w.walls as { blockType: string }[])[0].blockType).toBe('medien')
+
+    const other = await newWork2()
+    expect((await saveWalls(eva, other, [{ kind: 'text', text: 'x' }])).status).toBe(404)
+  })
+})
+
+async function newWork2() {
+  const img = await upload(otherArtist)
+  const res = await post(other, { title: 'Fremd2', year: 2025, altText: 'x', media: img.id })
+  return (await res.json()).id as number
+}
