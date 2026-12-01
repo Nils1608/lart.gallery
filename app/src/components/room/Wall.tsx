@@ -89,7 +89,9 @@ export function WallView({
   const imgs = wall.kind === 'image' ? [wall.img] : wall.kind === 'group' ? wall.imgs : []
   const ratios = imgs.map((i) => i.width / i.height)
   const fit =
-    area && imgs.length ? fitWall(ratios, GAP, area, minScale, wall.kind === 'group', extremeRatio) : null
+    area && imgs.length
+      ? fitWall(ratios, GAP, area, minScale, wall.kind === 'group', extremeRatio)
+      : null
   const scroll = !!fit?.scroll
 
   useEffect(() => {
@@ -250,7 +252,16 @@ function MediaWall({
     <div ref={areaRef} className="wall-area">
       <div className="wall-media">
         {wall.media === 'video' ? (
-          wall.src ? (
+          wall.embedUrl ? (
+            // Kein Autostart; Ton und Bewegung starten nur auf Wunsch der Besucher*in
+            <iframe
+              src={wall.embedUrl}
+              title={wall.title ?? 'Video'}
+              loading="lazy"
+              allow="fullscreen; picture-in-picture"
+              allowFullScreen
+            />
+          ) : wall.src ? (
             <video
               controls
               preload="metadata"

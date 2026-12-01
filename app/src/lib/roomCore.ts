@@ -2,6 +2,7 @@ import type { RoomData, RoomWork, Wall } from '@/components/room/types'
 import type { Artist, Document, Work } from '@/payload-types'
 
 import type { Locale } from './i18n'
+import { bunnyEmbedUrl } from './bunnyStream'
 import { labelParts } from './labels'
 import { toImg } from './media'
 
@@ -72,7 +73,13 @@ export function roomCore(
         walls.push({
           kind: 'media',
           work: w.id,
+          title: w.title,
           media: wall.kind,
+          embedUrl: wall.bunnyVideoId
+            ? bunnyEmbedUrl(wall.bunnyVideoId, {
+                BUNNY_STREAM_LIBRARY_ID: process.env.NEXT_PUBLIC_BUNNY_STREAM_LIBRARY_ID,
+              })
+            : null,
           src: typeof file === 'object' && file ? file.url : null,
           poster: typeof wall.poster === 'object' ? toImg(wall.poster) : null,
           durationSeconds: wall.durationSeconds,
