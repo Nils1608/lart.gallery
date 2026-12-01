@@ -1,4 +1,10 @@
-import { createOwnWork, restoreOwnWorkVersion, updateOwnWalls, updateOwnWork } from './artistArea'
+import {
+  createOwnWork,
+  restoreOwnWorkVersion,
+  updateOwnWalls,
+  updateOwnWork,
+  uploadOwnMediaWall,
+} from './artistArea'
 import type { CollectionConfig, FieldAccess } from 'payload'
 
 import {
@@ -25,7 +31,13 @@ export const Works: CollectionConfig = {
     group: 'Künstler*innen',
   },
   versions: { drafts: true, maxPerDoc: 50 },
-  endpoints: [createOwnWork, updateOwnWork, restoreOwnWorkVersion, updateOwnWalls],
+  endpoints: [
+    createOwnWork,
+    updateOwnWork,
+    restoreOwnWorkVersion,
+    updateOwnWalls,
+    uploadOwnMediaWall,
+  ],
   access: {
     read: ownedByArtist('artist', {
       publicWhere: {

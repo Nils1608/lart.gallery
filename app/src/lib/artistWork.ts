@@ -86,7 +86,8 @@ export function validateAltEn(
   return { ok: true, value: t || null }
 }
 
-export const WALL_KINDS = ['einzelwerk', 'gruppe', 'detail', 'text'] as const
+export const WALL_KINDS = ['einzelwerk', 'gruppe', 'detail', 'text', 'medien'] as const
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 export type WallKind = (typeof WALL_KINDS)[number]
 export const WALLS_MAX = 50
 export const WALL_TEXT_MAX = 2000
@@ -96,6 +97,8 @@ export type WallInput = {
   mediaId?: number
   mediaIds?: number[]
   text?: string
+  mediaKind?: 'video' | 'audio'
+  bunnyVideoId?: string
 }
 export type WallsError = 'walls' | 'text' | 'images'
 
@@ -114,6 +117,15 @@ export function validateWalls(
     if (typeof kind !== 'string' || !(WALL_KINDS as readonly string[]).includes(kind))
       return { ok: false, error: 'walls' }
     const id = typeof raw.id === 'string' && raw.id ? raw.id : undefined
+    if (kind === 'medien') {
+      // Neue Video- oder Ton-Wände entstehen nur über den Upload; hier zählt, ob die ID bekannt ist (Server prüft das)
+      const bunnyVideoId = typeof raw.bunnyVideoId === 'string' ? raw.bunnyVideoId : ''
+      const mediaKind = raw.mediaKind
+      if (!UUID.test(bunnyVideoId) || (mediaKind !== 'video' && mediaKind !== 'audio'))
+        return { ok: false, error: 'walls' }
+      out.push({ id, kind, mediaKind, bunnyVideoId })
+      continue
+    }
     if (kind === 'text') {
       const text = typeof raw.text === 'string' ? raw.text.trim() : ''
       if (!text || text.length > WALL_TEXT_MAX) return { ok: false, error: 'text' }

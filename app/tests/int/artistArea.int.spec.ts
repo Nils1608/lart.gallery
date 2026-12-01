@@ -1,7 +1,7 @@
 import path from 'node:path'
 
 import type { Payload } from 'payload'
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
   createOwnWork,
@@ -14,6 +14,7 @@ import { validateWorkInput, ALT_MAX, TITLE_MAX } from '@/lib/artistWork'
 import { isArtistUser } from '@/lib/artistUser'
 
 import { resetDb, testPayload } from './helpers'
+import { MEDIA_UPLOAD_MAX_BYTES, uploadOwnMediaWall } from '@/collections/artistArea'
 
 let payload: Payload
 let eva: any
@@ -621,25 +622,147 @@ describe('Wände eines Werks (Gruppe, Detail, Text)', () => {
     expect((await saveWalls(eva, id, [{ kind: 'text', text: '   ' }])).status).toBe(400)
   })
 
-  it('Medien-Wände bleiben unangetastet (409), fremde Werke 404', async () => {
+  it('Medien-Wände: bekannte Bunny-IDs bleiben, unbekannte werden abgelehnt, fremde Werke 404', async () => {
     const { id, first } = await newWork()
+    const videoId = 'a1b2c3d4-0000-4000-8000-000000000001'
     await payload.update({
       collection: 'works',
       id,
       data: {
         walls: [
-          { blockType: 'medien', kind: 'video' },
+          { blockType: 'medien', kind: 'video', bunnyVideoId: videoId },
           { blockType: 'einzelwerk', image: first },
         ],
       } as never,
       overrideAccess: true,
     })
-    expect((await saveWalls(eva, id, [{ kind: 'text', text: 'x' }])).status).toBe(409)
+    const unknown = 'ffffffff-0000-4000-8000-000000000009'
+    expect(
+      (await saveWalls(eva, id, [{ kind: 'medien', mediaKind: 'video', bunnyVideoId: unknown }]))
+        .status,
+    ).toBe(400)
+    expect(
+      (
+        await saveWalls(eva, id, [
+          { kind: 'medien', mediaKind: 'video', bunnyVideoId: videoId },
+          { kind: 'text', text: 'x' },
+        ])
+      ).status,
+    ).toBe(200)
     const w = await payload.findByID({ collection: 'works', id, depth: 0, overrideAccess: true })
-    expect((w.walls as { blockType: string }[])[0].blockType).toBe('medien')
-
+    expect((w.walls as { blockType: string; bunnyVideoId?: string }[])[0]).toMatchObject({
+      blockType: 'medien',
+      bunnyVideoId: videoId,
+    })
     const other = await newWork2()
     expect((await saveWalls(eva, other, [{ kind: 'text', text: 'x' }])).status).toBe(404)
+  })
+
+  describe('Video-Upload zu Bunny Stream', () => {
+    const guid = 'a1b2c3d4-0000-4000-8000-000000000001'
+    const upload = (
+      user: unknown,
+      id: number,
+      opts: { kind?: string; type?: string; length?: string; body?: Uint8Array } = {},
+    ) =>
+      (uploadOwnMediaWall.handler as (req: unknown) => Promise<Response>)({
+        payload,
+        user,
+        routeParams: { id: String(id) },
+        url: `http://localhost/api/works/kuenstler/werk/${id}/medien?kind=${opts.kind ?? 'video'}`,
+        headers: new Headers({
+          'content-type': opts.type ?? 'video/mp4',
+          'content-length': opts.length ?? '3',
+          'x-video-title': encodeURIComponent('Film'),
+        }),
+        body: opts.body ?? new Uint8Array([1, 2, 3]),
+      })
+    const stubBunny = (failPut = false) => {
+      const calls: string[] = []
+      vi.stubEnv('BUNNY_STREAM_LIBRARY_ID', '827424')
+      vi.stubEnv('BUNNY_STREAM_API_KEY', 'test-key')
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async (url: string, init: RequestInit) => {
+          calls.push(`${init.method} ${url}`)
+          if (init.method === 'POST') return new Response(JSON.stringify({ guid }), { status: 200 })
+          if (init.method === 'PUT') return new Response(null, { status: failPut ? 500 : 200 })
+          return new Response(null, { status: 200 })
+        }),
+      )
+      return calls
+    }
+    const cleanup = () => {
+      vi.unstubAllGlobals()
+      vi.unstubAllEnvs()
+    }
+
+    it('legt das Video an, lädt hoch und hängt die Medien-Wand an', async () => {
+      const calls = stubBunny()
+      try {
+        const { id } = await newWork()
+        const res = await upload(eva, id)
+        expect(res.status).toBe(200)
+        expect(calls).toEqual([
+          'POST https://video.bunnycdn.com/library/827424/videos',
+          `PUT https://video.bunnycdn.com/library/827424/videos/${guid}`,
+        ])
+        expect((await res.json()).wall).toMatchObject({ kind: 'video', bunnyVideoId: guid })
+        const w = await payload.findByID({
+          collection: 'works',
+          id,
+          depth: 0,
+          overrideAccess: true,
+        })
+        const walls = w.walls as { blockType: string; bunnyVideoId?: string }[]
+        expect(walls.at(-1)).toMatchObject({ blockType: 'medien', bunnyVideoId: guid })
+      } finally {
+        cleanup()
+      }
+    })
+
+    it('bei fehlgeschlagenem Upload wird das Bunny-Video wieder gelöscht', async () => {
+      const calls = stubBunny(true)
+      try {
+        const { id } = await newWork()
+        const res = await upload(eva, id)
+        expect(res.status).toBe(502)
+        expect(calls.at(-1)).toBe(`DELETE https://video.bunnycdn.com/library/827424/videos/${guid}`)
+      } finally {
+        cleanup()
+      }
+    })
+
+    it('ohne Zugangsdaten: 502, kein Aufruf an Bunny', async () => {
+      vi.stubEnv('BUNNY_STREAM_API_KEY', '')
+      const fetchSpy = vi.fn()
+      vi.stubGlobal('fetch', fetchSpy)
+      try {
+        const { id } = await newWork()
+        expect((await upload(eva, id)).status).toBe(502)
+        expect(fetchSpy).not.toHaveBeenCalled()
+      } finally {
+        cleanup()
+      }
+    })
+
+    it('Abweisungen: falscher Dateityp 415, zu groß 413, fremdes Werk 404, nicht angemeldet 401', async () => {
+      const fetchSpy = vi.fn()
+      vi.stubGlobal('fetch', fetchSpy)
+      try {
+        const { id } = await newWork()
+        expect((await upload(eva, id, { type: 'image/png' })).status).toBe(415)
+        expect((await upload(eva, id, { length: String(MEDIA_UPLOAD_MAX_BYTES + 1) })).status).toBe(
+          413,
+        )
+        const other = await newWork2()
+        expect((await upload(eva, other)).status).toBe(404)
+        expect((await upload(null, id)).status).toBe(401)
+        expect(fetchSpy).not.toHaveBeenCalled()
+      } finally {
+        cleanup()
+      }
+    })
   })
 })
 

@@ -84,9 +84,18 @@ export default async function EditWork({ params }: P) {
     .then((r) => r.docs)
     .catch(() => [])
 
-  const hasMediaWall = (work.walls ?? []).some((w) => w.blockType === 'medien')
+  const hasLegacyMedia = (work.walls ?? []).some((w) => w.blockType === 'medien' && !w.bunnyVideoId)
   const wallItems: WallItem[] = (work.walls ?? []).flatMap((w, i) => {
-    if (w.blockType === 'medien') return []
+    if (w.blockType === 'medien')
+      return w.bunnyVideoId
+        ? {
+            key: `w${i}-${w.id ?? ''}`,
+            id: w.id ?? undefined,
+            kind: 'medien',
+            mediaKind: w.kind === 'audio' ? 'audio' : 'video',
+            bunnyVideoId: w.bunnyVideoId,
+          }
+        : []
     const mediaOf = (m: unknown) =>
       typeof m === 'object' && m && 'id' in m ? Number((m as { id: unknown }).id) : Number(m)
     const key = `w${i}-${w.id ?? ''}`
@@ -122,7 +131,7 @@ export default async function EditWork({ params }: P) {
           }}
           image={{ src, alt: work.altText }}
         />
-        {hasMediaWall ? (
+        {hasLegacyMedia ? (
           <p className="small muted">{d.wallsMediaNote}</p>
         ) : (
           <WallsEditor d={d} workId={work.id} altText={work.altText} initial={wallItems} />
